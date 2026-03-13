@@ -2,7 +2,9 @@
 // Vercel Serverless Function — creates a Stripe Checkout session
 // Called when player selects a bundle on the entry page
 
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: '2024-06-20'
+});
 const { v4: uuidv4 } = require('uuid');
 
 const PLANS = {
