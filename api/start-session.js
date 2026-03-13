@@ -1,5 +1,5 @@
 // api/start-session.js
-// Validates Stripe payment and issues a game token stored in Stripe metadata
+// Validates Stripe payment and issues a game token stored in PaymentIntent metadata
 
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, {
   apiVersion: '2024-06-20'
@@ -17,40 +17,44 @@ module.exports = async function handler(req, res) {
     }
 
     // Retrieve the Stripe checkout session
-    const stripeSession = await stripe.checkout.sessions.retrieve(stripeSessionId);
+    const stripeSession = await stripe.checkout.sessions.retrieve(stripeSessionId, {
+      expand: ['payment_intent']
+    });
 
     // Must be paid
     if (stripeSession.payment_status !== 'paid') {
       return res.status(403).json({ error: 'Payment not completed' });
     }
 
-    // Validate username matches what was purchased
+    // Validate username matches
     if (stripeSession.metadata.username !== username) {
       return res.status(403).json({ error: 'Username mismatch' });
     }
 
-    // Validate tries matches the plan
+    // Validate tries matches
     if (parseInt(stripeSession.metadata.tries) !== parseInt(tries)) {
       return res.status(403).json({ error: 'Tries mismatch' });
     }
 
-    // Check if a token already exists for this session (prevent duplicate tokens)
-    let gameToken = stripeSession.metadata.gameToken;
+    const paymentIntent = stripeSession.payment_intent;
+
+    // Check if token already issued (stored in PaymentIntent metadata)
+    let gameToken = paymentIntent.metadata && paymentIntent.metadata.gameToken;
     let triesRemaining;
 
     if (gameToken) {
-      // Token already issued — return existing one
-      triesRemaining = parseInt(stripeSession.metadata.triesRemaining ?? tries);
+      // Token already exists — return it
+      triesRemaining = parseInt(paymentIntent.metadata.triesRemaining ?? tries);
     } else {
-      // Issue a new game token — store it in Stripe metadata
+      // Issue new token — store in PaymentIntent metadata (this IS supported)
       gameToken = uuidv4();
       triesRemaining = parseInt(tries);
 
-      await stripe.checkout.sessions.update(stripeSessionId, {
+      await stripe.paymentIntents.update(paymentIntent.id, {
         metadata: {
-          ...stripeSession.metadata,
           gameToken: gameToken,
           triesRemaining: String(triesRemaining),
+          username: username,
           stripeSessionId: stripeSessionId
         }
       });
