@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Flappy Challenge — Can You Beat All 8 Rounds?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #060d1f;
+      --neon: #00e676;
+      --gold: #ffd600;
+      --danger: #ff1744;
+      --text: #e8f5e9;
+      --muted: #546e7a;
+      --card: rgba(0,230,118,0.04);
+      --border: rgba(0,230,118,0.15);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,230,118,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,230,118,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+      pointer-events: none;
+      z-index: 9999;
+    }
+    .container { max-width: 900px; margin: 0 auto; padding: 40px 20px; position: relative; z-index: 1; }
+    .header { text-align: center; margin-bottom: 50px; }
+    .header-badge {
+      display: inline-block;
+      background: rgba(0,230,118,0.1);
+      border: 1px solid var(--neon);
+      color: var(--neon);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      padding: 6px 14px;
+      letter-spacing: 2px;
+      margin-bottom: 24px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 8px rgba(0,230,118,0.3); }
+      50% { box-shadow: 0 0 20px rgba(0,230,118,0.6); }
+    }
+    .header h1 {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(16px, 3.5vw, 28px);
+      color: #fff;
+      line-height: 1.8;
+      margin-bottom: 16px;
+      text-shadow: 0 0 30px rgba(0,230,118,0.4);
+    }
+    .header h1 span { color: var(--neon); }
+    .header p { font-size: 17px; color: var(--muted); font-weight: 600; letter-spacing: 1px; }
+    .prize-banner {
+      background: linear-gradient(135deg, rgba(255,214,0,0.08), rgba(255,214,0,0.03));
+      border: 1px solid rgba(255,214,0,0.3);
+      border-radius: 4px;
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 50px;
+    }
+    .prize-label { font-family: 'Press Start 2P', monospace; font-size: 9px; color: rgba(255,214,0,0.6); letter-spacing: 3px; margin-bottom: 10px; }
+    .prize-amount { font-family: 'Press Start 2P', monospace; font-size: clamp(22px, 5vw, 38px); color: var(--gold); text-shadow: 0 0 20px rgba(255,214,0,0.5); }
+    .prize-sub { font-size: 14px; color: rgba(255,214,0,0.5); margin-top: 8px; letter-spacing: 1px; }
+    .section-title { font-family: 'Press Start 2P', monospace; font-size: 10px; color: var(--neon); letter-spacing: 2px; margin-bottom: 24px; text-align: center; }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 50px; }
+    .step { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 20px 16px; text-align: center; }
+    .step-num { font-family: 'Press Start 2P', monospace; font-size: 20px; color: var(--neon); margin-bottom: 10px; opacity: 0.4; }
+    .step-text { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.5; }
+    .username-section { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 30px; margin-bottom: 40px; text-align: center; }
+    .username-section h3 { font-family: 'Press Start 2P', monospace; font-size: 10px; color: var(--neon); margin-bottom: 8px; }
+    .username-section p { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    .username-input {
+      background: rgba(0,0,0,0.4);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 12px;
+      padding: 14px 20px;
+      width: 100%;
+      max-width: 320px;
+      text-align: center;
+      letter-spacing: 2px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .username-input:focus { border-color: var(--neon); box-shadow: 0 0 12px rgba(0,230,118,0.2); }
+    .username-input::placeholder { color: var(--muted); font-size: 9px; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 20px; }
+    .plan {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 30px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    .plan:hover { border-color: var(--neon); background: rgba(0,230,118,0.08); transform: translateY(-2px); }
+    .plan.featured { border-color: var(--gold); background: rgba(255,214,0,0.05); }
+    .plan.featured:hover { background: rgba(255,214,0,0.1); transform: translateY(-2px); }
+    .plan-badge {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--gold);
+      color: #000;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      padding: 4px 10px;
+      white-space: nowrap;
+    }
+    .plan-tries { font-family: 'Press Start 2P', monospace; font-size: 28px; color: var(--neon); margin-bottom: 6px; }
+    .plan.featured .plan-tries { color: var(--gold); }
+    .plan-tries-label { font-size: 13px; color: var(--muted); letter-spacing: 2px; font-weight: 700; margin-bottom: 20px; }
+    .plan-price { font-family: 'Press Start 2P', monospace; font-size: 22px; color: #fff; margin-bottom: 6px; }
+    .plan-per { font-size: 12px; color: var(--muted); margin-bottom: 24px; }
+    .plan-btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      background: transparent;
+      border: 1px solid var(--neon);
+      color: var(--neon);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .plan-btn:hover { background: var(--neon); color: #000; }
+    .plan.featured .plan-btn { border-color: var(--gold); color: var(--gold); }
+    .plan.featured .plan-btn:hover { background: var(--gold); color: #000; }
+    .plan-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .checkout-loading { display: none; text-align: center; padding: 16px; font-family: 'Press Start 2P', monospace; font-size: 9px; color: var(--neon); letter-spacing: 2px; }
+    .checkout-loading.show { display: block; }
+    .error-msg { display: none; text-align: center; color: var(--danger); font-size: 13px; margin-top: 12px; font-weight: 600; }
+    .error-msg.show { display: block; }
+    .footer { text-align: center; padding-top: 40px; border-top: 1px solid var(--border); margin-top: 20px; }
+    .footer p { font-size: 12px; color: var(--muted); line-height: 2.2; }
+    .footer a { color: var(--neon); text-decoration: none; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-badge">⚡ LIVE CHALLENGE</div>
+    <h1>CAN YOU BEAT<br><span>ALL 8 ROUNDS?</span></h1>
+    <p>Complete every round without dying once — win the prize</p>
+  </div>
+
+  <div class="prize-banner">
+    <div class="prize-label">CURRENT PRIZE</div>
+    <div class="prize-amount">£1,000</div>
+    <div class="prize-sub">Complete all 8 rounds without a single death to claim it</div>
+  </div>
+
+  <div class="section-title">HOW IT WORKS</div>
+  <div class="steps">
+    <div class="step"><div class="step-num">01</div><div class="step-text">Pick your bundle & pay securely via Stripe</div></div>
+    <div class="step"><div class="step-num">02</div><div class="step-text">Enter your username & start playing</div></div>
+    <div class="step"><div class="step-num">03</div><div class="step-text">Complete all 8 rounds without dying once</div></div>
+    <div class="step"><div class="step-num">04</div><div class="step-text">Win verified — prize paid to your account</div></div>
+  </div>
+
+  <div class="username-section">
+    <h3>YOUR USERNAME</h3>
+    <p>This is how you'll appear if you win</p>
+    <input type="text" id="username-input" class="username-input" placeholder="ENTER USERNAME" maxlength="16" autocomplete="off" spellcheck="false"/>
+    <div class="error-msg" id="username-error">Please enter a username before continuing</div>
+  </div>
+
+  <div class="section-title">CHOOSE YOUR BUNDLE</div>
+  <div class="pricing-grid">
+    <div class="plan" onclick="selectPlan('starter')">
+      <div class="plan-tries">2</div>
+      <div class="plan-tries-label">TRIES</div>
+      <div class="plan-price">£2</div>
+      <div class="plan-per">£1.00 per try</div>
+      <button class="plan-btn" id="btn-starter">SELECT</button>
+    </div>
+    <div class="plan featured" onclick="selectPlan('bundle')">
+      <div class="plan-badge">BEST VALUE</div>
+      <div class="plan-tries">8</div>
+      <div class="plan-tries-label">TRIES</div>
+      <div class="plan-price">£6</div>
+      <div class="plan-per">£0.75 per try</div>
+      <button class="plan-btn" id="btn-bundle">SELECT</button>
+    </div>
+    <div class="plan" onclick="selectPlan('pro')">
+      <div class="plan-tries">16</div>
+      <div class="plan-tries-label">TRIES</div>
+      <div class="plan-price">£9.99</div>
+      <div class="plan-per">£0.62 per try</div>
+      <button class="plan-btn" id="btn-pro">SELECT</button>
+    </div>
+  </div>
+
+  <div class="checkout-loading" id="checkout-loading">⚡ REDIRECTING TO PAYMENT...</div>
+
+  <div class="footer">
+    <p>
+      Payments secured by Stripe &nbsp;·&nbsp; Skill-based challenge &nbsp;·&nbsp; No luck involved<br>
+      By playing you agree to our <a href="#">Terms</a> &nbsp;·&nbsp; <a href="#">Fair Play Policy</a>
+    </p>
+  </div>
+
+</div>
+<script>
+  const PLANS = {
+    starter: { price: 200, tries: 2 },
+    bundle:  { price: 600, tries: 8 },
+    pro:     { price: 999, tries: 16 }
+  };
+
+  function selectPlan(planKey) {
+    const username = document.getElementById('username-input').value.trim();
+    const errorEl = document.getElementById('username-error');
+    if (!username || username.length < 2) {
+      errorEl.textContent = 'Please enter a username before continuing';
+      errorEl.classList.add('show');
+      document.getElementById('username-input').focus();
+      return;
+    }
+    errorEl.classList.remove('show');
+    document.getElementById('checkout-loading').classList.add('show');
+    ['starter','bundle','pro'].forEach(p => {
+      const btn = document.getElementById('btn-' + p);
+      btn.disabled = true;
+      btn.textContent = '...';
+    });
+    fetch('/api/create-checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan: planKey, username: username, tries: PLANS[planKey].tries, amount: PLANS[planKey].price })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.url) { window.location.href = data.url; }
+      else { showError('Payment setup failed. Please try again.'); }
+    })
+    .catch(() => showError('Connection error. Please try again.'));
+  }
+
+  function showError(msg) {
+    document.getElementById('checkout-loading').classList.remove('show');
+    ['starter','bundle','pro'].forEach(p => {
+      const btn = document.getElementById('btn-' + p);
+      btn.disabled = false;
+      btn.textContent = 'SELECT';
+    });
+    const err = document.getElementById('username-error');
+    err.textContent = msg;
+    err.classList.add('show');
+  }
+
+  document.getElementById('username-input').addEventListener('input', function() {
+    document.getElementById('username-error').classList.remove('show');
+    this.value = this.value.toUpperCase().replace(/[^A-Z0-9_]/g, '');
+  });
+</script>
+</body>
+</html>
