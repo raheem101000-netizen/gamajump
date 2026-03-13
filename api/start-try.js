@@ -1,5 +1,5 @@
 // api/start-try.js
-// Validates game token via Stripe metadata and begins a try
+// Validates game token via PaymentIntent metadata and begins a try
 
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, {
   apiVersion: '2024-06-20'
@@ -15,14 +15,14 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: 'Missing game token' });
     }
 
-    // Find the Stripe session with this game token
-    const stripeSession = await findSessionByToken(gameToken);
+    // Find the PaymentIntent with this game token
+    const paymentIntent = await findPaymentIntentByToken(gameToken);
 
-    if (!stripeSession) {
+    if (!paymentIntent) {
       return res.status(403).json({ error: 'Invalid or expired token' });
     }
 
-    const triesRemaining = parseInt(stripeSession.metadata.triesRemaining || '0');
+    const triesRemaining = parseInt(paymentIntent.metadata.triesRemaining || '0');
 
     if (triesRemaining <= 0) {
       return res.status(403).json({ error: 'No tries remaining' });
@@ -30,14 +30,13 @@ module.exports = async function handler(req, res) {
 
     // Deduct one try
     const newTries = triesRemaining - 1;
-    await stripe.checkout.sessions.update(stripeSession.id, {
+    await stripe.paymentIntents.update(paymentIntent.id, {
       metadata: {
-        ...stripeSession.metadata,
+        ...paymentIntent.metadata,
         triesRemaining: String(newTries)
       }
     });
 
-    // Basic bot detection on pre-game mouse events
     const humanScore = analyzePreGameMouse(preGameMouseEvents || []);
 
     return res.status(200).json({
@@ -52,18 +51,18 @@ module.exports = async function handler(req, res) {
   }
 };
 
-// Search recent Stripe sessions for matching game token
-async function findSessionByToken(gameToken) {
+// Search recent PaymentIntents for matching game token
+async function findPaymentIntentByToken(gameToken) {
   try {
-    const sessions = await stripe.checkout.sessions.list({ limit: 50 });
-    for (const session of sessions.data) {
-      if (session.metadata && session.metadata.gameToken === gameToken) {
-        return session;
+    const paymentIntents = await stripe.paymentIntents.list({ limit: 50 });
+    for (const pi of paymentIntents.data) {
+      if (pi.metadata && pi.metadata.gameToken === gameToken) {
+        return pi;
       }
     }
     return null;
   } catch (err) {
-    console.error('findSessionByToken error:', err);
+    console.error('findPaymentIntentByToken error:', err);
     return null;
   }
 }
