@@ -41,7 +41,8 @@ module.exports = async function handler(req, res) {
 
     // Create Stripe Checkout session
     const session = await stripe.checkout.sessions.create({
-      payment_method_types: ['card'],
+      // Payment methods controlled by Stripe Dashboard settings
+      automatic_payment_methods: { enabled: true },
       line_items: [{
         price_data: {
           currency: 'gbp',
@@ -55,8 +56,8 @@ module.exports = async function handler(req, res) {
       }],
       mode: 'payment',
       // After payment, redirect to the game with session info
-      success_url: `${process.env.BASE_URL}/play.html?session={CHECKOUT_SESSION_ID}&username=${encodeURIComponent(username)}&tries=${PLANS[plan].tries}&pid=${purchaseId}`,
-      cancel_url: `${process.env.BASE_URL}/?cancelled=true`,
+      success_url: `${(process.env.BASE_URL || `https://${req.headers.host}`).replace(/\/$/,'')}/play.html?session={CHECKOUT_SESSION_ID}&username=${encodeURIComponent(username)}&tries=${PLANS[plan].tries}&pid=${purchaseId}`,
+      cancel_url: `${(process.env.BASE_URL || `https://${req.headers.host}`).replace(/\/$/,'')}/?cancelled=true`,
       metadata: {
         username: username,
         plan: plan,
