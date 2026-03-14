@@ -5,7 +5,7 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, {
 const { v4: uuidv4 } = require('uuid');
 
 const PLANS = {
-  starter: { amount: 1,    tries: 2,  label: '2 Tries — Flappy Challenge' },
+  starter: { amount: 50,   tries: 2,  label: '2 Tries — Flappy Challenge' },
   bundle:  { amount: 600,  tries: 8,  label: '8 Tries — Flappy Challenge' },
   pro:     { amount: 999,  tries: 16, label: '16 Tries — Flappy Challenge' }
 };
