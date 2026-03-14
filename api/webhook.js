@@ -1,9 +1,33 @@
 // api/webhook.js
-// Stripe webhook — called by Stripe when payment events occur
-// This is how we know a payment was genuinely completed
-
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const nodemailer = require('nodemailer');
+const https = require('https');
+
+// Send event to Mixpanel server-side (most reliable — fires even if browser closed)
+function mixpanelTrack(eventName, properties) {
+  const data = {
+    event: eventName,
+    properties: Object.assign({
+      token: 'af55f47a63142963e65b4bbce03f15ad',
+      time: Math.floor(Date.now() / 1000)
+    }, properties)
+  };
+
+  const encoded = Buffer.from(JSON.stringify(data)).toString('base64');
+  const path = '/track?data=' + encodeURIComponent(encoded) + '&ip=1';
+
+  const options = {
+    hostname: 'api-eu.mixpanel.com',
+    path: path,
+    method: 'GET'
+  };
+
+  try {
+    const req = https.request(options);
+    req.on('error', () => {});
+    req.end();
+  } catch(e) {}
+}
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -14,7 +38,6 @@ module.exports = async function handler(req, res) {
   let event;
 
   try {
-    // Verify the webhook came from Stripe (not a fake request)
     event = stripe.webhooks.constructEvent(
       req.body,
       sig,
@@ -25,13 +48,53 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: `Webhook Error: ${err.message}` });
   }
 
-  // Handle events
   switch (event.type) {
 
     case 'checkout.session.completed': {
       const session = event.data.object;
-      console.log(`✅ Payment confirmed: ${session.metadata.username} — ${session.metadata.plan} — ${session.metadata.tries} tries`);
-      // Payment confirmed — session can now be activated in start-session.js
+      const username  = session.metadata.username || 'unknown';
+      const plan      = session.metadata.plan || 'unknown';
+      const tries     = parseInt(session.metadata.tries || '0');
+      const amount    = session.amount_total || 0;
+      const currency  = (session.currency || 'gbp').toUpperCase();
+      const sessionId = session.id; // This is the payment_processor_id
+
+      console.log(`✅ Payment confirmed: ${username} — ${plan} — ${tries} tries`);
+
+      // ── Bundle Purchased — fires server-side so it's guaranteed ──────────
+      // Use stripe session ID as distinct_id (payment_processor_id)
+      mixpanelTrack('Bundle Purchased', {
+        distinct_id: sessionId,
+        bundle_id: plan,
+        bundle_size: tries,
+        price: amount / 100,
+        currency: currency,
+        payment_processor_id: sessionId,
+        username: username
+      });
+
+      // Also set user profile
+      const profileData = {
+        event: '$set',
+        properties: {
+          token: 'af55f47a63142963e65b4bbce03f15ad',
+          distinct_id: sessionId,
+          $name: username,
+          username: username,
+          bundle_id: plan,
+          tries_purchased: tries,
+          payment_processor_id: sessionId,
+          last_purchase: new Date().toISOString()
+        }
+      };
+      const profileEncoded = Buffer.from(JSON.stringify(profileData)).toString('base64');
+      const profilePath = '/engage?data=' + encodeURIComponent(profileEncoded);
+      try {
+        const req2 = https.request({ hostname: 'api-eu.mixpanel.com', path: profilePath, method: 'GET' });
+        req2.on('error', () => {});
+        req2.end();
+      } catch(e) {}
+
       break;
     }
 
@@ -40,17 +103,13 @@ module.exports = async function handler(req, res) {
       console.log(`❌ Payment failed: ${intent.id}`);
       break;
     }
-
   }
 
   return res.status(200).json({ received: true });
 };
 
 // ─── WINNER NOTIFICATION EMAIL ────────────────────────────────────────────
-// Called from game-event.js when a win is confirmed
 async function sendWinnerNotification({ username, serverScore, humanScore, paymentIntentId }) {
-  // Configure with your email provider (Gmail, SendGrid, etc.)
-  // Replace with your actual email config
   const transporter = nodemailer.createTransporter({
     service: 'gmail',
     auth: {
@@ -61,7 +120,7 @@ async function sendWinnerNotification({ username, serverScore, humanScore, payme
 
   const mailOptions = {
     from: process.env.NOTIFY_EMAIL_FROM,
-    to: process.env.NOTIFY_EMAIL_TO, // your email — where you get notified
+    to: process.env.NOTIFY_EMAIL_TO,
     subject: `🏆 WINNER VERIFIED — ${username}`,
     html: `
       <h2>A player has completed the challenge!</h2>
