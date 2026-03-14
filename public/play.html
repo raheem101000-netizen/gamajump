@@ -1431,7 +1431,33 @@ var PUSHER_CLUSTER = '%%PUSHER_CLUSTER%%';
 
 // ── Initialise on page load ────────────────────────────────────────
 $(document).ready(function() {
-  AC.init();
+  var params = new URLSearchParams(window.location.search);
+  if (params.get('demo') === 'true') {
+    // DEMO MODE — skip anti-cheat, wide gaps, unlimited tries
+    AC.sessionReady = true;
+    AC.triesRemaining = 999;
+    AC.gameToken = 'demo';
+    AC.startTry = async function() { return true; };
+    AC.onFlap = function() {};
+    AC.onPipePassed = function() {};
+    AC.onWin = function() {
+      var el = document.getElementById('ac-win-overlay');
+      if (el) el.style.display = 'flex';
+    };
+    // Override round gaps to be very wide (easy mode)
+    ROUND_GAPS = [220, 210, 200, 195, 190, 185, 180, 175];
+    pipeheight = ROUND_GAPS[0];
+    var triesEl = document.getElementById('ac-tries');
+    if (triesEl) triesEl.textContent = 'DEMO MODE — FREE TRIAL';
+    var statusEl = document.getElementById('ac-status');
+    if (statusEl) { statusEl.textContent = 'Demo mode! Buy a bundle to play for real prizes.'; statusEl.style.display = 'block'; }
+    setTimeout(function() {
+      var statusEl = document.getElementById('ac-status');
+      if (statusEl) statusEl.style.display = 'none';
+    }, 3000);
+  } else {
+    AC.init();
+  }
 });
 
 var isIncompatible = {
