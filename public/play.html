@@ -709,33 +709,38 @@ function startGame()
 {
    // ANTI-CHEAT: verify session before allowing play
    if(!AC.sessionReady) { AC.showError("Session not ready. Please wait."); return; }
-   AC.startTry().then(function(ok) { if(!ok) return; });
-   mpTrack('Try Started', { round: currentRound, tries_remaining: triesLeft });
-   currentstate = states.GameScreen;
 
-   //fade out the splash
-   $("#splash").stop();
-   $("#splash").transition({ opacity: 0 }, 500, 'ease');
+   // Wait for server to confirm try BEFORE starting game
+   AC.startTry().then(function(ok) {
+      if(!ok) return;
 
-   //update the big score
-   setBigScore();
-   updateRoundIndicator();
+      mpTrack('Try Started', { round: currentRound, tries_remaining: AC.triesRemaining });
+      currentstate = states.GameScreen;
 
-   //debug mode?
-   if(debugmode)
-   {
-      //show the bounding boxes
-      $(".boundingbox").show();
-   }
+      //fade out the splash
+      $("#splash").stop();
+      $("#splash").transition({ opacity: 0 }, 500, 'ease');
 
-   //start up our loops
-   var updaterate = 1000.0 / 60.0 ; //60 times a second
-   loopGameloop = setInterval(gameloop, updaterate);
-   // spawn first pipe immediately after a short delay, then on interval
-   loopPipeloop = setTimeout(function(){ updatePipes(); loopPipeloop = setInterval(updatePipes, 1400); }, 0);
+      //update the big score
+      setBigScore();
+      updateRoundIndicator();
 
-   //jump from the start!
-   playerJump();
+      //debug mode?
+      if(debugmode)
+      {
+         //show the bounding boxes
+         $(".boundingbox").show();
+      }
+
+      //start up our loops
+      var updaterate = 1000.0 / 60.0 ; //60 times a second
+      loopGameloop = setInterval(gameloop, updaterate);
+      // spawn first pipe immediately after a short delay, then on interval
+      loopPipeloop = setTimeout(function(){ updatePipes(); loopPipeloop = setInterval(updatePipes, 1400); }, 0);
+
+      //jump from the start!
+      playerJump();
+   });
 }
 
 function updatePlayer(player)
@@ -1293,8 +1298,8 @@ var AC = {
 
   // ── Called when a try begins ──────────────────────────────────────
   startTry: async function() {
-    if (!AC.sessionReady || AC.triesRemaining <= 0) {
-      AC.showError('No tries remaining. Return to the entry page to purchase more.');
+    if (!AC.sessionReady) {
+      AC.showError('Session not ready. Please wait.');
       return false;
     }
     try {
