@@ -215,7 +215,9 @@
     <h3>YOUR USERNAME</h3>
     <p>This is how you'll appear if you win</p>
     <input type="text" id="username-input" class="username-input" placeholder="ENTER USERNAME" maxlength="16" autocomplete="off" spellcheck="false"/>
-    <div class="error-msg" id="username-error">Please enter a username before continuing</div>
+    <br/><br/>
+    <input type="email" id="email-input" class="username-input" placeholder="ENTER EMAIL" autocomplete="email" style="font-size:9px;letter-spacing:1px;"/>
+    <div class="error-msg" id="username-error">Please enter a username and email before continuing</div>
   </div>
 
   <div class="section-title">CHOOSE YOUR BUNDLE</div>
@@ -291,10 +293,17 @@
   function selectPlan(planKey) {
     const username = document.getElementById('username-input').value.trim();
     const errorEl = document.getElementById('username-error');
+    const emailVal = document.getElementById('email-input').value.trim();
     if (!username || username.length < 2) {
       errorEl.textContent = 'Please enter a username before continuing';
       errorEl.classList.add('show');
       document.getElementById('username-input').focus();
+      return;
+    }
+    if (!emailVal || !emailVal.includes('@')) {
+      errorEl.textContent = 'Please enter a valid email before continuing';
+      errorEl.classList.add('show');
+      document.getElementById('email-input').focus();
       return;
     }
     errorEl.classList.remove('show');
@@ -304,10 +313,11 @@
       btn.disabled = true;
       btn.textContent = '...';
     });
+    const email = document.getElementById('email-input').value.trim();
     fetch('/api/create-checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ plan: planKey, username, tries: PLANS[planKey].tries, amount: PLANS[planKey].price })
+      body: JSON.stringify({ plan: planKey, username, email, tries: PLANS[planKey].tries, amount: PLANS[planKey].price })
     })
     .then(r => r.json())
     .then(data => {
