@@ -79,7 +79,7 @@ module.exports = async function handler(req, res) {
       payment_method_types: ['card', 'paypal', 'link'],
       line_items: [lineItem],
       mode: 'payment',
-      success_url: `${baseUrl}/play.html?session={CHECKOUT_SESSION_ID}&username=${encodeURIComponent(username)}&tries=${planConfig.tries}&plan=${plan}`,
+      success_url: `${baseUrl}/play.html?session={CHECKOUT_SESSION_ID}&username=${encodeURIComponent(username)}&tries=${planConfig.tries}&plan=${plan}&email=${encodeURIComponent(email || '')}`,
       cancel_url: `${baseUrl}/?cancelled=true`,
       metadata: {
         username:     username,
