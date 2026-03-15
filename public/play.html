@@ -80,6 +80,10 @@ html, body {
    color: #fff;
    background: #060d1f;
    touch-action: none;
+   -webkit-user-select: none;
+   user-select: none;
+   -webkit-tap-highlight-color: transparent;
+   -webkit-touch-callout: none;
 }
 
 #gamecontainer {
@@ -987,10 +991,14 @@ $(document).keydown(function(e){
 
 //Handle mouse down OR touch start
 if("ontouchstart" in window) {
-   $(document).on("touchstart", function(e) {
-      e.preventDefault(); // prevents zoom and scroll
+   // Must use native listener with passive:false to allow preventDefault
+   document.addEventListener("touchstart", function(e) {
+      e.preventDefault();
       screenClick();
-   });
+   }, { passive: false });
+   document.addEventListener("touchend", function(e) {
+      e.preventDefault();
+   }, { passive: false });
 } else {
    $(document).on("mousedown", screenClick);
 }
