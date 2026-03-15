@@ -1,48 +1,64 @@
 // api/start-try.js
-// Validates game token via PaymentIntent metadata and begins a try
-
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, {
   apiVersion: '2024-06-20'
 });
+
+const PLAN_TRIES = { starter: 2, bundle: 8, pro: 16 };
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
-    const { gameToken, preGameMouseEvents } = req.body;
+    const { gameToken } = req.body;
+    if (!gameToken) return res.status(400).json({ error: 'Missing game token' });
 
-    if (!gameToken) {
-      return res.status(400).json({ error: 'Missing game token' });
-    }
+    // gameToken IS the Stripe checkout session ID
+    const stripeSession = await stripe.checkout.sessions.retrieve(gameToken);
 
-    // Find the PaymentIntent with this game token
-    const paymentIntent = await findPaymentIntentByToken(gameToken);
-
-    if (!paymentIntent) {
+    if (!stripeSession || stripeSession.payment_status !== 'paid') {
       return res.status(403).json({ error: 'Invalid or expired token' });
     }
 
-    const triesRemaining = parseInt(paymentIntent.metadata.triesRemaining || '0');
+    // Get purchased tries — multiple fallbacks
+    let purchasedTries = parseInt(stripeSession.metadata.tries || stripeSession.metadata.bundle_tries || '0');
+    if (!purchasedTries && stripeSession.metadata.plan) {
+      purchasedTries = PLAN_TRIES[stripeSession.metadata.plan] || 0;
+    }
+    if (!purchasedTries) purchasedTries = 2; // absolute fallback
+
+    // Get tries used — stored in payment intent metadata if available
+    let triesUsed = 0;
+    try {
+      if (stripeSession.payment_intent) {
+        const pi = await stripe.paymentIntents.retrieve(stripeSession.payment_intent);
+        triesUsed = parseInt(pi.metadata.triesUsed || '0');
+      }
+    } catch(e) {}
+
+    const triesRemaining = purchasedTries - triesUsed;
 
     if (triesRemaining <= 0) {
       return res.status(403).json({ error: 'No tries remaining' });
     }
 
-    // Deduct one try
-    const newTries = triesRemaining - 1;
-    await stripe.paymentIntents.update(paymentIntent.id, {
-      metadata: {
-        ...paymentIntent.metadata,
-        triesRemaining: String(newTries)
+    // Increment triesUsed
+    try {
+      if (stripeSession.payment_intent) {
+        await stripe.paymentIntents.update(stripeSession.payment_intent, {
+          metadata: {
+            triesUsed: String(triesUsed + 1),
+            purchasedTries: String(purchasedTries),
+            username: stripeSession.metadata.username || ''
+          }
+        });
       }
-    });
-
-    const humanScore = analyzePreGameMouse(preGameMouseEvents || []);
+    } catch(e) {
+      console.log('Could not update tries metadata:', e.message);
+    }
 
     return res.status(200).json({
       ok: true,
-      triesRemaining: newTries,
-      humanScore
+      triesRemaining: triesRemaining - 1
     });
 
   } catch (err) {
@@ -50,33 +66,3 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'Failed to start try' });
   }
 };
-
-// Search recent PaymentIntents for matching game token
-async function findPaymentIntentByToken(gameToken) {
-  try {
-    const paymentIntents = await stripe.paymentIntents.list({ limit: 50 });
-    for (const pi of paymentIntents.data) {
-      if (pi.metadata && pi.metadata.gameToken === gameToken) {
-        return pi;
-      }
-    }
-    return null;
-  } catch (err) {
-    console.error('findPaymentIntentByToken error:', err);
-    return null;
-  }
-}
-
-function analyzePreGameMouse(events) {
-  if (!events || events.length < 3) return 50;
-  let score = 50;
-  const gaps = [];
-  for (let i = 1; i < events.length; i++) {
-    gaps.push(events[i].timestamp - events[i-1].timestamp);
-  }
-  const avg = gaps.reduce((a,b) => a+b, 0) / gaps.length;
-  const variance = gaps.reduce((a,b) => a + Math.pow(b - avg, 2), 0) / gaps.length;
-  if (variance > 100) score += 20;
-  if (events.length > 10) score += 10;
-  return Math.min(score, 100);
-}
