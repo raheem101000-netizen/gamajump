@@ -33,7 +33,7 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const { plan, username, tries, amount } = req.body;
+    const { plan, username, email, tries, amount } = req.body;
 
     if (!PLANS[plan]) return res.status(400).json({ error: 'Invalid plan' });
     if (!username || username.length < 2 || username.length > 16) return res.status(400).json({ error: 'Invalid username' });
@@ -91,8 +91,22 @@ module.exports = async function handler(req, res) {
       }
     };
 
-    // Always create customer — webhook will merge duplicates by email
-    sessionParams.customer_creation = 'always';
+    // Look up existing customer by email — attach if found, create if not
+    if (email) {
+      try {
+        const existing = await stripe.customers.list({ email: email, limit: 1 });
+        if (existing.data.length > 0) {
+          sessionParams.customer = existing.data[0].id;
+        } else {
+          sessionParams.customer_creation = 'always';
+          sessionParams.customer_email = email;
+        }
+      } catch(e) {
+        sessionParams.customer_creation = 'always';
+      }
+    } else {
+      sessionParams.customer_creation = 'always';
+    }
 
     const session = await stripe.checkout.sessions.create(sessionParams);
 
