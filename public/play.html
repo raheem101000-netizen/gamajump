@@ -491,30 +491,41 @@ html, body {
 
     // ── Parse URL params ────────────────────────────────────────────────────
     var _mpParams = new URLSearchParams(window.location.search);
-    var _mpUsername = _mpParams.get('username') || 'unknown';
-    var _mpTries    = parseInt(_mpParams.get('tries') || '0');
+    var _mpUsername  = _mpParams.get('username') || 'unknown';
+    var _mpTries     = parseInt(_mpParams.get('tries') || '0');
     var _mpSessionId = _mpParams.get('session') || 'demo';
-    var _mpIsDemo   = _mpParams.get('demo') === 'true';
-    var _mpBundleId = _mpIsDemo ? null : (_mpTries <= 2 ? 'starter' : _mpTries <= 8 ? 'bundle' : 'pro');
+    var _mpEmail     = _mpParams.get('email') || null;
+    var _mpIsDemo    = _mpParams.get('demo') === 'true';
+    var _mpBundleId  = _mpIsDemo ? null : (_mpParams.get('plan') || (_mpTries <= 2 ? 'starter' : _mpTries <= 8 ? 'bundle' : 'pro'));
     var _mpAttemptType = _mpIsDemo ? 'free' : 'paid';
     var _mpAttemptNumber = 0;
     var _mpSessionStart = Date.now();
 
-    // ── Persistent attempt counter per session (survives page refresh) ──────
-    var _mpAttemptKey = 'attempt_count_' + _mpSessionId;
+    // ── Persistent attempt counter per session ───────────────────────────────
+    var _mpAttemptKey = 'attempt_count_' + (_mpEmail || _mpSessionId);
     _mpAttemptNumber = parseInt(localStorage.getItem(_mpAttemptKey) || '0');
 
-    // ── Identity: use Stripe session ID as permanent ID for paid users ───────
-    if (!_mpIsDemo && _mpSessionId && _mpSessionId !== 'demo') {
+    // ── Identity: email is the permanent ID — same person always recognised ──
+    if (!_mpIsDemo && _mpEmail) {
       try {
-        mixpanel.alias(_mpSessionId);
-        mixpanel.identify(_mpSessionId);
+        // Email as distinct_id — works across devices, sessions, usernames
+        mixpanel.identify(_mpEmail);
         mixpanel.people.set({
+          $email: _mpEmail,
           username: _mpUsername,
           bundle_id: _mpBundleId,
           tries_purchased: _mpTries,
-          payment_processor_id: _mpSessionId
+          last_seen: new Date().toISOString()
         });
+        mixpanel.people.set_once({
+          first_seen: new Date().toISOString(),
+          first_bundle: _mpBundleId
+        });
+      } catch(e) {}
+    } else if (!_mpIsDemo && _mpSessionId) {
+      // Fallback if no email — use session ID
+      try {
+        mixpanel.identify(_mpSessionId);
       } catch(e) {}
     }
 
@@ -522,11 +533,12 @@ html, body {
     function mpTrack(event, props) {
       try {
         mixpanel.track(event, Object.assign({
-          username: _mpUsername,
-          bundle_id: _mpBundleId,
+          username:     _mpUsername,
+          email:        _mpEmail,
+          bundle_id:    _mpBundleId,
           attempt_type: _mpAttemptType,
-          session_id: _mpSessionId,
-          payment_processor_id: _mpIsDemo ? null : _mpSessionId
+          session_id:   _mpSessionId,
+          distinct_id:  _mpEmail || _mpSessionId
         }, props || {}));
       } catch(e) {}
     }
