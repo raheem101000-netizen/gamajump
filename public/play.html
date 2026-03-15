@@ -506,6 +506,15 @@ html, body {
       color: #ffd700;
       text-shadow: 0 0 10px rgba(255,215,0,0.7), 2px 2px 0 rgba(150,100,0,0.8);
       letter-spacing: 1px;
+      transition: transform 0.2s ease, text-shadow 0.2s ease;
+    }
+    #payout-overlay.payout-highlight #payout-display {
+      transform: scale(1.4);
+      text-shadow: 0 0 30px rgba(255,215,0,1), 0 0 60px rgba(255,180,0,0.8);
+      color: #fff;
+    }
+    #payout-overlay.payout-highlight #payout-label {
+      color: rgba(255,215,0,0.9);
     }
   </style>
 
@@ -700,41 +709,6 @@ function getAudioCtx() {
   return audioCtx;
 }
 
-function playCoinSound() {
-  try {
-    var ctx = getAudioCtx();
-    var osc = ctx.createOscillator();
-    var gain = ctx.createGain();
-    osc.connect(gain); gain.connect(ctx.destination);
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(880, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.08);
-    gain.gain.setValueAtTime(0.18, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
-    osc.start(ctx.currentTime);
-    osc.stop(ctx.currentTime + 0.12);
-  } catch(e) {}
-}
-
-function playJackpotSound() {
-  try {
-    var ctx = getAudioCtx();
-    var times = [0, 0.1, 0.2, 0.3];
-    var freqs = [660, 880, 1100, 1320];
-    times.forEach(function(t, i) {
-      var osc = ctx.createOscillator();
-      var gain = ctx.createGain();
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freqs[i], ctx.currentTime + t);
-      gain.gain.setValueAtTime(0.25, ctx.currentTime + t);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.15);
-      osc.start(ctx.currentTime + t);
-      osc.stop(ctx.currentTime + t + 0.15);
-    });
-  } catch(e) {}
-}
-
 function playRoundCompleteSound() {
   try {
     var ctx = getAudioCtx();
@@ -753,19 +727,10 @@ function playRoundCompleteSound() {
   } catch(e) {}
 }
 
-// ── COIN SYSTEM ──────────────────────────────────────────────────────────
-var NORMAL_COIN_VALUE   = 1.00;    // £1 each
-var JACKPOT_COIN_VALUE  = 7.40;    // £7.40 each
-var COINS_PER_PATH      = 6;       // normal coins per path
-var ROUND_BONUS_RATE    = 0.10;    // 10% of round coins collected
-var coins               = [];      // active coin objects
-var coinPathActive      = false;   // is a coin path currently spawning
-var coinsCollectedTotal = 0.00;    // £ total collected this run
-var coinsCollectedRound = 0.00;    // £ collected this round
-var jackpotCoinsSpawned = 0;       // track how many jackpots spawned
-var JACKPOT_EVERY_N     = 6;       // one jackpot every 6 paths
-var coinPathNumber      = 0;       // which coin path we're on
-var totalPayout         = 0.00;    // running payout including bonuses
+// ── ROUND PAYOUT SYSTEM ──────────────────────────────────────────────────
+var TOTAL_PRIZE        = 500.00;
+var PRIZE_PER_ROUND    = TOTAL_PRIZE / 8;  // £62.50 per round
+var totalPayout        = 0.00;
 
 //sounds
 var volume = 30;
@@ -830,13 +795,7 @@ function showSplash()
    pipesPassedThisRound = 0;
    pipeheight = ROUND_GAPS[0];
 
-   // reset coin system
-   coins = [];
-   coinPathActive = false;
-   coinsCollectedTotal = 0.00;
-   coinsCollectedRound = 0.00;
-   jackpotCoinsSpawned = 0;
-   coinPathNumber = 0;
+   // reset payout
    totalPayout = 0.00;
    updatePayoutDisplay();
 
@@ -923,8 +882,7 @@ function gameloop() {
    //update the player
    updatePlayer(player);
 
-   // update coins
-   if (coins.length > 0) updateCoins();
+
 
    //create the bounding box
    var box = document.getElementById('player').getBoundingClientRect();
@@ -1010,20 +968,6 @@ function gameloop() {
       playerScore();
    }
 
-   // ── COIN COLLISION ──────────────────────────────────────────────────
-   for (var ci = coins.length - 1; ci >= 0; ci--) {
-      var coin = coins[ci];
-      if (!coin.collected) {
-         var coinCX = coin.x + coin.size/2;
-         var coinCY = coin.y + coin.size/2;
-         var dx = (boxleft + boxwidth/2) - coinCX;
-         var dy = (boxtop + boxheight/2) - coinCY;
-         var dist = Math.sqrt(dx*dx + dy*dy);
-         if (dist < coin.size/2 + 12) {
-            collectCoin(ci);
-         }
-      }
-   }
 }
 
 //Handle space bar
@@ -1142,7 +1086,6 @@ function playerDead() /* AC-HOOKED */
    //stop animating everything!
    $(".animated").css('animation-play-state', 'paused');
    $(".animated").css('-webkit-animation-play-state', 'paused');
-   clearCoins();
 
    // Clean up any round interstitial state
    $("#roundscreen").remove();
@@ -1247,11 +1190,7 @@ function playerScore()
    // ANTI-CHEAT: report pipe passed to server
    AC.onPipePassed(currentRound);
 
-   // Spawn coin path after this pipe (not after the last pipe of the game)
-   var isLastPipeOfGame = (currentRound >= TOTAL_ROUNDS && pipesPassedThisRound >= PIPES_PER_ROUND);
-   if (!isLastPipeOfGame) {
-      spawnCoinPath();
-   }
+
 
    if(pipesPassedThisRound >= PIPES_PER_ROUND) {
       // completed this round
@@ -1264,9 +1203,7 @@ function playerScore()
          clearInterval(loopPipeloop);
          loopGameloop = null; loopPipeloop = null;
          mpTrack('Round Completed', { round_completed: currentRound, bundle_id: _mpBundleId, attempt_number: _mpAttemptNumber });
-         awardRoundBonus();
-         playRoundCompleteSound();
-         clearCoins();
+         awardRoundPayout(currentRound);
          currentRound += 1;
          pipesPassedThisRound = 0;
          pipeheight = ROUND_GAPS[currentRound - 1];
@@ -1370,154 +1307,44 @@ function playerWin()
    }, 100);
 }
 
-// ── COIN SYSTEM FUNCTIONS ────────────────────────────────────────────────
+// ── ROUND PAYOUT FUNCTIONS ───────────────────────────────────────────────
 
-function spawnCoinPath() {
-   coinPathNumber++;
-   var flyArea = $("#flyarea").height();
-   var isJackpotPath = (coinPathNumber % JACKPOT_EVERY_N === 0) && jackpotCoinsSpawned < 10;
+function awardRoundPayout(roundNumber) {
+   totalPayout = roundNumber * PRIZE_PER_ROUND;
+   updatePayoutDisplay(true);
+   playRoundCompleteSound();
+   showPayoutFlash();
+}
 
-   // Zigzag patterns — alternating A and B
-   var patterns = {
-      A: [0.2, 0.5, 0.8, 0.5, 0.2, 0.5],  // top→mid→bot→mid→top→mid
-      B: [0.8, 0.5, 0.2, 0.5, 0.8, 0.5]   // bot→mid→top→mid→bot→mid
-   };
-   var pattern = (coinPathNumber % 2 === 0) ? patterns.A : patterns.B;
-
-   var startX = 500; // spawn off-screen right
-   var spacing = 80; // horizontal spacing between coins
-
-   for (var i = 0; i < COINS_PER_PATH; i++) {
-      var isJackpot = isJackpotPath && i === Math.floor(COINS_PER_PATH / 2); // jackpot in middle
-      if (isJackpot) jackpotCoinsSpawned++;
-
-      var coin = {
-         x: startX + (i * spacing),
-         y: pattern[i] * (flyArea - 40) + 10,
-         size: isJackpot ? 22 : 14,
-         value: isJackpot ? JACKPOT_COIN_VALUE : NORMAL_COIN_VALUE,
-         isJackpot: isJackpot,
-         collected: false,
-         glowPhase: Math.random() * Math.PI * 2, // random start phase for glow
-         el: null
-      };
-      coin.el = createCoinElement(coin);
-      coins.push(coin);
+function updatePayoutDisplay(highlight) {
+   var el = document.getElementById('payout-display');
+   var wrap = document.getElementById('payout-overlay');
+   if (!el) return;
+   el.textContent = '£' + totalPayout.toFixed(2);
+   if (highlight && wrap) {
+      wrap.classList.add('payout-highlight');
+      setTimeout(function() { wrap.classList.remove('payout-highlight'); }, 1200);
    }
 }
 
-function createCoinElement(coin) {
-   var el = $('<div class="game-coin"></div>');
+function showPayoutFlash() {
+   var el = $('<div class="payout-flash"></div>');
+   el.text('+£' + PRIZE_PER_ROUND.toFixed(2));
    el.css({
-      position: 'absolute',
-      left: coin.x + 'px',
-      top:  coin.y + 'px',
-      width:  coin.size + 'px',
-      height: coin.size + 'px',
-      borderRadius: '50%',
-      background: coin.isJackpot
-         ? 'radial-gradient(circle, #fff 10%, #ffd700 40%, #ff8c00 100%)'
-         : 'radial-gradient(circle, #fff8dc 10%, #ffd700 60%, #daa520 100%)',
-      boxShadow: coin.isJackpot
-         ? '0 0 10px #ffd700, 0 0 20px #ff8c00, 0 0 4px #fff'
-         : '0 0 4px rgba(255,215,0,0.8)',
-      zIndex: 15,
-      pointerEvents: 'none',
-      transition: 'opacity 0.15s'
-   });
-   if (coin.isJackpot) {
-      el.append('<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:#000;font-weight:bold;">★</div>');
-   }
-   $('#flyarea').append(el);
-   return el;
-}
-
-function updateCoins() {
-   for (var i = coins.length - 1; i >= 0; i--) {
-      var coin = coins[i];
-      if (coin.collected) continue;
-      coin.x -= 2.2; // move with game speed
-      coin.el.css('left', coin.x + 'px');
-
-      // Pulsing glow for jackpot
-      if (coin.isJackpot) {
-         coin.glowPhase += 0.1;
-         var glow = 10 + Math.sin(coin.glowPhase) * 6;
-         coin.el.css('boxShadow', '0 0 ' + glow + 'px #ffd700, 0 0 ' + (glow*2) + 'px #ff8c00');
-      }
-
-      // Remove off-screen coins
-      if (coin.x < -30) {
-         coin.el.remove();
-         coins.splice(i, 1);
-      }
-   }
-}
-
-function collectCoin(index) {
-   var coin = coins[index];
-   if (coin.collected) return;
-   coin.collected = true;
-
-   // Visual pop
-   coin.el.css({ transform: 'scale(1.8)', opacity: '0' });
-   setTimeout(function() { coin.el.remove(); }, 150);
-
-   // Add value
-   coinsCollectedTotal += coin.value;
-   coinsCollectedRound += coin.value;
-   totalPayout = coinsCollectedTotal;
-   updatePayoutDisplay();
-
-   // Show floating text
-   showFloatingValue(coin.x, coin.y, coin.isJackpot ? '+£7.40' : '+£1', coin.isJackpot);
-
-   // Play sound — jackpot gets bigger sound
-   if (coin.isJackpot) {
-      playJackpotSound();
-   } else {
-      playCoinSound();
-   }
-}
-
-function awardRoundBonus() {
-   var bonus = coinsCollectedRound * ROUND_BONUS_RATE;
-   if (bonus > 0) {
-      totalPayout += bonus;
-      coinsCollectedRound = 0;
-      updatePayoutDisplay();
-      showFloatingValue(200, 100, '+£' + bonus.toFixed(2) + ' BONUS', false);
-   }
-}
-
-function showFloatingValue(x, y, text, isJackpot) {
-   var el = $('<div class="coin-float"></div>');
-   el.text(text);
-   el.css({
-      position: 'absolute',
-      left: x + 'px',
-      top: (y - 10) + 'px',
-      color: isJackpot ? '#ffd700' : '#00e676',
+      position: 'fixed',
+      top: '50%',
+      left: '50%',
+      transform: 'translate(-50%, -50%)',
       fontFamily: "'Press Start 2P', monospace",
-      fontSize: isJackpot ? '10px' : '8px',
-      fontWeight: 'bold',
-      textShadow: isJackpot ? '0 0 10px #ffd700' : '0 0 6px #00e676',
-      zIndex: 20,
+      fontSize: '18px',
+      color: '#ffd700',
+      textShadow: '0 0 20px rgba(255,215,0,0.9)',
+      zIndex: 20000,
       pointerEvents: 'none',
       whiteSpace: 'nowrap'
    });
-   $('#flyarea').append(el);
-   el.animate({ top: (y - 50) + 'px', opacity: 0 }, 800, function() { el.remove(); });
-}
-
-function updatePayoutDisplay() {
-   var el = document.getElementById('payout-display');
-   if (el) el.textContent = '£' + totalPayout.toFixed(2);
-}
-
-function clearCoins() {
-   coins.forEach(function(c) { if (c.el) c.el.remove(); });
-   coins = [];
+   $('body').append(el);
+   el.animate({ top: '38%', opacity: 0 }, 1000, function() { el.remove(); });
 }
 
 function updatePipes()
