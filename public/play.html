@@ -796,10 +796,10 @@ function showSplash()
    rotation = 0;
    score = 0;
 
-   // reset round state
-   currentRound = 1;
+   // reset round state — respect demo start round if set
+   currentRound = window._demoStartRound || 1;
    pipesPassedThisRound = 0;
-   pipeheight = ROUND_GAPS[0];
+   pipeheight = ROUND_GAPS[currentRound - 1];
 
    // reset payout
    totalPayout = 0.00;
