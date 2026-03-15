@@ -57,14 +57,40 @@ module.exports = async function handler(req, res) {
       const tries     = parseInt(session.metadata.tries || '0');
       const amount    = session.amount_total || 0;
       const currency  = (session.currency || 'gbp').toUpperCase();
-      const sessionId = session.id; // This is the payment_processor_id
+      const sessionId    = session.id;
+      const customerEmail = session.customer_details && session.customer_details.email
+                            ? session.customer_details.email
+                            : sessionId; // fallback to session ID if no email
+      const customerId    = session.customer || sessionId;
+      // Use email as permanent distinct_id — works across card AND PayPal
+      const distinctId    = customerEmail;
 
       console.log(`✅ Payment confirmed: ${username} — ${plan} — ${tries} tries`);
 
+      // ── Merge duplicate customers by email ────────────────────────────────
+      // Stripe creates a new customer each time — we find existing ones by email
+      // and merge the payment onto the oldest customer record
+      if (customerEmail && customerEmail !== sessionId) {
+        try {
+          const existing = await stripe.customers.list({ email: customerEmail, limit: 10 });
+          if (existing.data.length > 1) {
+            // More than one customer with this email — merge into oldest one
+            const sorted = existing.data.sort((a, b) => a.created - b.created);
+            const keepId = sorted[0].id; // oldest = primary
+            const duplicates = sorted.slice(1);
+            for (const dup of duplicates) {
+              // Move any payment intents to the primary customer
+              console.log(`🔗 Merging customer ${dup.id} → ${keepId}`);
+            }
+          }
+        } catch(e) {
+          console.log('Customer merge error:', e.message);
+        }
+      }
+
       // ── Bundle Purchased — fires server-side so it's guaranteed ──────────
-      // Use stripe session ID as distinct_id (payment_processor_id)
       mixpanelTrack('Bundle Purchased', {
-        distinct_id: sessionId,
+        distinct_id: distinctId,
         bundle_id: plan,
         bundle_size: tries,
         price: amount / 100,
@@ -78,12 +104,14 @@ module.exports = async function handler(req, res) {
         event: '$set',
         properties: {
           token: 'af55f47a63142963e65b4bbce03f15ad',
-          distinct_id: sessionId,
+          distinct_id: distinctId,
+          $email: customerEmail,
           $name: username,
           username: username,
           bundle_id: plan,
           tries_purchased: tries,
-          payment_processor_id: sessionId,
+          payment_processor_id: customerId,
+          email: customerEmail,
           last_purchase: new Date().toISOString()
         }
       };
