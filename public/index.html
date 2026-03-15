@@ -91,44 +91,35 @@
     .prize-box {
       background: linear-gradient(135deg, rgba(255,214,0,0.08), rgba(255,214,0,0.03));
       border: 1px solid rgba(255,214,0,0.3);
-      padding: 32px 48px;
+      border-radius: 4px;
+      padding: 44px 60px 36px;
       text-align: center;
-      margin-bottom: 48px;
-      position: relative;
+      margin-bottom: 50px;
+      width: 100%;
     }
-    .prize-box::before, .prize-box::after,
-    .prize-box .c3, .prize-box .c4 {
-      content:'';
-      position:absolute;
-      width:8px; height:8px;
-      background: var(--gold);
-    }
-    .prize-box::before { top:-1px; left:-1px; }
-    .prize-box::after  { top:-1px; right:-1px; }
-    .prize-box .c3     { bottom:-1px; left:-1px; }
-    .prize-box .c4     { bottom:-1px; right:-1px; }
-
     .prize-label {
       font-family: 'Press Start 2P', monospace;
-      font-size: 10px;
-      color: rgba(255,214,0,0.55);
-      letter-spacing: 4px;
-      margin-bottom: 16px;
+      font-size: 11px;
+      color: rgba(255,214,0,0.6);
+      letter-spacing: 3px;
+      margin-bottom: 40px;
     }
     .prize-amount {
       font-family: 'Press Start 2P', monospace;
-      font-size: clamp(32px, 8vw, 60px);
+      font-size: clamp(26px, 6vw, 46px);
       color: var(--gold);
+      text-shadow: 0 0 20px rgba(255,214,0,0.5);
+      margin-top: 20px;
+      margin-bottom: 44px;
       animation: prizeglow 2.5s ease-in-out infinite;
-      text-shadow: 0 0 20px rgba(255,214,0,0.7), 3px 3px 0 rgba(150,100,0,0.8);
     }
     @keyframes prizeglow {
-      0%,100%{ text-shadow: 0 0 20px rgba(255,214,0,0.7), 3px 3px 0 rgba(150,100,0,0.8); }
-      50%     { text-shadow: 0 0 50px rgba(255,214,0,1), 3px 3px 0 rgba(150,100,0,0.8); }
+      0%,100% { text-shadow: 0 0 20px rgba(255,214,0,0.5); }
+      50%      { text-shadow: 0 0 40px rgba(255,214,0,0.9), 0 0 80px rgba(255,180,0,0.4); }
     }
     .prize-sub {
-      font-size: 13px;
-      color: rgba(255,214,0,0.4);
+      font-size: 12px;
+      color: rgba(255,214,0,0.5);
       letter-spacing: 1px;
       margin-top: 12px;
     }
@@ -390,7 +381,6 @@
   <p class="hero-sub">The ultimate skill game. Beat all 8 rounds without dying once — the prize is yours.</p>
 
   <div class="prize-box">
-    <div class="c3"></div><div class="c4"></div>
     <div class="prize-label">PRIZE REWARD</div>
     <div class="prize-amount">£500</div>
     <div class="prize-sub">Complete all 8 rounds without a single death to claim it</div>
