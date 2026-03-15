@@ -75,22 +75,26 @@ module.exports = async function handler(req, res) {
     // We can't get email before checkout, so we use customer_creation: 'always'
     // and Stripe will handle deduplication if they use the same email
 
-    const session = await stripe.checkout.sessions.create({
+    const sessionParams = {
       payment_method_types: ['card', 'paypal', 'link'],
       line_items: [lineItem],
       mode: 'payment',
-      customer_creation: 'always', // always create customer record with email
       success_url: `${baseUrl}/play.html?session={CHECKOUT_SESSION_ID}&username=${encodeURIComponent(username)}&tries=${planConfig.tries}&plan=${plan}`,
       cancel_url: `${baseUrl}/?cancelled=true`,
       metadata: {
         username:     username,
-        bundle_id:    plan,                  // 'starter' | 'bundle' | 'pro'
-        bundle_label: planConfig.label,      // 'Bundle 1' | 'Bundle 2' | 'Bundle 3'
+        bundle_id:    plan,
+        bundle_label: planConfig.label,
         bundle_tries: String(planConfig.tries),
         bundle_price: String(planConfig.amount),
-        plan:         plan                   // kept for backwards compatibility
+        plan:         plan
       }
-    });
+    };
+
+    // Always create customer — webhook will merge duplicates by email
+    sessionParams.customer_creation = 'always';
+
+    const session = await stripe.checkout.sessions.create(sessionParams);
 
     return res.status(200).json({ url: session.url });
 
