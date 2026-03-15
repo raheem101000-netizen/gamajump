@@ -1634,7 +1634,7 @@ var PUSHER_CLUSTER = '%%PUSHER_CLUSTER%%';
 $(document).ready(function() {
   var params = new URLSearchParams(window.location.search);
   if (params.get('demo') === 'true') {
-    // DEMO MODE — skip anti-cheat, wide gaps, unlimited tries
+    // DEMO MODE — skip anti-cheat, unlimited tries
     AC.sessionReady = true;
     AC.triesRemaining = 999;
     AC.gameToken = 'demo';
@@ -1645,23 +1645,102 @@ $(document).ready(function() {
       var el = document.getElementById('ac-win-overlay');
       if (el) el.style.display = 'flex';
     };
-    // Demo mode — same difficulty as real game
+
+    // Same difficulty as real game
     ROUND_GAPS = [145, 118, 100, 90, 75, 62, 50, 40];
     pipeheight = ROUND_GAPS[0];
-    var triesEl = document.getElementById('ac-tries');
-    if (triesEl) triesEl.textContent = 'DEMO MODE — FREE TRIAL';
-    var statusEl = document.getElementById('ac-status');
-    if (statusEl) { statusEl.textContent = 'Demo mode! Buy a bundle to play for real prizes.'; statusEl.style.display = 'block'; }
-    // Track Free Try Started
-    var _freeTryCount = parseInt(localStorage.getItem('free_attempt_count') || '0');
-    mpTrack('Free Try Started', {
-      session_id: _mpSessionId,
-      attempt_number: _freeTryCount
+
+    // FIX: override replayClick so restart works in demo without page refresh
+    window.replayClick = function() {
+      if(currentstate === states.RoundScreen) return;
+      if(!replayclickable) return;
+      replayclickable = false;
+      soundSwoosh.stop(); soundSwoosh.play();
+      $("#scoreboard").transition({ y: '-40px', opacity: 0 }, 600, 'ease', function() {
+        $("#scoreboard").css("display", "none");
+        // Reset round to demo start round
+        currentRound = window._demoStartRound || 1;
+        pipesPassedThisRound = 0;
+        pipeheight = ROUND_GAPS[currentRound - 1];
+        totalPayout = 0.00;
+        updatePayoutDisplay(false);
+        showSplash();
+      });
+    };
+
+    // ── ROUND SELECTOR UI ────────────────────────────────────────────
+    var sel = document.createElement('div');
+    sel.id = 'round-selector';
+    sel.style.cssText = 'position:fixed;top:50px;right:8px;z-index:10001;background:rgba(6,13,31,0.92);border:1px solid rgba(0,230,118,0.3);padding:8px 10px;';
+    var selTitle = document.createElement('div');
+    selTitle.style.cssText = 'font-family:monospace;font-size:9px;color:rgba(0,230,118,0.5);letter-spacing:1px;margin-bottom:6px;';
+    selTitle.textContent = 'START ROUND';
+    sel.appendChild(selTitle);
+    for (var r = 1; r <= 8; r++) {
+      var btn = document.createElement('div');
+      btn.className = 'round-sel-btn';
+      btn.setAttribute('data-round', r);
+      btn.style.cssText = 'font-family:monospace;font-size:9px;color:rgba(0,230,118,0.6);padding:4px 6px;cursor:pointer;border:1px solid transparent;margin-bottom:2px;';
+      btn.textContent = 'R' + r + ' — ' + ROUND_GAPS[r-1] + 'px';
+      sel.appendChild(btn);
+    }
+    document.body.appendChild(sel);
+
+        // Highlight active round
+    function updateRoundSelector() {
+      $('.round-sel-btn').each(function() {
+        var r = parseInt($(this).data('round'));
+        if (r === currentRound) {
+          $(this).css({ color: '#00e676', borderColor: 'rgba(0,230,118,0.4)', background: 'rgba(0,230,118,0.08)' });
+        } else {
+          $(this).css({ color: 'rgba(0,230,118,0.5)', borderColor: 'transparent', background: 'transparent' });
+        }
+      });
+    }
+
+    // Click to jump to a round
+    $(document).on('click', '.round-sel-btn', function(e) {
+      e.stopPropagation();
+      var r = parseInt($(this).data('round'));
+      window._demoStartRound = r;
+      // Reset to selected round
+      currentRound = r;
+      pipesPassedThisRound = 0;
+      pipeheight = ROUND_GAPS[r - 1];
+      totalPayout = 0.00;
+      updatePayoutDisplay(false);
+      // If game is running, restart from this round
+      clearInterval(loopGameloop);
+      clearInterval(loopPipeloop);
+      loopGameloop = null; loopPipeloop = null;
+      $(".pipe").remove();
+      pipes = new Array();
+      $("#scoreboard").css("display", "none");
+      updateRoundSelector();
+      showSplash();
     });
+
+    // Update selector highlight whenever round changes
+    var _origShowRoundBanner = window.showRoundBanner;
+    window.showRoundBanner = function(round) {
+      updateRoundSelector();
+      _origShowRoundBanner(round);
+    };
+
+    updateRoundSelector();
+
+    var triesEl = document.getElementById('ac-tries');
+    if (triesEl) triesEl.textContent = 'DEMO MODE';
+    var statusEl = document.getElementById('ac-status');
+    if (statusEl) { statusEl.textContent = 'Demo — pick a round on the right to test it!'; statusEl.style.display = 'block'; }
     setTimeout(function() {
-      var statusEl = document.getElementById('ac-status');
-      if (statusEl) statusEl.style.display = 'none';
-    }, 3000);
+      var s = document.getElementById('ac-status');
+      if (s) s.style.display = 'none';
+    }, 3500);
+
+    var _freeTryCount = parseInt(localStorage.getItem('free_attempt_count') || '0');
+    mpTrack('Free Try Started', { session_id: _mpSessionId, attempt_number: _freeTryCount });
+
   } else {
     AC.init();
   }
