@@ -701,7 +701,7 @@ var pipes = new Array();
 var TOTAL_ROUNDS = 8;
 var PIPES_PER_ROUND = 8;
 // Gap per round: 1-3 easy, 4 = default 90px, 5-8 tighter
-var ROUND_GAPS = [145, 145, 118, 118, 90, 80, 70, 60];
+var ROUND_GAPS = [130, 125, 120, 115, 110, 100, 95, 90];
 var currentRound = 1;
 var pipesPassedThisRound = 0;
 var pipeheight = ROUND_GAPS[0];
@@ -1370,9 +1370,8 @@ function updatePipes()
    var topheight;
    var r = Math.random();
 
-   if (currentRound <= 2) {
-      // R1-2: 145px gap — 15% extreme, middle heavy, gentle and predictable
-      // 70% middle, 15% slightly high, 15% slightly low
+   if (currentRound <= 3) {
+      // R1-3: 130/125/120px — calm, middle heavy, gentle warmup
       if (r < 0.7) {
          topheight = Math.floor(padding + constraint * 0.3 + Math.random() * constraint * 0.4);
       } else if (r < 0.85) {
@@ -1381,8 +1380,8 @@ function updatePipes()
          topheight = Math.floor(padding + constraint * 0.7 + Math.random() * constraint * 0.3);
       }
 
-   } else if (currentRound <= 4) {
-      // R3-4: 118px gap — 40% extreme, equal thirds, fair but unpredictable
+   } else if (currentRound <= 5) {
+      // R4-5: 115/110px — equal thirds, 40% extreme, starts mixing
       var third = constraint / 3;
       if (r < 0.33) {
          topheight = Math.floor(padding + Math.random() * third);
@@ -1392,39 +1391,33 @@ function updatePipes()
          topheight = Math.floor(padding + third * 2 + Math.random() * third);
       }
 
-   } else if (currentRound <= 6) {
-      // R5: 90px, R6: 80px — 70% extreme bias
-      // 40% very top, 40% very bottom, 20% middle trap
-      if (r < 0.4) {
-         topheight = Math.floor(padding + Math.random() * constraint * 0.22);
-      } else if (r < 0.8) {
-         topheight = Math.floor(padding + constraint * 0.78 + Math.random() * constraint * 0.22);
-      } else {
-         // Middle trap — surprises player after extremes
-         topheight = Math.floor(padding + constraint * 0.38 + Math.random() * constraint * 0.24);
-      }
-
    } else {
-      // R7: 70px, R8: 60px — 90% extreme, full chaos
-      // Anti-pattern: tracks last pipe and forces opposite + middle traps
+      // R6-8: 100/95/90px — FULL CHAOS, 90% extreme
+      // Super highs, super lows, middles, opposite of last — totally unpredictable
       var lastTop = window._lastPipeTop || (padding + constraint * 0.5);
 
-      if (r < 0.32) {
-         // Extreme top
-         topheight = Math.floor(padding + Math.random() * constraint * 0.18);
-      } else if (r < 0.64) {
-         // Extreme bottom
-         topheight = Math.floor(padding + constraint * 0.82 + Math.random() * constraint * 0.18);
-      } else if (r < 0.82) {
-         // Opposite of last pipe — punishes pattern recognition
+      if (r < 0.28) {
+         // Super high — gap right at the top
+         topheight = Math.floor(padding + Math.random() * constraint * 0.15);
+      } else if (r < 0.56) {
+         // Super low — gap right at the bottom
+         topheight = Math.floor(padding + constraint * 0.85 + Math.random() * constraint * 0.15);
+      } else if (r < 0.72) {
+         // Exact opposite of last pipe
          if (lastTop < padding + constraint * 0.5) {
-            topheight = Math.floor(padding + constraint * 0.78 + Math.random() * constraint * 0.22);
+            topheight = Math.floor(padding + constraint * 0.82 + Math.random() * constraint * 0.18);
          } else {
-            topheight = Math.floor(padding + Math.random() * constraint * 0.22);
+            topheight = Math.floor(padding + Math.random() * constraint * 0.18);
          }
+      } else if (r < 0.84) {
+         // Middle trap — centre after extremes
+         topheight = Math.floor(padding + constraint * 0.4 + Math.random() * constraint * 0.2);
+      } else if (r < 0.92) {
+         // High-mid — between top and centre
+         topheight = Math.floor(padding + constraint * 0.15 + Math.random() * constraint * 0.2);
       } else {
-         // Middle trap — after extremes, suddenly centre
-         topheight = Math.floor(padding + constraint * 0.38 + Math.random() * constraint * 0.24);
+         // Low-mid — between centre and bottom
+         topheight = Math.floor(padding + constraint * 0.65 + Math.random() * constraint * 0.2);
       }
       window._lastPipeTop = topheight;
    }
