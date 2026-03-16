@@ -1720,17 +1720,13 @@ $(document).ready(function() {
     }
 
     // Click to jump to a round
-    $(document).on('click', '.round-sel-btn', function(e) {
-      e.stopPropagation();
-      var r = parseInt($(this).data('round'));
+    function handleRoundSelect(r) {
       window._demoStartRound = r;
-      // Reset to selected round
       currentRound = r;
       pipesPassedThisRound = 0;
       pipeheight = ROUND_GAPS[r - 1];
       totalPayout = 0.00;
       updatePayoutDisplay(false);
-      // If game is running, restart from this round
       clearInterval(loopGameloop);
       clearInterval(loopPipeloop);
       loopGameloop = null; loopPipeloop = null;
@@ -1739,6 +1735,22 @@ $(document).ready(function() {
       $("#scoreboard").css("display", "none");
       updateRoundSelector();
       showSplash();
+    }
+
+    // Native touch + click — works on mobile and desktop
+    document.addEventListener('touchstart', function(e) {
+      var btn = e.target.closest ? e.target.closest('.round-sel-btn') : null;
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      handleRoundSelect(parseInt(btn.getAttribute('data-round')));
+    }, { passive: false });
+
+    document.addEventListener('click', function(e) {
+      var btn = e.target.closest ? e.target.closest('.round-sel-btn') : null;
+      if (!btn) return;
+      e.stopPropagation();
+      handleRoundSelect(parseInt(btn.getAttribute('data-round')));
     });
 
     // Update selector highlight whenever round changes
