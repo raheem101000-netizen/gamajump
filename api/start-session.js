@@ -7,7 +7,7 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, {
 const PLAN_TRIES = {
   starter: 2,
   bundle: 8,
-  pro: 16
+  pro: 30
 };
 
 module.exports = async function handler(req, res) {
