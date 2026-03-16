@@ -261,49 +261,62 @@
       margin-bottom: 28px;
     }
     .bundle-option {
-      border: 1px solid var(--border);
-      padding: 28px 12px 20px;
+      border: 1px solid rgba(0,230,118,0.2);
+      background: rgba(0,0,0,0.35);
+      padding: 38px 8px 20px;
       text-align: center;
       cursor: pointer;
       transition: all 0.2s;
       position: relative;
-      background: transparent;
     }
-    .bundle-option:hover { border-color: var(--neon); background: rgba(0,230,118,0.05); }
-    .bundle-option.selected { border-color: var(--neon); background: rgba(0,230,118,0.1); }
-    .bundle-option.featured { border-color: var(--gold); }
-    .bundle-option.featured.selected { background: rgba(255,214,0,0.08); }
+    .bundle-option:hover { border-color: var(--neon); background: rgba(0,230,118,0.06); }
+    .bundle-option.selected { border-color: var(--neon); background: rgba(0,230,118,0.1); box-shadow: 0 0 12px rgba(0,230,118,0.15); }
+    .bundle-option.featured { border: 2px solid var(--gold); background: rgba(255,214,0,0.04); }
+    .bundle-option.featured.selected { background: rgba(255,214,0,0.09); }
     .bundle-badge {
       position: absolute;
-      top: -9px; left: 50%;
+      top: -14px; left: 50%;
       transform: translateX(-50%);
       background: var(--gold);
       color: #000;
       font-family: 'Press Start 2P', monospace;
-      font-size: 5px;
-      padding: 3px 8px;
+      font-size: 8px;
+      padding: 6px 14px;
       white-space: nowrap;
+      letter-spacing: 2px;
     }
     .bundle-num {
       font-family: 'Press Start 2P', monospace;
-      font-size: 7px;
-      color: var(--muted);
-      margin-bottom: 12px;
+      font-size: 6px;
+      color: rgba(0,230,118,0.3);
+      margin-top: 22px;
+      margin-bottom: 0;
       letter-spacing: 1px;
     }
+    .bundle-option.featured .bundle-num { color: rgba(255,214,0,0.4); }
     .bundle-tries {
       font-family: 'Press Start 2P', monospace;
-      font-size: 24px;
+      font-size: 38px;
       color: var(--neon);
+      line-height: 1;
       margin-bottom: 6px;
     }
     .bundle-option.featured .bundle-tries { color: var(--gold); }
     .bundle-tries-label {
+      font-family: 'Press Start 2P', monospace;
       font-size: 9px;
-      color: var(--muted);
-      letter-spacing: 2px;
-      margin-bottom: 14px;
+      color: rgba(0,230,118,0.6);
+      letter-spacing: 3px;
+      margin-bottom: 16px;
+      font-weight: 700;
     }
+    .bundle-option.featured .bundle-tries-label { color: rgba(255,214,0,0.6); }
+    .bundle-divider {
+      height: 1px;
+      background: rgba(0,230,118,0.1);
+      margin: 0 0 14px;
+    }
+    .bundle-option.featured .bundle-divider { background: rgba(255,214,0,0.12); }
     .bundle-price {
       font-family: 'Press Start 2P', monospace;
       font-size: 13px;
@@ -311,11 +324,13 @@
       margin-bottom: 8px;
     }
     .bundle-per-try {
-      font-size: 10px;
-      color: var(--muted);
+      font-size: 11px;
+      color: rgba(255,255,255,0.3);
       letter-spacing: 1px;
       font-weight: 700;
+      font-family: 'Rajdhani', sans-serif;
     }
+    .bundle-option.featured .bundle-per-try { color: var(--gold); }
 
     .join-btn {
       width: 100%;
@@ -386,7 +401,7 @@
   <div class="live-badge"><div class="live-dot"></div>LIVE CHALLENGE</div>
 
   <h1><span class="hl">A L L</span> &nbsp;O R<br>N O T H I N G</h1>
-  <p class="hero-sub">The ultimate skill game. Beat all 8 rounds without dying once — the prize is yours.</p>
+  <p class="hero-sub">The ultimate prize game. Beat all 8 rounds and the prize is yours.</p>
 
   <div class="prize-box">
     <div class="prize-label">PRIZE REWARD</div>
@@ -469,26 +484,26 @@
         <label class="form-label">SELECT BUNDLE</label>
         <div class="bundle-grid">
           <div class="bundle-option" id="opt-starter" onclick="selectBundle('starter')">
-            <div class="bundle-num">BUNDLE 1</div>
             <div class="bundle-tries">2</div>
             <div class="bundle-tries-label">TRIES</div>
             <div class="bundle-price">£2.00</div>
             <div class="bundle-per-try">£1.00 / try</div>
+            <div class="bundle-num">BUNDLE 1</div>
           </div>
           <div class="bundle-option" id="opt-bundle" onclick="selectBundle('bundle')">
-            <div class="bundle-num">BUNDLE 2</div>
             <div class="bundle-tries">8</div>
             <div class="bundle-tries-label">TRIES</div>
             <div class="bundle-price">£6.00</div>
             <div class="bundle-per-try">£0.75 / try</div>
+            <div class="bundle-num">BUNDLE 2</div>
           </div>
           <div class="bundle-option featured" id="opt-pro" onclick="selectBundle('pro')">
             <div class="bundle-badge">BEST VALUE</div>
-            <div class="bundle-num">BUNDLE 3</div>
             <div class="bundle-tries">30</div>
             <div class="bundle-tries-label">TRIES</div>
             <div class="bundle-price">£9.99</div>
-            <div class="bundle-per-try" style="color:var(--gold);">£0.33 / try</div>
+            <div class="bundle-per-try">£0.33 / try</div>
+            <div class="bundle-num">BUNDLE 3</div>
           </div>
         </div>
       </div>
