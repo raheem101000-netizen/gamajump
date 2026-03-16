@@ -1682,8 +1682,7 @@ $(document).ready(function() {
       if (el) el.style.display = 'flex';
     };
 
-    // Same difficulty as real game
-    ROUND_GAPS = [145, 118, 100, 90, 75, 62, 50, 40];
+    // Same difficulty as real game — uses global ROUND_GAPS, no override
     pipeheight = ROUND_GAPS[0];
 
     // FIX: override replayClick so restart works in demo without page refresh
