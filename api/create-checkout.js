@@ -4,9 +4,9 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, {
 });
 
 const PLANS = {
-  starter: { amount: 50,  tries: 2,  label: 'Bundle 1 — 2 Tries' },
+  starter: { amount: 200, tries: 2,  label: 'Bundle 1 — 2 Tries' },
   bundle:  { amount: 600, tries: 8,  label: 'Bundle 2 — 8 Tries' },
-  pro:     { amount: 999, tries: 16, label: 'Bundle 3 — 16 Tries' }
+  pro:     { amount: 999, tries: 30, label: 'Bundle 3 — 30 Tries' }
 };
 
 module.exports = async function handler(req, res) {
