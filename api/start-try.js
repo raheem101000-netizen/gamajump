@@ -3,7 +3,7 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, {
   apiVersion: '2024-06-20'
 });
 
-const PLAN_TRIES = { starter: 2, bundle: 8, pro: 16 };
+const PLAN_TRIES = { starter: 2, bundle: 8, pro: 30 };
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
