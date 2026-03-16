@@ -257,12 +257,12 @@
     .bundle-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
+      gap: 14px;
       margin-bottom: 28px;
     }
     .bundle-option {
       border: 1px solid var(--border);
-      padding: 16px 10px;
+      padding: 28px 12px 20px;
       text-align: center;
       cursor: pointer;
       transition: all 0.2s;
@@ -272,7 +272,7 @@
     .bundle-option:hover { border-color: var(--neon); background: rgba(0,230,118,0.05); }
     .bundle-option.selected { border-color: var(--neon); background: rgba(0,230,118,0.1); }
     .bundle-option.featured { border-color: var(--gold); }
-    .bundle-option.featured.selected { background: rgba(255,214,0,0.1); }
+    .bundle-option.featured.selected { background: rgba(255,214,0,0.08); }
     .bundle-badge {
       position: absolute;
       top: -9px; left: 50%;
@@ -281,32 +281,40 @@
       color: #000;
       font-family: 'Press Start 2P', monospace;
       font-size: 5px;
-      padding: 2px 8px;
+      padding: 3px 8px;
       white-space: nowrap;
     }
     .bundle-num {
       font-family: 'Press Start 2P', monospace;
-      font-size: 8px;
+      font-size: 7px;
       color: var(--muted);
-      margin-bottom: 8px;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
     }
     .bundle-tries {
       font-family: 'Press Start 2P', monospace;
-      font-size: 20px;
+      font-size: 24px;
       color: var(--neon);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
     .bundle-option.featured .bundle-tries { color: var(--gold); }
     .bundle-tries-label {
-      font-size: 10px;
+      font-size: 9px;
       color: var(--muted);
       letter-spacing: 2px;
-      margin-bottom: 10px;
+      margin-bottom: 14px;
     }
     .bundle-price {
       font-family: 'Press Start 2P', monospace;
-      font-size: 14px;
+      font-size: 13px;
       color: #fff;
+      margin-bottom: 8px;
+    }
+    .bundle-per-try {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      font-weight: 700;
     }
 
     .join-btn {
@@ -464,20 +472,23 @@
             <div class="bundle-num">BUNDLE 1</div>
             <div class="bundle-tries">2</div>
             <div class="bundle-tries-label">TRIES</div>
-            <div class="bundle-price">£0.50</div>
+            <div class="bundle-price">£2.00</div>
+            <div class="bundle-per-try">£1.00 / try</div>
           </div>
-          <div class="bundle-option featured" id="opt-bundle" onclick="selectBundle('bundle')">
-            <div class="bundle-badge">BEST VALUE</div>
+          <div class="bundle-option" id="opt-bundle" onclick="selectBundle('bundle')">
             <div class="bundle-num">BUNDLE 2</div>
             <div class="bundle-tries">8</div>
             <div class="bundle-tries-label">TRIES</div>
-            <div class="bundle-price">£6</div>
+            <div class="bundle-price">£6.00</div>
+            <div class="bundle-per-try">£0.75 / try</div>
           </div>
-          <div class="bundle-option" id="opt-pro" onclick="selectBundle('pro')">
+          <div class="bundle-option featured" id="opt-pro" onclick="selectBundle('pro')">
+            <div class="bundle-badge">BEST VALUE</div>
             <div class="bundle-num">BUNDLE 3</div>
-            <div class="bundle-tries">16</div>
+            <div class="bundle-tries">30</div>
             <div class="bundle-tries-label">TRIES</div>
             <div class="bundle-price">£9.99</div>
+            <div class="bundle-per-try" style="color:var(--gold);">£0.33 / try</div>
           </div>
         </div>
       </div>
@@ -510,9 +521,9 @@
 <!-- ── GAME LOGIC ────────────────────────────────────────────────────────── -->
 <script>
   const PLANS = {
-    starter: { price: 50,  tries: 2  },
+    starter: { price: 200, tries: 2  },
     bundle:  { price: 600, tries: 8  },
-    pro:     { price: 999, tries: 16 }
+    pro:     { price: 999, tries: 30 }
   };
 
   var selectedPlan = null;
