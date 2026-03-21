@@ -895,8 +895,11 @@ function gameloop() {
    var origwidth = 34.0;
    var origheight = 24.0;
 
-   var boxwidth = origwidth - (Math.sin(Math.abs(rotation) / 90) * 8);
-   var boxheight = (origheight + box.height) / 2;
+   // Shrink hitbox by 6px on each side — frog looks bigger than collision area
+   // This makes it feel fair when grazing pipe edges
+   var hitShrink = 6;
+   var boxwidth = origwidth - (Math.sin(Math.abs(rotation) / 90) * 8) - hitShrink;
+   var boxheight = ((origheight + box.height) / 2) - hitShrink;
    var boxleft = ((box.width - boxwidth) / 2) + box.left;
    var boxtop = ((box.height - boxheight) / 2) + box.top;
    var boxright = boxleft + boxwidth;
