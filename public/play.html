@@ -597,9 +597,12 @@ html, body {
 <div id="ac-win-overlay">
   <h1>🏆 YOU WIN!</h1>
   <p>ALL 8 ROUNDS CLEARED<br><br>
-  COINS COLLECTED: <span id="win-payout">£0.00</span><br><br>
   YOUR WIN HAS BEEN VERIFIED<br><br>
-  PRIZE PAYMENT IS ON ITS WAY<br>TO YOUR PAYMENT METHOD</p>
+  <span style="color:rgba(255,255,255,0.6);font-size:9px;">YOUR WIN CODE</span><br>
+  <span id="win-code" style="color:#ffd700;font-size:18px;letter-spacing:3px;">---</span><br><br>
+  <span style="color:rgba(255,255,255,0.5);font-size:8px;">QUOTE THIS CODE WHEN CLAIMING YOUR £500 PRIZE</span><br><br>
+  EMAIL US TO CLAIM YOUR PRIZE<br><br>
+  <span style="color:#00e676;font-size:10px;">REMOVED</span></p>
 </div>
 
 <div id="gamecontainer"><div id="gamescreen">
@@ -1610,7 +1613,7 @@ var AC = {
       });
       const data = await res.json();
       if (res.ok && data.result === 'WIN_CONFIRMED') {
-        AC.showWinScreen();
+        AC.showWinScreen(data.winCode);
       } else {
         AC.showError('Win could not be verified: ' + (data.error || 'Unknown error'));
       }
@@ -1640,10 +1643,10 @@ var AC = {
     if (el) { el.textContent = msg; el.style.display = 'block'; el.style.color = '#ff1744'; }
   },
 
-  showWinScreen: function() {
+  showWinScreen: function(winCode) {
     var el = document.getElementById('ac-win-overlay');
-    var payoutEl = document.getElementById('win-payout');
-    if (payoutEl) payoutEl.textContent = '£' + totalPayout.toFixed(2);
+    var codeEl = document.getElementById('win-code');
+    if (codeEl) codeEl.textContent = winCode || '---';
     if (el) el.style.display = 'flex';
   }
 };
