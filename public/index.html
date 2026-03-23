@@ -264,7 +264,7 @@
     .bundle-option {
       border: 1px solid rgba(0,230,118,0.2);
       background: rgba(0,0,0,0.35);
-      padding: 38px 8px 20px;
+      padding: 36px 8px 28px;
       text-align: center;
       cursor: pointer;
       transition: all 0.2s;
@@ -272,7 +272,7 @@
     }
     .bundle-option:hover { border-color: var(--neon); background: rgba(0,230,118,0.06); }
     .bundle-option.selected { border-color: var(--neon); background: rgba(0,230,118,0.1); box-shadow: 0 0 12px rgba(0,230,118,0.15); }
-    .bundle-option.featured { border: 2px solid var(--gold); background: rgba(255,214,0,0.04); }
+    .bundle-option.featured { border: 2px solid var(--gold); background: rgba(255,214,0,0.04); padding-top: 44px; }
     .bundle-option.featured.selected { background: rgba(255,214,0,0.09); }
     .bundle-badge {
       position: absolute;
@@ -286,47 +286,32 @@
       white-space: nowrap;
       letter-spacing: 2px;
     }
-    .bundle-num {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 6px;
-      color: rgba(0,230,118,0.3);
-      margin-top: 22px;
-      margin-bottom: 0;
-      letter-spacing: 1px;
-    }
-    .bundle-option.featured .bundle-num { color: rgba(255,214,0,0.4); }
     .bundle-tries {
       font-family: 'Press Start 2P', monospace;
-      font-size: 38px;
+      font-size: 40px;
       color: var(--neon);
       line-height: 1;
-      margin-bottom: 6px;
+      margin-bottom: 10px;
     }
     .bundle-option.featured .bundle-tries { color: var(--gold); }
     .bundle-tries-label {
       font-family: 'Press Start 2P', monospace;
-      font-size: 9px;
-      color: rgba(0,230,118,0.6);
+      font-size: 11px;
+      color: rgba(0,230,118,0.7);
       letter-spacing: 3px;
-      margin-bottom: 16px;
+      margin-bottom: 24px;
       font-weight: 700;
     }
-    .bundle-option.featured .bundle-tries-label { color: rgba(255,214,0,0.6); }
-    .bundle-divider {
-      height: 1px;
-      background: rgba(0,230,118,0.1);
-      margin: 0 0 14px;
-    }
-    .bundle-option.featured .bundle-divider { background: rgba(255,214,0,0.12); }
+    .bundle-option.featured .bundle-tries-label { color: rgba(255,214,0,0.7); }
     .bundle-price {
       font-family: 'Press Start 2P', monospace;
-      font-size: 13px;
+      font-size: 17px;
       color: #fff;
-      margin-bottom: 8px;
+      margin-bottom: 14px;
     }
     .bundle-per-try {
-      font-size: 11px;
-      color: rgba(255,255,255,0.3);
+      font-size: 16px;
+      color: rgba(255,255,255,0.65);
       letter-spacing: 1px;
       font-weight: 700;
       font-family: 'Rajdhani', sans-serif;
@@ -489,14 +474,12 @@
             <div class="bundle-tries-label">TRIES</div>
             <div class="bundle-price">£2.00</div>
             <div class="bundle-per-try">£1.00 / try</div>
-            <div class="bundle-num">BUNDLE 1</div>
           </div>
           <div class="bundle-option" id="opt-bundle" onclick="selectBundle('bundle')">
             <div class="bundle-tries">8</div>
             <div class="bundle-tries-label">TRIES</div>
             <div class="bundle-price">£6.00</div>
             <div class="bundle-per-try">£0.75 / try</div>
-            <div class="bundle-num">BUNDLE 2</div>
           </div>
           <div class="bundle-option featured" id="opt-pro" onclick="selectBundle('pro')">
             <div class="bundle-badge">BEST VALUE</div>
@@ -504,7 +487,6 @@
             <div class="bundle-tries-label">TRIES</div>
             <div class="bundle-price">£9.99</div>
             <div class="bundle-per-try">£0.33 / try</div>
-            <div class="bundle-num">BUNDLE 3</div>
           </div>
         </div>
       </div>
