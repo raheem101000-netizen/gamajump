@@ -1450,13 +1450,16 @@ function playerWin()
 
 function updatePipes()
 {
-   // Remove off-screen pipes AND enforce max pipe count to prevent stacking
-   $(".pipe").filter(function() { return $(this).position().left <= -100; }).remove();
-   // Safety — if more than 3 pipes on screen at once, remove oldest
-   var allPipes = $(".pipe");
-   if (allPipes.length > 3) {
-      allPipes.first().remove();
-      pipes = pipes.filter(function(p) { return p.parent().length > 0; });
+   // Remove pipes that have scrolled off screen using getBoundingClientRect
+   $(".pipe").filter(function() {
+      return this.getBoundingClientRect().right < 0;
+   }).remove();
+   // Clean up pipes array to remove detached elements
+   pipes = pipes.filter(function(p) { return p.parent().length > 0; });
+   // Safety cap — max 3 pipes on screen
+   if (pipes.length > 3) {
+      pipes[0].remove();
+      pipes.splice(0, 1);
    }
 
    var padding = 50; // consistent safe padding from top/bottom
