@@ -656,6 +656,24 @@
     updateAudio();
   })();
 
+  // Force video play
+  window.addEventListener('load', function() {
+    var vid = document.getElementById('gameplay-video');
+    if (vid) {
+      vid.muted = true;
+      vid.play().catch(function(e) {
+        console.log('Autoplay failed:', e);
+        // Try again on first user interaction
+        document.addEventListener('click', function() {
+          vid.play();
+        }, { once: true });
+        document.addEventListener('touchstart', function() {
+          vid.play();
+        }, { once: true });
+      });
+    }
+  });
+
   function trackFreeTry() {
     _mpFreeAttemptCount++;
     localStorage.setItem('free_attempt_count', _mpFreeAttemptCount);
