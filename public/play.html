@@ -583,81 +583,7 @@ html, body {
       } catch(e) {}
     }
 
-    // ── CRASH DETECTION ──────────────────────────────────────────────────
-    var _heartbeatInterval = null;
-    var _gameActive = false;
-    var _lastRound = 1;
-    var _lastPipes = 0;
-
-    function startHeartbeat() {
-      _gameActive = true;
-      if (_heartbeatInterval) clearInterval(_heartbeatInterval);
-      _heartbeatInterval = setInterval(function() {
-        if (!_gameActive) return;
-        // Store current state in sessionStorage
-        sessionStorage.setItem('aon_game_state', JSON.stringify({
-          email: _mpEmail,
-          username: _mpUsername,
-          round: _lastRound,
-          pipes: _lastPipes,
-          sessionId: _mpSessionId,
-          bundle: _mpBundleId,
-          triesTotal: _mpTries,
-          triesRemaining: typeof AC !== 'undefined' ? AC.triesRemaining : '?',
-          attemptNumber: _mpAttemptNumber,
-          timestamp: Date.now()
-        }));
-      }, 5000);
-    }
-
-    function stopHeartbeat() {
-      _gameActive = false;
-      if (_heartbeatInterval) clearInterval(_heartbeatInterval);
-      sessionStorage.removeItem('aon_game_state');
-    }
-
-    function updateHeartbeat(round, pipes) {
-      _lastRound = round;
-      _lastPipes = pipes;
-    }
-
-    // Check for previous crash on page load
-    window.addEventListener('load', function() {
-      var savedState = sessionStorage.getItem('aon_game_state');
-      if (savedState) {
-        try {
-          var state = JSON.parse(savedState);
-          var timeSince = (Date.now() - state.timestamp) / 1000;
-          // Only report if crash was within last 30 minutes
-          if (timeSince < 1800 && state.email && state.email !== 'null') {
-            // Report crash to server
-            fetch('/api/report-crash', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                email: state.email,
-                username: state.username,
-                round: state.round,
-                pipes: state.pipes,
-                sessionId: state.sessionId,
-                bundle: state.bundle,
-                triesTotal: state.triesTotal,
-                triesRemaining: state.triesRemaining,
-                attemptNumber: state.attemptNumber,
-                crashTime: new Date(state.timestamp).toISOString()
-              })
-            }).catch(function(){});
-            // Track in Mixpanel
-            mpTrack('Game Crashed', {
-              round_at_crash: state.round,
-              pipes_at_crash: state.pipes,
-              crash_time: new Date(state.timestamp).toISOString()
-            });
-          }
-        } catch(e) {}
-        sessionStorage.removeItem('aon_game_state');
-      }
-    });
+    // crash detection moved to game script
 
     window._mpSessionStart = _mpSessionStart;
   </script>
@@ -783,6 +709,75 @@ var pipesPassedThisRound = 0;
 var pipeheight = ROUND_GAPS[0];
 
 var replayclickable = false;
+
+// ── CRASH DETECTION ──────────────────────────────────────────────────────
+var _heartbeatInterval = null;
+var _gameActive = false;
+var _lastRound = 1;
+var _lastPipes = 0;
+
+function startHeartbeat() {
+  _gameActive = true;
+  if (_heartbeatInterval) clearInterval(_heartbeatInterval);
+  _heartbeatInterval = setInterval(function() {
+    if (!_gameActive) return;
+    try {
+      sessionStorage.setItem('aon_game_state', JSON.stringify({
+        email: window._mpEmail || null,
+        username: window._mpUsername || null,
+        round: _lastRound,
+        pipes: _lastPipes,
+        sessionId: window._mpSessionId || null,
+        bundle: window._mpBundleId || null,
+        triesTotal: window._mpTries || null,
+        triesRemaining: typeof AC !== 'undefined' ? AC.triesRemaining : null,
+        attemptNumber: window._mpAttemptNumber || null,
+        timestamp: Date.now()
+      }));
+    } catch(e) {}
+  }, 5000);
+}
+
+function stopHeartbeat() {
+  _gameActive = false;
+  if (_heartbeatInterval) clearInterval(_heartbeatInterval);
+  try { sessionStorage.removeItem('aon_game_state'); } catch(e) {}
+}
+
+function updateHeartbeat(round, pipes) {
+  _lastRound = round;
+  _lastPipes = pipes;
+}
+
+// Check for previous crash on page load
+window.addEventListener('load', function() {
+  try {
+    var savedState = sessionStorage.getItem('aon_game_state');
+    if (savedState) {
+      var state = JSON.parse(savedState);
+      var timeSince = (Date.now() - state.timestamp) / 1000;
+      if (timeSince < 1800 && state.email && state.email !== 'null') {
+        fetch('/api/report-crash', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: state.email,
+            username: state.username,
+            round: state.round,
+            pipes: state.pipes,
+            sessionId: state.sessionId,
+            bundle: state.bundle,
+            triesTotal: state.triesTotal,
+            triesRemaining: state.triesRemaining,
+            attemptNumber: state.attemptNumber,
+            crashTime: new Date(state.timestamp).toISOString()
+          })
+        }).catch(function(){});
+      }
+      sessionStorage.removeItem('aon_game_state');
+    }
+  } catch(e) {}
+});
 
 // ── WEB AUDIO SOUNDS ─────────────────────────────────────────────────────
 var audioCtx = null;
