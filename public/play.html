@@ -1450,17 +1450,14 @@ function playerWin()
 
 function updatePipes()
 {
-   // Remove pipes that have scrolled off screen using getBoundingClientRect
+   // Only remove pipes that have fully completed their animation (7500ms)
+   // and are confirmed off screen — use offset().left which tracks CSS animation
    $(".pipe").filter(function() {
-      return this.getBoundingClientRect().right < 0;
+      var left = $(this).offset().left;
+      return left < -60;
    }).remove();
-   // Clean up pipes array to remove detached elements
+   // Clean up pipes array
    pipes = pipes.filter(function(p) { return p.parent().length > 0; });
-   // Safety cap — max 3 pipes on screen
-   if (pipes.length > 3) {
-      pipes[0].remove();
-      pipes.splice(0, 1);
-   }
 
    var padding = 50; // consistent safe padding from top/bottom
    var constraint = flyArea - pipeheight - (padding * 2);
