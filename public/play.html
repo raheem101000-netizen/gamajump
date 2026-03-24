@@ -862,7 +862,10 @@ function startGame()
       var updaterate = 1000.0 / 60.0 ; //60 times a second
       loopGameloop = setInterval(gameloop, updaterate);
       // spawn first pipe immediately after a short delay, then on interval
-      loopPipeloop = setTimeout(function(){ updatePipes(); loopPipeloop = setInterval(updatePipes, 1400); }, 0);
+      // Clear any existing pipe loop before starting new one
+      if (loopPipeloop) { clearInterval(loopPipeloop); clearTimeout(loopPipeloop); loopPipeloop = null; }
+      $(".pipe").remove(); pipes = [];
+      loopPipeloop = setTimeout(function(){ updatePipes(); loopPipeloop = setInterval(updatePipes, 1400); }, 100);
 
       //jump from the start!
       playerJump();
@@ -1270,6 +1273,9 @@ function showRoundBanner(round) {
          setBigScore();
          updateRoundIndicator();
          loopGameloop = setInterval(gameloop, 1000.0/60.0);
+         // Clear any existing pipe loop before starting new one
+         if (loopPipeloop) { clearInterval(loopPipeloop); clearTimeout(loopPipeloop); loopPipeloop = null; }
+         $(".pipe").remove(); pipes = [];
          updatePipes(); loopPipeloop = setInterval(updatePipes, 1400);
          playerJump();
       }, 350);
