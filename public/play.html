@@ -690,7 +690,7 @@ html, body {
   <div class="promo-title">WANT YOUR MONEY BACK?</div>
   <div class="promo-body">Send us a clip of you playing — both your screen and your reaction. If it's good enough, we'll refund you in full. Good luck!</div>
   <div class="promo-email">gamajump11&#64;gmail&#46;com</div>
-  <button class="promo-btn" id="promo-play-btn">PLAY</button>
+  <button id="promo-play-btn" style="background:transparent;border:2px solid #00e676;color:#00e676;font-family:monospace;font-size:14px;padding:16px 48px;cursor:pointer;letter-spacing:2px;margin-top:8px;">PLAY</button>
 </div>
 
 <div id="gamecontainer"><div id="gamescreen">
@@ -804,21 +804,13 @@ var _lastPipes = 0;
 
 // ── ONE-TIME PROMO OVERLAY ──────────────────────────────────────────────
 window.showPromoIfNeeded = function showPromoIfNeeded() {
-  var params = new URLSearchParams(window.location.search);
-  var isDemo = params.get('demo') === 'true';
-  if (isDemo) return; // never show in demo
-
   var seen = localStorage.getItem('aon_promo_seen');
   if (!seen) {
     var overlay = document.getElementById('promo-overlay');
-    if (overlay) overlay.style.display = 'flex';
+    if (overlay) {
+      overlay.style.cssText = 'display:flex!important;position:fixed!important;inset:0!important;z-index:99999!important;background:rgba(6,13,31,0.97)!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;padding:32px 24px!important;font-family:monospace!important;';
+    }
   }
-}
-
-window.dismissPromo = function dismissPromo() {
-  localStorage.setItem('aon_promo_seen', '1');
-  var overlay = document.getElementById('promo-overlay');
-  if (overlay) overlay.style.display = 'none';
 }
 
 // ── WARN BEFORE CLOSING TAB ─────────────────────────────────────────────
@@ -1057,6 +1049,9 @@ function showSplash()
 
 function startGame()
 {
+   // Block game start if promo overlay still exists in DOM
+   var promo = document.getElementById('promo-overlay');
+   if (promo) return; // not dismissed yet
    // ANTI-CHEAT: verify session before allowing play
    if(!AC.sessionReady) { AC.showError("Session not ready. Please wait."); return; }
 
@@ -2032,6 +2027,7 @@ $(document).ready(function() {
 
     var _freeTryCount = parseInt(localStorage.getItem('free_attempt_count') || '0');
     mpTrack('Free Try Started', { session_id: _mpSessionId, attempt_number: _freeTryCount });
+    showPromoIfNeeded();
 
   } else {
     AC.init();
@@ -2070,20 +2066,25 @@ function any(func, values) {
 </script>
 <script>
 (function() {
+  function hidePromo() {
+    try { localStorage.setItem('aon_promo_seen', '1'); } catch(e) {}
+    var overlay = document.getElementById('promo-overlay');
+    if (overlay && overlay.parentNode) {
+      overlay.parentNode.removeChild(overlay); // remove from DOM entirely
+    }
+  }
   var btn = document.getElementById('promo-play-btn');
   if (btn) {
-    btn.addEventListener('click', function() {
-      try { localStorage.setItem('aon_promo_seen', '1'); } catch(e) {}
-      var overlay = document.getElementById('promo-overlay');
-      if (overlay) {
-        overlay.style.display = 'none';
-        overlay.style.visibility = 'hidden';
-        overlay.style.opacity = '0';
-        overlay.style.pointerEvents = 'none';
-        overlay.style.zIndex = '-1';
-      }
-    });
+    btn.addEventListener('click', hidePromo, true);
+    btn.addEventListener('touchend', function(e) { e.preventDefault(); hidePromo(); }, true);
   }
+  document.addEventListener('DOMContentLoaded', function() {
+    var btn2 = document.getElementById('promo-play-btn');
+    if (btn2) {
+      btn2.addEventListener('click', hidePromo, true);
+      btn2.addEventListener('touchend', function(e) { e.preventDefault(); hidePromo(); }, true);
+    }
+  });
 })();
 </script>
 </body>
