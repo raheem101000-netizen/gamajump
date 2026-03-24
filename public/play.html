@@ -756,7 +756,7 @@ window.addEventListener('load', function() {
     if (savedState) {
       var state = JSON.parse(savedState);
       var timeSince = (Date.now() - state.timestamp) / 1000;
-      if (timeSince < 1800 && state.email && state.email !== 'null') {
+      if (timeSince < 1600 && state.email && state.email !== 'null') {
         fetch('/api/report-crash', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -975,7 +975,7 @@ function startGame()
       // Clear any existing pipe loop before starting new one
       if (loopPipeloop) { clearInterval(loopPipeloop); clearTimeout(loopPipeloop); loopPipeloop = null; }
       $(".pipe").remove(); pipes = [];
-      var pipeInterval = currentRound >= 8 ? 1800 : 1400;
+      var pipeInterval = currentRound >= 8 ? 1600 : 1400;
       loopPipeloop = setTimeout(function(){ updatePipes(); loopPipeloop = setInterval(updatePipes, pipeInterval); }, 100);
 
       //jump from the start!
@@ -1400,7 +1400,7 @@ function showRoundBanner(round) {
          // Clear any existing pipe loop before starting new one
          if (loopPipeloop) { clearInterval(loopPipeloop); clearTimeout(loopPipeloop); loopPipeloop = null; }
          $(".pipe").remove(); pipes = [];
-         var pipeInterval = currentRound >= 8 ? 1800 : 1400;
+         var pipeInterval = currentRound >= 8 ? 1600 : 1400;
          updatePipes(); loopPipeloop = setInterval(updatePipes, pipeInterval);
          playerJump();
       }, 350);
