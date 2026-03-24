@@ -583,6 +583,82 @@ html, body {
       } catch(e) {}
     }
 
+    // ── CRASH DETECTION ──────────────────────────────────────────────────
+    var _heartbeatInterval = null;
+    var _gameActive = false;
+    var _lastRound = 1;
+    var _lastPipes = 0;
+
+    function startHeartbeat() {
+      _gameActive = true;
+      if (_heartbeatInterval) clearInterval(_heartbeatInterval);
+      _heartbeatInterval = setInterval(function() {
+        if (!_gameActive) return;
+        // Store current state in sessionStorage
+        sessionStorage.setItem('aon_game_state', JSON.stringify({
+          email: _mpEmail,
+          username: _mpUsername,
+          round: _lastRound,
+          pipes: _lastPipes,
+          sessionId: _mpSessionId,
+          bundle: _mpBundleId,
+          triesTotal: _mpTries,
+          triesRemaining: typeof AC !== 'undefined' ? AC.triesRemaining : '?',
+          attemptNumber: _mpAttemptNumber,
+          timestamp: Date.now()
+        }));
+      }, 5000);
+    }
+
+    function stopHeartbeat() {
+      _gameActive = false;
+      if (_heartbeatInterval) clearInterval(_heartbeatInterval);
+      sessionStorage.removeItem('aon_game_state');
+    }
+
+    function updateHeartbeat(round, pipes) {
+      _lastRound = round;
+      _lastPipes = pipes;
+    }
+
+    // Check for previous crash on page load
+    window.addEventListener('load', function() {
+      var savedState = sessionStorage.getItem('aon_game_state');
+      if (savedState) {
+        try {
+          var state = JSON.parse(savedState);
+          var timeSince = (Date.now() - state.timestamp) / 1000;
+          // Only report if crash was within last 30 minutes
+          if (timeSince < 1800 && state.email && state.email !== 'null') {
+            // Report crash to server
+            fetch('/api/report-crash', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                email: state.email,
+                username: state.username,
+                round: state.round,
+                pipes: state.pipes,
+                sessionId: state.sessionId,
+                bundle: state.bundle,
+                triesTotal: state.triesTotal,
+                triesRemaining: state.triesRemaining,
+                attemptNumber: state.attemptNumber,
+                crashTime: new Date(state.timestamp).toISOString()
+              })
+            }).catch(function(){});
+            // Track in Mixpanel
+            mpTrack('Game Crashed', {
+              round_at_crash: state.round,
+              pipes_at_crash: state.pipes,
+              crash_time: new Date(state.timestamp).toISOString()
+            });
+          }
+        } catch(e) {}
+        sessionStorage.removeItem('aon_game_state');
+      }
+    });
+
     window._mpSessionStart = _mpSessionStart;
   </script>
 </head>
@@ -684,11 +760,11 @@ var states = Object.freeze({
 
 var currentstate;
 
-var gravity = 0.25;
+var gravity = 0.38;
 var velocity = 0;
 var position = 180;
 var rotation = 0;
-var jump = -5.4;
+var jump = -6.2;
 var flyArea = $("#flyarea").height();
 
 var score = 0;
@@ -861,11 +937,13 @@ function startGame()
       //start up our loops
       var updaterate = 1000.0 / 60.0 ; //60 times a second
       loopGameloop = setInterval(gameloop, updaterate);
+      startHeartbeat();
       // spawn first pipe immediately after a short delay, then on interval
       // Clear any existing pipe loop before starting new one
       if (loopPipeloop) { clearInterval(loopPipeloop); clearTimeout(loopPipeloop); loopPipeloop = null; }
       $(".pipe").remove(); pipes = [];
-      loopPipeloop = setTimeout(function(){ updatePipes(); loopPipeloop = setInterval(updatePipes, 1400); }, 100);
+      var pipeInterval = currentRound >= 8 ? 1800 : 1400;
+      loopPipeloop = setTimeout(function(){ updatePipes(); loopPipeloop = setInterval(updatePipes, pipeInterval); }, 100);
 
       //jump from the start!
       playerJump();
@@ -1103,6 +1181,7 @@ function playerDead() /* AC-HOOKED */
    });
    window._mpSessionStart = Date.now();
 
+   stopHeartbeat();
    //stop animating everything!
    $(".animated").css('animation-play-state', 'paused');
    $(".animated").css('-webkit-animation-play-state', 'paused');
@@ -1205,6 +1284,7 @@ function playerScore()
    pipesPassedThisRound += 1;
    soundScore.stop();
    soundScore.play();
+   updateHeartbeat(currentRound, score);
    setBigScore();
    updateRoundIndicator();
    // ANTI-CHEAT: report pipe passed to server
@@ -1276,7 +1356,8 @@ function showRoundBanner(round) {
          // Clear any existing pipe loop before starting new one
          if (loopPipeloop) { clearInterval(loopPipeloop); clearTimeout(loopPipeloop); loopPipeloop = null; }
          $(".pipe").remove(); pipes = [];
-         updatePipes(); loopPipeloop = setInterval(updatePipes, 1400);
+         var pipeInterval = currentRound >= 8 ? 1800 : 1400;
+         updatePipes(); loopPipeloop = setInterval(updatePipes, pipeInterval);
          playerJump();
       }, 350);
    }
@@ -1626,6 +1707,7 @@ var AC = {
       });
       const data = await res.json();
       if (res.ok && data.result === 'WIN_CONFIRMED') {
+        stopHeartbeat();
         AC.showWinScreen(data.winCode);
       } else {
         AC.showError('Win could not be verified: ' + (data.error || 'Unknown error'));
