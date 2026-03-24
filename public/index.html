@@ -412,15 +412,14 @@
       loop
       muted
       playsinline
-      autoplay
       preload="auto"
       style="width:100%;height:auto;display:block;min-height:400px;object-fit:cover;"
     >
       <source src="demo-1-1.mp4" type="video/mp4">
     </video>
-    <div id="video-play-btn" onclick="var v=document.getElementById('gameplay-video');v.play();this.style.display='none';" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(0,0,0,0.3);">
-      <div style="width:64px;height:64px;border-radius:50%;background:rgba(0,230,118,0.9);display:flex;align-items:center;justify-content:center;">
-        <div style="width:0;height:0;border-top:14px solid transparent;border-bottom:14px solid transparent;border-left:22px solid #000;margin-left:4px;"></div>
+    <div id="video-play-btn" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(0,0,0,0.4);">
+      <div style="width:70px;height:70px;border-radius:50%;background:rgba(0,230,118,0.9);display:flex;align-items:center;justify-content:center;">
+        <div style="width:0;height:0;border-top:16px solid transparent;border-bottom:16px solid transparent;border-left:26px solid #000;margin-left:5px;"></div>
       </div>
     </div>
   </div>
@@ -660,37 +659,30 @@
     updateAudio();
   })();
 
-  // Video autoplay using Intersection Observer
+  // Video — manual play button, pauses when scrolled away
   window.addEventListener('load', function() {
     var vid = document.getElementById('gameplay-video');
-    if (!vid) return;
-    vid.muted = true;
-    vid.defaultMuted = true;
-    vid.setAttribute('muted', '');
-    vid.setAttribute('playsinline', '');
-
-    // Try immediate play — hide button if autoplay works
     var playBtn = document.getElementById('video-play-btn');
-    var playPromise = vid.play();
-    if (playPromise !== undefined) {
-      playPromise.then(function() {
-        // Autoplay worked — hide the play button
-        if (playBtn) playBtn.style.display = 'none';
-      }).catch(function() {
-        // Autoplay blocked — show play button, use intersection observer
-        if (playBtn) playBtn.style.display = 'flex';
-        var observer = new IntersectionObserver(function(entries) {
-          entries.forEach(function(entry) {
-            if (entry.isIntersecting) {
-              vid.play().then(function() {
-                if (playBtn) playBtn.style.display = 'none';
-              }).catch(function(){});
-            }
-          });
-        }, { threshold: 0.3 });
-        observer.observe(vid);
+    if (!vid || !playBtn) return;
+
+    // Click play button to start
+    playBtn.addEventListener('click', function() {
+      vid.muted = true;
+      vid.play();
+      playBtn.style.display = 'none';
+    });
+
+    // Pause and show button again when scrolled away
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (!entry.isIntersecting) {
+          vid.pause();
+          vid.currentTime = 0;
+          playBtn.style.display = 'flex';
+        }
       });
-    }
+    }, { threshold: 0.3 });
+    observer.observe(vid);
   });
 
   function trackFreeTry() {
