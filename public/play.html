@@ -689,7 +689,7 @@ html, body {
   <div class="promo-emoji">🎬</div>
   <div class="promo-title">WANT YOUR MONEY BACK?</div>
   <div class="promo-body">Send us a clip of you playing — both your screen and your reaction. If it's good enough, we'll refund you in full. Good luck!</div>
-  <div class="promo-email"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="0f686e626e657a627f3e3e4f68626e6663216c6062">[email&#160;protected]</a></div>
+  <div class="promo-email">gamajump11&#64;gmail&#46;com</div>
   <button class="promo-btn" onclick="dismissPromo()">PLAY</button>
 </div>
 
@@ -803,7 +803,7 @@ var _lastRound = 1;
 var _lastPipes = 0;
 
 // ── ONE-TIME PROMO OVERLAY ──────────────────────────────────────────────
-function showPromoIfNeeded() {
+window.showPromoIfNeeded = function showPromoIfNeeded() {
   var params = new URLSearchParams(window.location.search);
   var isDemo = params.get('demo') === 'true';
   if (isDemo) return; // never show in demo
@@ -815,7 +815,7 @@ function showPromoIfNeeded() {
   }
 }
 
-function dismissPromo() {
+window.dismissPromo = function dismissPromo() {
   localStorage.setItem('aon_promo_seen', '1');
   var overlay = document.getElementById('promo-overlay');
   if (overlay) overlay.style.display = 'none';
