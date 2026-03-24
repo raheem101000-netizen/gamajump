@@ -1685,15 +1685,45 @@ var AC = {
 
     try {
       // Validate payment with server — get game token
-      const res = await fetch('/api/start-session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ stripeSessionId, username, tries })
-      });
-      const data = await res.json();
+      // 10 second timeout — if server doesn't respond, show error
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+
+      let res, data;
+      try {
+        res = await fetch('/api/start-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ stripeSessionId, username, tries }),
+          signal: controller.signal
+        });
+        clearTimeout(timeout);
+        data = await res.json();
+      } catch(fetchErr) {
+        clearTimeout(timeout);
+        // Server timed out or failed — notify owner and show error
+        fetch('/api/report-crash', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: params.get('email') || 'unknown',
+            username: username || 'unknown',
+            round: 0,
+            pipes: 0,
+            bundle: params.get('plan') || 'unknown',
+            triesTotal: tries,
+            triesRemaining: tries,
+            attemptNumber: 0,
+            crashTime: new Date().toISOString(),
+            sessionId: stripeSessionId
+          })
+        }).catch(function(){});
+        AC.showError('Server timeout. Please refresh the page or contact REMOVED');
+        return;
+      }
 
       if (!res.ok || !data.gameToken) {
-        AC.showError(data.error || 'Session validation failed. Please contact support.');
+        AC.showError(data.error || 'Session validation failed. Please contact REMOVED');
         return;
       }
 
@@ -1714,7 +1744,7 @@ var AC = {
       setTimeout(() => AC.hideStatus(), 2500);
 
     } catch (err) {
-      AC.showError('Connection error. Please refresh the page.');
+      AC.showError('Connection error. Please contact REMOVED');
     }
   },
 
