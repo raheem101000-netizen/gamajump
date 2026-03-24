@@ -586,6 +586,28 @@ html, body {
     // crash detection moved to game script
 
     window._mpSessionStart = _mpSessionStart;
+
+    // ── SESSION PERSISTENCE ──────────────────────────────────────────────
+    // Save session URL to localStorage so player can resume after refresh
+    (function() {
+      var params = new URLSearchParams(window.location.search);
+      var session = params.get('session');
+      var isDemo = params.get('demo') === 'true';
+
+      if (session && !isDemo) {
+        // Save full URL to localStorage
+        localStorage.setItem('aon_session_url', window.location.href);
+        localStorage.setItem('aon_session_id', session);
+      } else if (!isDemo && !session) {
+        // No session in URL — check if we have a saved one
+        var savedUrl = localStorage.getItem('aon_session_url');
+        var savedSession = localStorage.getItem('aon_session_id');
+        if (savedUrl && savedSession) {
+          // Redirect back to saved session
+          window.location.href = savedUrl;
+        }
+      }
+    })();
   </script>
 </head>
 <body>
@@ -715,6 +737,23 @@ var _heartbeatInterval = null;
 var _gameActive = false;
 var _lastRound = 1;
 var _lastPipes = 0;
+
+// ── WARN BEFORE CLOSING TAB ─────────────────────────────────────────────
+window.addEventListener('beforeunload', function(e) {
+  var params = new URLSearchParams(window.location.search);
+  var isDemo = params.get('demo') === 'true';
+  if (!isDemo && AC.triesRemaining > 0) {
+    e.preventDefault();
+    e.returnValue = 'You have tries remaining! Bookmark this page to resume later.';
+    return e.returnValue;
+  }
+});
+
+// Clear saved session when tries are exhausted or won
+function clearSavedSession() {
+  localStorage.removeItem('aon_session_url');
+  localStorage.removeItem('aon_session_id');
+}
 
 function startHeartbeat() {
   _gameActive = true;
@@ -1716,6 +1755,7 @@ var AC = {
       const data = await res.json();
       if (res.ok && data.result === 'WIN_CONFIRMED') {
         stopHeartbeat();
+        clearSavedSession();
         AC.showWinScreen(data.winCode);
       } else {
         AC.showError('Win could not be verified: ' + (data.error || 'Unknown error'));
