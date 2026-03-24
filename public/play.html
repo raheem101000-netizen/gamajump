@@ -1069,8 +1069,8 @@ function gameloop() {
       //we're within the pipe, have we passed between upper and lower pipes?
       if(boxtop > pipetop && boxbottom < pipebottom)
       {
-         //yeah! we're within bounds
-
+         //yeah! we're within bounds — mark that bird entered this pipe gap
+         if(!pipes[0]._entered) pipes[0]._entered = true;
       }
       else
       {
@@ -1080,15 +1080,26 @@ function gameloop() {
       }
    }
 
-
    //have we passed the imminent danger?
    if(boxleft > piperight)
    {
-      //yes, remove it
-      pipes.splice(0, 1);
-
-      //and score a point
-      playerScore();
+      if(pipes[0]._entered) {
+         // Bird entered AND exited the gap legitimately — score it
+         pipes.splice(0, 1);
+         playerScore();
+      } else {
+         // Bird never entered the gap — pipe disappeared early
+         // Just remove it silently, no score, no death — player keeps going
+         mpTrack('Pipe Bug Detected', {
+            round: currentRound,
+            pipe_index: score,
+            bird_y: position,
+            attempt_number: _mpAttemptNumber
+         });
+         pipes.splice(0, 1);
+         // Do NOT call playerScore() or playerDead()
+         // Player continues — they just don't get the point
+      }
    }
 
 }
