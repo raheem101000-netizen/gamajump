@@ -644,11 +644,16 @@ html, body {
       var session = params.get('session');
       var isDemo = params.get('demo') === 'true';
 
-      if (session && !isDemo) {
+      if (isDemo) {
+        // Demo mode — never redirect, never save session
+        return;
+      }
+
+      if (session) {
         // Save full URL to localStorage
         localStorage.setItem('aon_session_url', window.location.href);
         localStorage.setItem('aon_session_id', session);
-      } else if (!isDemo && !session) {
+      } else {
         // No session in URL — check if we have a saved one
         var savedUrl = localStorage.getItem('aon_session_url');
         var savedSession = localStorage.getItem('aon_session_id');
@@ -2051,3 +2056,17 @@ var isIncompatible = {
    return (navigator.userAgent.match(/OS X.*Safari/) && ! navigator.userAgent.match(/Chrome/));
    },
    Windows: function() {
+   return navigator.userAgent.match(/IEMobile/i);
+   }
+};
+
+function any(func, values) {
+   for (var i = 0; i < values.length; i++) {
+      if (func(values[i])) {
+         return values[i];
+      }
+   }
+}
+</script>
+</body>
+</html>
