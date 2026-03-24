@@ -406,18 +406,16 @@
 <!-- ── VIDEO DEMO ────────────────────────────────────────────────────────── -->
 <div class="section" style="padding-bottom:40px;text-align:center;">
   <div class="section-label" style="margin-bottom:20px;">WATCH THE GAME</div>
-  <div style="max-width:480px;margin:0 auto;border:2px solid rgba(0,230,118,0.25);background:#030a10;position:relative;overflow:hidden;">
-    <div style="background:rgba(0,230,118,0.06);border-bottom:1px solid rgba(0,230,118,0.15);padding:8px 14px;display:flex;align-items:center;gap:8px;">
-      <div style="width:8px;height:8px;border-radius:50%;background:#ff5f57;"></div>
-      <div style="width:8px;height:8px;border-radius:50%;background:#febc2e;"></div>
-      <div style="width:8px;height:8px;border-radius:50%;background:#28c840;"></div>
-      <span style="font-family:'Press Start 2P',monospace;font-size:6px;color:rgba(0,230,118,0.4);margin-left:6px;letter-spacing:2px;">GAMEPLAY PREVIEW</span>
-    </div>
-    <div style="height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;">
-      <div style="font-family:'Press Start 2P',monospace;font-size:8px;color:rgba(0,230,118,0.3);letter-spacing:2px;">VIDEO COMING SOON</div>
-      <div style="font-size:13px;color:var(--muted);letter-spacing:1px;">Real gameplay footage</div>
-      <a href="/play.html?demo=true&username=GUEST&tries=999" style="font-family:'Press Start 2P',monospace;font-size:7px;color:#00e676;border:1px solid rgba(0,230,118,0.3);padding:8px 16px;letter-spacing:1px;text-decoration:none;">▶ TRY IT YOURSELF</a>
-    </div>
+  <div style="max-width:480px;margin:0 auto;border:2px solid rgba(0,230,118,0.25);background:#030a10;position:relative;overflow:hidden;" id="video-container">
+    <video
+      id="gameplay-video"
+      src="assets/demo.mov"
+      loop
+      muted
+      playsinline
+      autoplay
+      style="width:100%;display:block;"
+    ></video>
   </div>
   <p style="margin-top:16px;font-size:13px;color:var(--muted);letter-spacing:1px;">The gap gets smaller every round. One death and it's over.</p>
 </div>
@@ -618,6 +616,42 @@
   document.getElementById('username-input').addEventListener('input', function() {
     this.value = this.value.toUpperCase().replace(/[^A-Z0-9_]/g, '');
   });
+
+  // ── SCROLL-BASED VIDEO AUDIO ─────────────────────────────────────────────
+  (function() {
+    var video = document.getElementById('gameplay-video');
+    var container = document.getElementById('video-container');
+    if (!video || !container) return;
+
+    // Start muted always (browser requires it for autoplay)
+    video.muted = true;
+    video.play().catch(function(){});
+
+    function updateAudio() {
+      var rect = container.getBoundingClientRect();
+      var windowH = window.innerHeight;
+
+      // How much of the video is visible (0 to 1)
+      var visibleTop = Math.max(0, rect.top);
+      var visibleBottom = Math.min(windowH, rect.bottom);
+      var visibleHeight = Math.max(0, visibleBottom - visibleTop);
+      var totalHeight = rect.height;
+      var visibility = totalHeight > 0 ? visibleHeight / totalHeight : 0;
+
+      // Unmute and set volume based on visibility
+      if (visibility > 0.5) {
+        video.muted = false;
+        video.volume = Math.min(1, (visibility - 0.5) * 2);
+      } else {
+        video.muted = true;
+        video.volume = 0;
+      }
+    }
+
+    window.addEventListener('scroll', updateAudio, { passive: true });
+    window.addEventListener('resize', updateAudio, { passive: true });
+    updateAudio();
+  })();
 
   function trackFreeTry() {
     _mpFreeAttemptCount++;
