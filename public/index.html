@@ -406,16 +406,18 @@
 <!-- ── VIDEO DEMO ────────────────────────────────────────────────────────── -->
 <div class="section" style="padding-bottom:40px;text-align:center;">
   <div class="section-label" style="margin-bottom:20px;">WATCH THE GAME</div>
-  <div style="max-width:480px;margin:0 auto;border:2px solid rgba(0,230,118,0.25);background:#030a10;position:relative;overflow:hidden;" id="video-container">
+  <div style="width:100%;max-width:800px;margin:0 auto;border:2px solid rgba(0,230,118,0.25);background:#030a10;position:relative;overflow:hidden;" id="video-container">
     <video
       id="gameplay-video"
-      src="assets/demo.mov"
       loop
       muted
       playsinline
       autoplay
-      style="width:100%;display:block;"
-    ></video>
+      preload="auto"
+      style="width:100%;height:auto;display:block;min-height:400px;object-fit:cover;"
+    >
+      <source src="assets/demo.mp4" type="video/mp4">
+    </video>
   </div>
   <p style="margin-top:16px;font-size:13px;color:var(--muted);letter-spacing:1px;">The gap gets smaller every round. One death and it's over.</p>
 </div>
