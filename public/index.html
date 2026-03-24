@@ -1,4 +1,5 @@
-<!DOCTYPE html>
+!DOCTYPE html>
+
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
@@ -25,364 +26,368 @@
       overflow-x: hidden;
     }
 
-    /* Grid background */
-    body::before {
-      content:'';
-      position:fixed; inset:0;
-      background-image:
-        linear-gradient(rgba(0,230,118,0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,230,118,0.03) 1px, transparent 1px);
-      background-size: 40px 40px;
-      pointer-events:none; z-index:0;
-    }
+```
+/* Grid background */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image:
+    linear-gradient(rgba(0,230,118,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,230,118,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events:none; z-index:0;
+}
 
-    /* ── SECTION 1: HERO ─────────────────────────────────────────────── */
-    .hero {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 60px 20px 40px;
-      position: relative;
-      z-index: 1;
-    }
+/* ── SECTION 1: HERO ─────────────────────────────────────────────── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 60px 20px 40px;
+  position: relative;
+  z-index: 1;
+}
 
-    .live-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255,23,68,0.1);
-      border: 1px solid rgba(255,23,68,0.4);
-      color: #ff1744;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 7px;
-      padding: 6px 14px;
-      letter-spacing: 2px;
-      margin-bottom: 32px;
-    }
-    .live-dot {
-      width: 6px; height: 6px;
-      background: #ff1744; border-radius: 50%;
-      animation: livepulse 1s ease-in-out infinite;
-    }
-    @keyframes livepulse { 0%,100%{opacity:1} 50%{opacity:0.2} }
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,23,68,0.1);
+  border: 1px solid rgba(255,23,68,0.4);
+  color: #ff1744;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  padding: 6px 14px;
+  letter-spacing: 2px;
+  margin-bottom: 32px;
+}
+.live-dot {
+  width: 6px; height: 6px;
+  background: #ff1744; border-radius: 50%;
+  animation: livepulse 1s ease-in-out infinite;
+}
+@keyframes livepulse { 0%,100%{opacity:1} 50%{opacity:0.2} }
 
-    .hero h1 {
-      font-family: 'Press Start 2P', monospace;
-      font-size: clamp(18px, 4vw, 36px);
-      line-height: 1.8;
-      letter-spacing: 5px;
-      margin-bottom: 20px;
-    }
-    .hero h1 .hl { color: var(--neon); text-shadow: 0 0 30px rgba(0,230,118,0.5); }
+.hero h1 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(18px, 4vw, 36px);
+  line-height: 1.8;
+  letter-spacing: 5px;
+  margin-bottom: 20px;
+}
+.hero h1 .hl { color: var(--neon); text-shadow: 0 0 30px rgba(0,230,118,0.5); }
 
-    .hero-sub {
-      font-size: 18px;
-      color: var(--muted);
-      font-weight: 600;
-      letter-spacing: 1px;
-      margin-bottom: 48px;
-      max-width: 500px;
-    }
+.hero-sub {
+  font-size: 18px;
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: 1px;
+  margin-bottom: 48px;
+  max-width: 500px;
+}
 
-    /* Prize */
-    .prize-box {
-      background: linear-gradient(135deg, rgba(255,214,0,0.08), rgba(255,214,0,0.03));
-      border: 1px solid rgba(255,214,0,0.3);
-      border-radius: 4px;
-      padding: 44px 60px 36px;
-      text-align: center;
-      margin-bottom: 50px;
-      width: 100%;
-    }
-    .prize-label {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 11px;
-      color: rgba(255,214,0,0.6);
-      letter-spacing: 3px;
-      margin-bottom: 40px;
-    }
-    .prize-amount {
-      font-family: 'Press Start 2P', monospace;
-      font-size: clamp(26px, 6vw, 46px);
-      color: var(--gold);
-      text-shadow: 0 0 20px rgba(255,214,0,0.5);
-      margin-top: 20px;
-      margin-bottom: 44px;
-      letter-spacing: 8px;
-      animation: prizeglow 2.5s ease-in-out infinite;
-    }
-    @keyframes prizeglow {
-      0%,100% { text-shadow: 0 0 20px rgba(255,214,0,0.5); }
-      50%      { text-shadow: 0 0 40px rgba(255,214,0,0.9), 0 0 80px rgba(255,180,0,0.4); }
-    }
-    .prize-sub {
-      font-size: 12px;
-      color: rgba(255,214,0,0.5);
-      letter-spacing: 1px;
-      margin-top: 12px;
-    }
+/* Prize */
+.prize-box {
+  background: linear-gradient(135deg, rgba(255,214,0,0.08), rgba(255,214,0,0.03));
+  border: 1px solid rgba(255,214,0,0.3);
+  border-radius: 4px;
+  padding: 44px 60px 36px;
+  text-align: center;
+  margin-bottom: 50px;
+  width: 100%;
+}
+.prize-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  color: rgba(255,214,0,0.6);
+  letter-spacing: 3px;
+  margin-bottom: 40px;
+}
+.prize-amount {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(26px, 6vw, 46px);
+  color: var(--gold);
+  text-shadow: 0 0 20px rgba(255,214,0,0.5);
+  margin-top: 20px;
+  margin-bottom: 44px;
+  letter-spacing: 8px;
+  animation: prizeglow 2.5s ease-in-out infinite;
+}
+@keyframes prizeglow {
+  0%,100% { text-shadow: 0 0 20px rgba(255,214,0,0.5); }
+  50%      { text-shadow: 0 0 40px rgba(255,214,0,0.9), 0 0 80px rgba(255,180,0,0.4); }
+}
+.prize-sub {
+  font-size: 12px;
+  color: rgba(255,214,0,0.5);
+  letter-spacing: 1px;
+  margin-top: 12px;
+}
 
-    /* Scroll arrow */
-    .scroll-hint {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      color: rgba(0,230,118,0.4);
-      font-family: 'Press Start 2P', monospace;
-      font-size: 7px;
-      letter-spacing: 2px;
-      animation: bounce 2s ease-in-out infinite;
-      cursor: pointer;
-      text-decoration: none;
-    }
-    .scroll-hint svg { width: 20px; height: 20px; fill: none; stroke: rgba(0,230,118,0.4); stroke-width: 2; }
-    @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
+/* Scroll arrow */
+.scroll-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: rgba(0,230,118,0.4);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  letter-spacing: 2px;
+  animation: bounce 2s ease-in-out infinite;
+  cursor: pointer;
+  text-decoration: none;
+}
+.scroll-hint svg { width: 20px; height: 20px; fill: none; stroke: rgba(0,230,118,0.4); stroke-width: 2; }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
 
-    /* ── SECTION 2: DEMO VIDEO ───────────────────────────────────────── */
-    .section {
-      position: relative;
-      z-index: 1;
-      padding: 80px 20px;
-      max-width: 900px;
-      margin: 0 auto;
-    }
+/* ── SECTION 2: DEMO VIDEO ───────────────────────────────────────── */
+.section {
+  position: relative;
+  z-index: 1;
+  padding: 80px 20px;
+  max-width: 900px;
+  margin: 0 auto;
+}
 
-    .section-label {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 9px;
-      color: var(--neon);
-      letter-spacing: 3px;
-      text-align: center;
-      margin-bottom: 12px;
-    }
-    .section-title {
-      font-family: 'Press Start 2P', monospace;
-      font-size: clamp(13px, 2.5vw, 20px);
-      color: #fff;
-      text-align: center;
-      margin-bottom: 40px;
-      line-height: 1.8;
-    }
+.section-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: var(--neon);
+  letter-spacing: 3px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+.section-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(13px, 2.5vw, 20px);
+  color: #fff;
+  text-align: center;
+  margin-bottom: 40px;
+  line-height: 1.8;
+}
 
-    /* ── SECTION 3: TRY FREE ─────────────────────────────────────────── */
-    .try-section {
-      position: relative;
-      z-index: 1;
-      padding: 0 20px 80px;
-      max-width: 900px;
-      margin: 0 auto;
-    }
+/* ── SECTION 3: TRY FREE ─────────────────────────────────────────── */
+.try-section {
+  position: relative;
+  z-index: 1;
+  padding: 0 20px 80px;
+  max-width: 900px;
+  margin: 0 auto;
+}
 
-        .try-hint {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 7px;
-      color: rgba(0,230,118,0.5);
-      text-align: center;
-      letter-spacing: 2px;
-      margin-bottom: 32px;
-      animation: blink 1.2s ease-in-out infinite;
-    }
-    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    .try-hint {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: rgba(0,230,118,0.5);
+  text-align: center;
+  letter-spacing: 2px;
+  margin-bottom: 32px;
+  animation: blink 1.2s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
 
-    .cta-btn {
-      display: block;
-      width: 100%;
-      max-width: 400px;
-      margin: 0 auto;
-      padding: 18px;
-      background: var(--neon);
-      color: #000;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 11px;
-      letter-spacing: 2px;
-      text-align: center;
-      cursor: pointer;
-      border: none;
-      text-decoration: none;
-      transition: all 0.2s;
-      animation: ctapulse 2s ease-in-out infinite;
-    }
-    .cta-btn:hover { background: #fff; transform: translateY(-2px); }
-    @keyframes ctapulse {
-      0%,100%{ box-shadow: 0 0 20px rgba(0,230,118,0.4); }
-      50%     { box-shadow: 0 0 40px rgba(0,230,118,0.8); }
-    }
+.cta-btn {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 18px;
+  background: var(--neon);
+  color: #000;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  text-decoration: none;
+  transition: all 0.2s;
+  animation: ctapulse 2s ease-in-out infinite;
+}
+.cta-btn:hover { background: #fff; transform: translateY(-2px); }
+@keyframes ctapulse {
+  0%,100%{ box-shadow: 0 0 20px rgba(0,230,118,0.4); }
+  50%     { box-shadow: 0 0 40px rgba(0,230,118,0.8); }
+}
 
-    /* ── SECTION 4: JOIN ─────────────────────────────────────────────── */
-    .join-section {
-      position: relative;
-      z-index: 1;
-      padding: 80px 20px 60px;
-      max-width: 700px;
-      margin: 0 auto;
-      border-top: 1px solid rgba(0,230,118,0.1);
-    }
+/* ── SECTION 4: JOIN ─────────────────────────────────────────────── */
+.join-section {
+  position: relative;
+  z-index: 1;
+  padding: 80px 20px 60px;
+  max-width: 700px;
+  margin: 0 auto;
+  border-top: 1px solid rgba(0,230,118,0.1);
+}
 
-    .join-form {
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 40px 32px;
-    }
+.join-form {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 40px 32px;
+}
 
-    .form-row {
-      margin-bottom: 20px;
-    }
-    .form-label {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 7px;
-      color: rgba(0,230,118,0.5);
-      letter-spacing: 2px;
-      margin-bottom: 8px;
-      display: block;
-    }
-    .form-input {
-      width: 100%;
-      background: rgba(0,0,0,0.4);
-      border: 1px solid var(--border);
-      color: #fff;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 11px;
-      padding: 14px 16px;
-      letter-spacing: 2px;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-    .form-input:focus { border-color: var(--neon); box-shadow: 0 0 12px rgba(0,230,118,0.15); }
-    .form-input::placeholder { color: var(--muted); font-size: 8px; }
+.form-row {
+  margin-bottom: 20px;
+}
+.form-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: rgba(0,230,118,0.5);
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  display: block;
+}
+.form-input {
+  width: 100%;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--border);
+  color: #fff;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  padding: 14px 16px;
+  letter-spacing: 2px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-input:focus { border-color: var(--neon); box-shadow: 0 0 12px rgba(0,230,118,0.15); }
+.form-input::placeholder { color: var(--muted); font-size: 8px; }
 
-    /* Bundle selector */
-    .bundle-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin-bottom: 28px;
-    }
-    .bundle-option {
-      border: 1px solid rgba(0,230,118,0.2);
-      background: rgba(0,0,0,0.35);
-      padding: 36px 8px 28px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.2s;
-      position: relative;
-    }
-    .bundle-option:hover { border-color: var(--neon); background: rgba(0,230,118,0.06); }
-    .bundle-option.selected { border-color: var(--neon); background: rgba(0,230,118,0.1); box-shadow: 0 0 12px rgba(0,230,118,0.15); }
-    .bundle-option.featured { border: 2px solid var(--gold); background: rgba(255,214,0,0.04); padding-top: 44px; }
-    .bundle-option.featured.selected { background: rgba(255,214,0,0.09); }
-    .bundle-badge {
-      position: absolute;
-      top: -14px; left: 50%;
-      transform: translateX(-50%);
-      background: var(--gold);
-      color: #000;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 8px;
-      padding: 6px 14px;
-      white-space: nowrap;
-      letter-spacing: 2px;
-    }
-    .bundle-tries {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 40px;
-      color: var(--neon);
-      line-height: 1;
-      margin-bottom: 10px;
-    }
-    .bundle-option.featured .bundle-tries { color: var(--gold); }
-    .bundle-tries-label {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 11px;
-      color: rgba(0,230,118,0.7);
-      letter-spacing: 3px;
-      margin-bottom: 24px;
-      font-weight: 700;
-    }
-    .bundle-option.featured .bundle-tries-label { color: rgba(255,214,0,0.7); }
-    .bundle-price {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 17px;
-      color: #fff;
-      margin-bottom: 14px;
-    }
-    .bundle-per-try {
-      font-size: 16px;
-      color: rgba(255,255,255,0.65);
-      letter-spacing: 1px;
-      font-weight: 700;
-      font-family: 'Rajdhani', sans-serif;
-    }
-    .bundle-option.featured .bundle-per-try { color: var(--gold); }
+/* Bundle selector */
+.bundle-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+}
+.bundle-option {
+  border: 1px solid rgba(0,230,118,0.2);
+  background: rgba(0,0,0,0.35);
+  padding: 36px 8px 28px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+.bundle-option:hover { border-color: var(--neon); background: rgba(0,230,118,0.06); }
+.bundle-option.selected { border-color: var(--neon); background: rgba(0,230,118,0.1); box-shadow: 0 0 12px rgba(0,230,118,0.15); }
+.bundle-option.featured { border: 2px solid var(--gold); background: rgba(255,214,0,0.04); padding-top: 44px; }
+.bundle-option.featured.selected { background: rgba(255,214,0,0.09); }
+.bundle-badge {
+  position: absolute;
+  top: -14px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--gold);
+  color: #000;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  padding: 6px 14px;
+  white-space: nowrap;
+  letter-spacing: 2px;
+}
+.bundle-tries {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 40px;
+  color: var(--neon);
+  line-height: 1;
+  margin-bottom: 10px;
+}
+.bundle-option.featured .bundle-tries { color: var(--gold); }
+.bundle-tries-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  color: rgba(0,230,118,0.7);
+  letter-spacing: 3px;
+  margin-bottom: 24px;
+  font-weight: 700;
+}
+.bundle-option.featured .bundle-tries-label { color: rgba(255,214,0,0.7); }
+.bundle-price {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 17px;
+  color: #fff;
+  margin-bottom: 14px;
+}
+.bundle-per-try {
+  font-size: 16px;
+  color: rgba(255,255,255,0.65);
+  letter-spacing: 1px;
+  font-weight: 700;
+  font-family: 'Rajdhani', sans-serif;
+}
+.bundle-option.featured .bundle-per-try { color: var(--gold); }
 
-    .join-btn {
-      width: 100%;
-      padding: 16px;
-      background: transparent;
-      border: 2px solid var(--neon);
-      color: var(--neon);
-      font-family: 'Press Start 2P', monospace;
-      font-size: 11px;
-      letter-spacing: 2px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .join-btn:hover { background: var(--neon); color: #000; }
-    .join-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.join-btn {
+  width: 100%;
+  padding: 16px;
+  background: transparent;
+  border: 2px solid var(--neon);
+  color: var(--neon);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.join-btn:hover { background: var(--neon); color: #000; }
+.join-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    .error-msg { display: none; color: var(--danger); font-size: 12px; margin-top: 12px; font-weight: 600; text-align: center; }
-    .error-msg.show { display: block; }
-    .loading-msg { display: none; text-align: center; font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--neon); letter-spacing: 2px; margin-top: 12px; animation: blink 1s infinite; }
-    .loading-msg.show { display: block; }
+.error-msg { display: none; color: var(--danger); font-size: 12px; margin-top: 12px; font-weight: 600; text-align: center; }
+.error-msg.show { display: block; }
+.loading-msg { display: none; text-align: center; font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--neon); letter-spacing: 2px; margin-top: 12px; animation: blink 1s infinite; }
+.loading-msg.show { display: block; }
 
-    /* How it works */
-    .how-steps {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 12px;
-      margin-bottom: 48px;
-    }
-    .how-step {
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 18px 14px;
-      text-align: center;
-    }
-    .how-num {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 16px;
-      color: rgba(0,230,118,0.2);
-      margin-bottom: 8px;
-    }
-    .how-text { font-size: 13px; color: var(--text); font-weight: 600; line-height: 1.5; }
+/* How it works */
+.how-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 48px;
+}
+.how-step {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 18px 14px;
+  text-align: center;
+}
+.how-num {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 16px;
+  color: rgba(0,230,118,0.2);
+  margin-bottom: 8px;
+}
+.how-text { font-size: 13px; color: var(--text); font-weight: 600; line-height: 1.5; }
 
-    .footer {
-      text-align: center;
-      padding: 32px 20px;
-      border-top: 1px solid rgba(0,230,118,0.08);
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 2.4;
-      position: relative;
-      z-index: 1;
-    }
-    .footer a { color: var(--neon); text-decoration: none; }
+.footer {
+  text-align: center;
+  padding: 32px 20px;
+  border-top: 1px solid rgba(0,230,118,0.08);
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 2.4;
+  position: relative;
+  z-index: 1;
+}
+.footer a { color: var(--neon); text-decoration: none; }
 
-    /* Divider */
-    .divider {
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(0,230,118,0.2), transparent);
-      margin: 0 auto;
-      max-width: 900px;
-    }
+/* Divider */
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,230,118,0.2), transparent);
+  margin: 0 auto;
+  max-width: 900px;
+}
+```
+
   </style>
 </head>
 <body>
 
 <!-- ── SECTION 1: HERO ──────────────────────────────────────────────────── -->
+
 <section class="hero">
   <div class="live-badge"><div class="live-dot"></div>LIVE CHALLENGE</div>
 
@@ -404,6 +409,7 @@
 <div class="divider"></div>
 
 <!-- ── VIDEO DEMO ────────────────────────────────────────────────────────── -->
+
 <div class="section" style="padding-bottom:40px;text-align:center;">
   <div class="section-label" style="margin-bottom:20px;">WATCH THE GAME</div>
   <div style="width:100%;max-width:800px;margin:0 auto;border:2px solid rgba(0,230,118,0.25);background:#030a10;position:relative;overflow:hidden;" id="video-container">
@@ -416,7 +422,7 @@
       preload="auto"
       style="width:100%;height:auto;display:block;min-height:400px;object-fit:cover;"
     >
-      <source src="assets/demo-1-1.mp4" type="video/mp4">
+      <source src="demo-1-1.mp4" type="video/mp4">
     </video>
   </div>
   <p style="margin-top:16px;font-size:13px;color:var(--muted);letter-spacing:1px;">The gap gets smaller every round. One death and it's over.</p>
@@ -425,6 +431,7 @@
 <div class="divider"></div>
 
 <!-- ── HOW IT WORKS ─────────────────────────────────────────────────────── -->
+
 <div class="section" style="padding-bottom:40px;">
   <div class="section-label">HOW IT WORKS</div>
   <div class="how-steps" style="margin-top:32px;">
@@ -438,6 +445,7 @@
 <div class="divider"></div>
 
 <!-- ── SECTION 3: TRY FREE ──────────────────────────────────────────────── -->
+
 <section class="try-section" id="try">
   <div class="section-label" style="text-align:center;margin-bottom:12px;">TRY FOR FREE</div>
   <div class="section-title" style="text-align:center;margin-bottom:32px;">THINK YOU'VE GOT WHAT IT TAKES?</div>
@@ -447,12 +455,14 @@
     <p style="font-size:13px;color:var(--muted);margin-top:10px;">No payment needed · Easy mode · Just for fun</p>
   </div>
 
-  <button id="cta-join-btn" onclick="openModal()" class="cta-btn" style="display:block;max-width:400px;margin:0 auto;border:none;cursor:pointer;">🏆 JOIN THE CHALLENGE — WIN £500</button>
+<button id="cta-join-btn" onclick="openModal()" class="cta-btn" style="display:block;max-width:400px;margin:0 auto;border:none;cursor:pointer;">🏆 JOIN THE CHALLENGE — WIN £500</button>
+
 </section>
 
 <!-- Modal overlay triggered by JOIN button -->
 
 <!-- ── JOIN FORM — hidden until JOIN is pressed ─────────────────────────── -->
+
 <section id="join-section" style="max-height:0;overflow:hidden;transition:max-height 0.6s cubic-bezier(0.16,1,0.3,1),opacity 0.5s ease;opacity:0;">
   <div style="max-width:700px;margin:0 auto;padding:60px 20px;">
     <div class="section-label" style="text-align:center;margin-bottom:12px;">JOIN THE CHALLENGE</div>
@@ -503,6 +513,7 @@
 </footer>
 
 <!-- ── MIXPANEL ──────────────────────────────────────────────────────────── -->
+
 <script>
   (function(f,b){if(!b.__SV){var e,g,i,h;window.mixpanel=b;b._i=[];b.init=function(e,f,c){function g(a,d){var b=d.split(".");2==b.length&&(a=a[b[0]],d=b[1]);a[d]=function(){a.push([d].concat(Array.prototype.slice.call(arguments,0)))}}var a=b;"undefined"!==typeof c?a=b[c]=[]:c="mixpanel";a.people=a.people||[];a.toString=function(a){var d="mixpanel";"mixpanel"!==c&&(d+="."+c);a||(d+=" (stub)");return d};a.people.toString=function(){return a.toString(1)+".people (stub)"};i="disable time_event track track_pageview track_links track_forms track_with_groups add_group set_group remove_group register register_once alias unregister identify name_tag set_config reset opt_in_tracking opt_out_tracking has_opted_in_tracking has_opted_out_tracking clear_opt_in_out_tracking start_batch_senders people.set people.set_once people.unset people.increment people.append people.union people.track_charge people.clear_charges people.delete_user people.remove".split(" ");for(h=0;h<i.length;h++)g(a,i[h]);var j="set set_once union unset remove delete".split(" ");a.get_group=function(){function b(c){d[c]=function(){call2_args=arguments;call2=[c].concat(Array.prototype.slice.call(call2_args,0));a.push([e].concat([call2]))}}for(var d={},e=["get_group"].concat(Array.prototype.slice.call(arguments,0)),c=0;c<j.length;c++)b(j[c]);return d};b._i.push([e,f,c])};b.__SV=1.2;e=f.createElement("script");e.type="text/javascript";e.async=!0;e.src="undefined"!==typeof MIXPANEL_CUSTOM_LIB_URL?MIXPANEL_CUSTOM_LIB_URL:"file:"===f.location.protocol&&"//cdn.mxpnl.com/libs/mixpanel-2-latest.min.js".match(/^\/\//)?"https://cdn.mxpnl.com/libs/mixpanel-2-latest.min.js":"//cdn.mxpnl.com/libs/mixpanel-2-latest.min.js";g=f.getElementsByTagName("script")[0];g.parentNode.insertBefore(e,g)}})(document,window.mixpanel||[]);
   mixpanel.init("af55f47a63142963e65b4bbce03f15ad", { api_host: "https://api-eu.mixpanel.com", track_pageview: false });
@@ -517,6 +528,7 @@
 </script>
 
 <!-- ── GAME LOGIC ────────────────────────────────────────────────────────── -->
+
 <script>
   const PLANS = {
     starter: { price: 200, tries: 2  },
@@ -661,7 +673,6 @@
     mpTrack('Free Try Started', { session_id: _mpSessionId, attempt_number: _mpFreeAttemptCount });
   }
 </script>
-
 
 </body>
 </html>
