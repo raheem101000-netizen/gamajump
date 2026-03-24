@@ -857,6 +857,44 @@ function setCookie(cname,cvalue,exdays)
    document.cookie = cname + "=" + cvalue + "; " + expires;
 }
 
+function awardRoundPayout(roundNumber) {
+   totalPayout = roundNumber * PRIZE_PER_ROUND;
+   updatePayoutDisplay(true);
+   playRoundCompleteSound();
+   showPayoutFlash();
+}
+
+function updatePayoutDisplay(highlight) {
+   var el = document.getElementById('payout-display');
+   var wrap = document.getElementById('payout-overlay');
+   if (!el) return;
+   el.textContent = '£' + totalPayout.toFixed(2);
+   if (highlight && wrap) {
+      wrap.classList.add('payout-highlight');
+      setTimeout(function() { wrap.classList.remove('payout-highlight'); }, 1200);
+   }
+}
+
+function showPayoutFlash() {
+   var el = $('<div class="payout-flash"></div>');
+   el.text('+£' + PRIZE_PER_ROUND.toFixed(2));
+   el.css({
+      position: 'fixed',
+      top: '50%',
+      left: '50%',
+      transform: 'translate(-50%, -50%)',
+      fontFamily: "'Press Start 2P', monospace",
+      fontSize: '18px',
+      color: '#ffd700',
+      textShadow: '0 0 20px rgba(255,215,0,0.9)',
+      zIndex: 20000,
+      pointerEvents: 'none',
+      whiteSpace: 'nowrap'
+   });
+   $('body').append(el);
+   el.animate({ top: '38%', opacity: 0 }, 1000, function() { el.remove(); });
+}
+
 function showSplash()
 {
    currentstate = states.SplashScreen;
@@ -1408,43 +1446,7 @@ function playerWin()
 
 // ── ROUND PAYOUT FUNCTIONS ───────────────────────────────────────────────
 
-function awardRoundPayout(roundNumber) {
-   totalPayout = roundNumber * PRIZE_PER_ROUND;
-   updatePayoutDisplay(true);
-   playRoundCompleteSound();
-   showPayoutFlash();
-}
 
-function updatePayoutDisplay(highlight) {
-   var el = document.getElementById('payout-display');
-   var wrap = document.getElementById('payout-overlay');
-   if (!el) return;
-   el.textContent = '£' + totalPayout.toFixed(2);
-   if (highlight && wrap) {
-      wrap.classList.add('payout-highlight');
-      setTimeout(function() { wrap.classList.remove('payout-highlight'); }, 1200);
-   }
-}
-
-function showPayoutFlash() {
-   var el = $('<div class="payout-flash"></div>');
-   el.text('+£' + PRIZE_PER_ROUND.toFixed(2));
-   el.css({
-      position: 'fixed',
-      top: '50%',
-      left: '50%',
-      transform: 'translate(-50%, -50%)',
-      fontFamily: "'Press Start 2P', monospace",
-      fontSize: '18px',
-      color: '#ffd700',
-      textShadow: '0 0 20px rgba(255,215,0,0.9)',
-      zIndex: 20000,
-      pointerEvents: 'none',
-      whiteSpace: 'nowrap'
-   });
-   $('body').append(el);
-   el.animate({ top: '38%', opacity: 0 }, 1000, function() { el.remove(); });
-}
 
 function updatePipes()
 {
