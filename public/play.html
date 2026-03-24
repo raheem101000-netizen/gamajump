@@ -1893,3 +1893,15 @@ var isIncompatible = {
    Windows: function() {
    return navigator.userAgent.match(/IEMobile/i);
    }
+};
+
+function any(func, values) {
+   for (var i = 0; i < values.length; i++) {
+      if (func(values[i])) {
+         return values[i];
+      }
+   }
+}
+</script>
+</body>
+</html>
