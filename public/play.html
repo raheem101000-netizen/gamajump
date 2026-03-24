@@ -690,7 +690,7 @@ html, body {
   <div class="promo-title">WANT YOUR MONEY BACK?</div>
   <div class="promo-body">Send us a clip of you playing — both your screen and your reaction. If it's good enough, we'll refund you in full. Good luck!</div>
   <div class="promo-email">gamajump11&#64;gmail&#46;com</div>
-  <button class="promo-btn" onclick="localStorage.setItem('aon_promo_seen','1');document.getElementById('promo-overlay').style.display='none';">PLAY</button>
+  <button class="promo-btn" id="promo-play-btn">PLAY</button>
 </div>
 
 <div id="gamecontainer"><div id="gamescreen">
@@ -2067,6 +2067,24 @@ function any(func, values) {
       }
    }
 }
+</script>
+<script>
+(function() {
+  var btn = document.getElementById('promo-play-btn');
+  if (btn) {
+    btn.addEventListener('click', function() {
+      try { localStorage.setItem('aon_promo_seen', '1'); } catch(e) {}
+      var overlay = document.getElementById('promo-overlay');
+      if (overlay) {
+        overlay.style.display = 'none';
+        overlay.style.visibility = 'hidden';
+        overlay.style.opacity = '0';
+        overlay.style.pointerEvents = 'none';
+        overlay.style.zIndex = '-1';
+      }
+    });
+  }
+})();
 </script>
 </body>
 </html>
