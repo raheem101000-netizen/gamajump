@@ -685,12 +685,12 @@ html, body {
 </div>
 
 <!-- ONE-TIME PROMO OVERLAY -->
-<div id="promo-overlay">
-  <div class="promo-emoji">🎬</div>
-  <div class="promo-title">WANT YOUR MONEY BACK?</div>
-  <div class="promo-body">Send us a clip of you playing — both your screen and your reaction. If it's good enough, we'll refund you in full. Good luck!</div>
-  <div class="promo-email">gamajump11&#64;gmail&#46;com</div>
-  <button id="promo-play-btn" style="background:transparent;border:2px solid #00e676;color:#00e676;font-family:monospace;font-size:14px;padding:16px 48px;cursor:pointer;letter-spacing:2px;margin-top:8px;">PLAY</button>
+<div id="promo-overlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:rgba(6,13,31,0.97);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 24px;font-family:monospace;">
+  <div style="font-size:32px;margin-bottom:24px;">🎬</div>
+  <div style="font-size:15px;color:#ffd700;letter-spacing:2px;margin-bottom:24px;line-height:1.8;">WANT YOUR MONEY BACK?</div>
+  <div style="font-size:12px;color:#00e676;line-height:2.4;max-width:340px;margin-bottom:24px;">Send us a clip of you playing — both your screen and your reaction. If it's good enough, we'll refund you in full. Good luck!</div>
+  <div style="font-size:11px;color:#fff;margin-bottom:32px;letter-spacing:1px;">gamajump11&#64;gmail&#46;com</div>
+  <button onclick="document.getElementById('promo-overlay').style.display='none';try{sessionStorage.setItem('aon_promo_seen_session','1');}catch(e){}" style="background:transparent;border:2px solid #00e676;color:#00e676;font-family:monospace;font-size:14px;padding:16px 48px;cursor:pointer;letter-spacing:2px;">PLAY</button>
 </div>
 
 <div id="gamecontainer"><div id="gamescreen">
@@ -804,13 +804,9 @@ var _lastPipes = 0;
 
 // ── ONE-TIME PROMO OVERLAY ──────────────────────────────────────────────
 window.showPromoIfNeeded = function showPromoIfNeeded() {
-  var seen = sessionStorage.getItem('aon_promo_seen_session');
-  if (!seen) {
-    var overlay = document.getElementById('promo-overlay');
-    if (overlay) {
-      overlay.style.cssText = 'display:flex!important;position:fixed!important;inset:0!important;z-index:99999!important;background:rgba(6,13,31,0.97)!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;padding:32px 24px!important;font-family:monospace!important;';
-    }
-  }
+  try { if (sessionStorage.getItem('aon_promo_seen_session')) return; } catch(e) {}
+  var overlay = document.getElementById('promo-overlay');
+  if (overlay) overlay.style.display = 'flex';
 }
 
 // ── WARN BEFORE CLOSING TAB ─────────────────────────────────────────────
@@ -1251,8 +1247,9 @@ if("ontouchstart" in window) {
 
 function screenClick()
 {
-   // If promo overlay is still in DOM, ignore all screen taps
-   if(document.getElementById('promo-overlay')) return;
+   // If promo overlay is visible, ignore all screen taps
+   var _promo = document.getElementById('promo-overlay');
+   if(_promo && _promo.style.display !== 'none') return;
 
    if(currentstate == states.GameScreen)
    {
@@ -2126,28 +2123,6 @@ function any(func, values) {
    }
 }
 </script>
-<script>
-(function() {
-  function hidePromo() {
-    try { localStorage.setItem('aon_promo_seen', '1'); sessionStorage.setItem('aon_promo_seen_session', '1'); } catch(e) {}
-    var overlay = document.getElementById('promo-overlay');
-    if (overlay && overlay.parentNode) {
-      overlay.parentNode.removeChild(overlay); // remove from DOM entirely
-    }
-  }
-  var btn = document.getElementById('promo-play-btn');
-  if (btn) {
-    btn.addEventListener('click', hidePromo, true);
-    btn.addEventListener('touchend', function(e) { e.preventDefault(); hidePromo(); }, true);
-  }
-  document.addEventListener('DOMContentLoaded', function() {
-    var btn2 = document.getElementById('promo-play-btn');
-    if (btn2) {
-      btn2.addEventListener('click', hidePromo, true);
-      btn2.addEventListener('touchend', function(e) { e.preventDefault(); hidePromo(); }, true);
-    }
-  });
-})();
-</script>
+<!-- promo handled by showPromoIfNeeded -->
 </body>
 </html>
