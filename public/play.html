@@ -477,7 +477,7 @@ html, body {
       letter-spacing: 1px;
     }
     #promo-overlay {
-      display: none;
+      display: flex;
       position: fixed;
       inset: 0;
       z-index: 99998;
@@ -488,6 +488,11 @@ html, body {
       text-align: center;
       padding: 32px 24px;
       font-family: 'Press Start 2P', monospace;
+    }
+    #promo-overlay.hidden {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
     }
     #promo-overlay .promo-emoji {
       font-size: 36px;
@@ -685,12 +690,12 @@ html, body {
 </div>
 
 <!-- ONE-TIME PROMO OVERLAY -->
-<div id="promo-overlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:rgba(6,13,31,0.97);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 24px;font-family:monospace;">
+<div id="promo-overlay" class="hidden">
   <div style="font-size:32px;margin-bottom:24px;">🎬</div>
-  <div style="font-size:15px;color:#ffd700;letter-spacing:2px;margin-bottom:24px;line-height:1.8;">WANT YOUR MONEY BACK?</div>
-  <div style="font-size:12px;color:#00e676;line-height:2.4;max-width:340px;margin-bottom:24px;">Send us a clip of you playing — both your screen and your reaction. If it's good enough, we'll refund you in full. Good luck!</div>
-  <div style="font-size:11px;color:#fff;margin-bottom:32px;letter-spacing:1px;">gamajump11&#64;gmail&#46;com</div>
-  <button onclick="document.getElementById('promo-overlay').style.display='none';try{sessionStorage.setItem('aon_promo_seen_session','1');}catch(e){}" style="background:transparent;border:2px solid #00e676;color:#00e676;font-family:monospace;font-size:14px;padding:16px 48px;cursor:pointer;letter-spacing:2px;">PLAY</button>
+  <div style="font-size:15px;color:#ffd700;letter-spacing:2px;margin-bottom:24px;line-height:1.8;font-family:monospace;">WANT YOUR MONEY BACK?</div>
+  <div style="font-size:12px;color:#00e676;line-height:2.4;max-width:340px;margin-bottom:24px;font-family:monospace;">Send us a clip of you playing — both your screen and your reaction. If it's good enough, we'll refund you in full. Good luck!</div>
+  <div style="font-size:11px;color:#fff;margin-bottom:32px;letter-spacing:1px;font-family:monospace;">gamajump11&#64;gmail&#46;com</div>
+  <button id="promo-play-btn" style="background:transparent;border:2px solid #00e676;color:#00e676;font-family:monospace;font-size:14px;padding:16px 48px;cursor:pointer;letter-spacing:2px;">PLAY</button>
 </div>
 
 <div id="gamecontainer"><div id="gamescreen">
@@ -806,7 +811,13 @@ var _lastPipes = 0;
 window.showPromoIfNeeded = function showPromoIfNeeded() {
   try { if (sessionStorage.getItem('aon_promo_seen_session')) return; } catch(e) {}
   var overlay = document.getElementById('promo-overlay');
-  if (overlay) overlay.style.display = 'flex';
+  if (overlay) overlay.classList.remove('hidden');
+}
+
+function dismissPromoOverlay() {
+  var overlay = document.getElementById('promo-overlay');
+  if (overlay) overlay.classList.add('hidden');
+  try { sessionStorage.setItem('aon_promo_seen_session', '1'); } catch(e) {}
 }
 
 // ── WARN BEFORE CLOSING TAB ─────────────────────────────────────────────
@@ -1249,7 +1260,7 @@ function screenClick()
 {
    // If promo overlay is visible, ignore all screen taps
    var _promo = document.getElementById('promo-overlay');
-   if(_promo && _promo.style.display !== 'none') return;
+   if(_promo && !_promo.classList.contains('hidden')) return;
 
    if(currentstate == states.GameScreen)
    {
@@ -2123,6 +2134,22 @@ function any(func, values) {
    }
 }
 </script>
-<!-- promo handled by showPromoIfNeeded -->
+<script>
+// Promo PLAY button — attached after DOM ready
+document.addEventListener('DOMContentLoaded', function() {
+  var btn = document.getElementById('promo-play-btn');
+  if (btn) {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      dismissPromoOverlay();
+    });
+    btn.addEventListener('touchend', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      dismissPromoOverlay();
+    });
+  }
+});
+</script>
 </body>
 </html>
