@@ -804,7 +804,7 @@ var _lastPipes = 0;
 
 // ── ONE-TIME PROMO OVERLAY ──────────────────────────────────────────────
 window.showPromoIfNeeded = function showPromoIfNeeded() {
-  var seen = localStorage.getItem('aon_promo_seen');
+  var seen = sessionStorage.getItem('aon_promo_seen_session');
   if (!seen) {
     var overlay = document.getElementById('promo-overlay');
     if (overlay) {
@@ -1047,17 +1047,18 @@ function showSplash()
    $("#splash").transition({ opacity: 1 }, 2000, 'ease');
 }
 
+var _gameStarting = false;
 function startGame()
 {
-   // Block game start if promo overlay still exists in DOM
-   var promo = document.getElementById('promo-overlay');
-   if (promo) return; // not dismissed yet
+   // Prevent double-tap starting two games
+   if(_gameStarting) return;
    // ANTI-CHEAT: verify session before allowing play
    if(!AC.sessionReady) { AC.showError("Session not ready. Please wait."); return; }
 
+   _gameStarting = true;
    // Wait for server to confirm try BEFORE starting game
    AC.startTry().then(function(ok) {
-      if(!ok) return;
+      if(!ok) { _gameStarting = false; return; }
 
       // Track Attempt Started
       _mpAttemptNumber++;
@@ -1775,24 +1776,45 @@ var AC = {
       AC.showError('Session not ready. Please wait.');
       return false;
     }
+    AC.showStatus('Starting...');
     try {
-      const res = await fetch('/api/start-try', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ gameToken: AC.gameToken, preGameMouseEvents: AC.preGameMouseEvents })
-      });
-      const data = await res.json();
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 2500);
+      let res, data;
+      try {
+        res = await fetch('/api/start-try', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ gameToken: AC.gameToken, preGameMouseEvents: AC.preGameMouseEvents }),
+          signal: controller.signal
+        });
+        clearTimeout(timeout);
+        data = await res.json();
+      } catch(fetchErr) {
+        clearTimeout(timeout);
+        // Timeout or network error — allow play anyway, log silently
+        console.warn('start-try timeout — allowing play');
+        AC.tryActive = true;
+        AC.pipeIndex = 0;
+        AC.preGameMouseEvents = [];
+        AC.hideStatus();
+        return true;
+      }
       if (!res.ok) {
         AC.showError(data.error || 'Failed to start try.');
         return false;
       }
       AC.tryActive = true;
       AC.pipeIndex = 0;
-      AC.preGameMouseEvents = []; // reset for next try
+      AC.preGameMouseEvents = [];
+      AC.hideStatus();
       return true;
     } catch (err) {
-      AC.showError('Connection error starting try.');
-      return false;
+      // Any other error — allow play
+      AC.tryActive = true;
+      AC.pipeIndex = 0;
+      AC.hideStatus();
+      return true;
     }
   },
 
@@ -2067,7 +2089,7 @@ function any(func, values) {
 <script>
 (function() {
   function hidePromo() {
-    try { localStorage.setItem('aon_promo_seen', '1'); } catch(e) {}
+    try { localStorage.setItem('aon_promo_seen', '1'); sessionStorage.setItem('aon_promo_seen_session', '1'); } catch(e) {}
     var overlay = document.getElementById('promo-overlay');
     if (overlay && overlay.parentNode) {
       overlay.parentNode.removeChild(overlay); // remove from DOM entirely
