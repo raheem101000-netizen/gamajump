@@ -1077,6 +1077,12 @@ function startGame()
       });
       currentstate = states.GameScreen;
 
+      // Reset position in case of drift during startTry wait
+      velocity = 0;
+      position = 180;
+      rotation = 0;
+      $("#player").css({ top: position, rotate: 0 });
+
       //fade out the splash
       $("#splash").stop();
       $("#splash").transition({ opacity: 0 }, 500, 'ease');
@@ -2143,11 +2149,11 @@ document.addEventListener('DOMContentLoaded', function() {
       e.stopPropagation();
       dismissPromoOverlay();
     });
-    btn.addEventListener('touchend', function(e) {
+    btn.addEventListener('touchstart', function(e) {
       e.preventDefault();
       e.stopPropagation();
       dismissPromoOverlay();
-    });
+    }, true); // capture phase — fires BEFORE document touchstart
   }
 });
 </script>
