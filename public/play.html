@@ -476,24 +476,7 @@ html, body {
       margin-top: 6px;
       letter-spacing: 1px;
     }
-    #promo-overlay {
-      display: flex;
-      position: fixed;
-      inset: 0;
-      z-index: 99998;
-      background: rgba(6,13,31,0.97);
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 32px 24px;
-      font-family: 'Press Start 2P', monospace;
-    }
-    #promo-overlay.hidden {
-      display: none !important;
-      visibility: hidden !important;
-      pointer-events: none !important;
-    }
+
     #promo-overlay .promo-emoji {
       font-size: 36px;
       margin-bottom: 24px;
@@ -689,14 +672,7 @@ html, body {
   <span style="color:#00e676;font-size:10px;"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="1077717d717a657d60212150777d71797c3e737f7d">[email&#160;protected]</a></span></p>
 </div>
 
-<!-- ONE-TIME PROMO OVERLAY -->
-<div id="promo-overlay" class="hidden">
-  <div style="font-size:32px;margin-bottom:24px;">🎬</div>
-  <div style="font-size:15px;color:#ffd700;letter-spacing:2px;margin-bottom:24px;line-height:1.8;font-family:monospace;">WANT YOUR MONEY BACK?</div>
-  <div style="font-size:12px;color:#00e676;line-height:2.4;max-width:340px;margin-bottom:24px;font-family:monospace;">Send us a clip of you playing — both your screen and your reaction. If it's good enough, we'll refund you in full. Good luck!</div>
-  <div style="font-size:11px;color:#fff;margin-bottom:32px;letter-spacing:1px;font-family:monospace;">gamajump11&#64;gmail&#46;com</div>
-  <button id="promo-play-btn" style="background:transparent;border:2px solid #00e676;color:#00e676;font-family:monospace;font-size:14px;padding:16px 48px;cursor:pointer;letter-spacing:2px;">PLAY</button>
-</div>
+<!-- promo removed — shown on homepage instead -->
 
 <div id="gamecontainer"><div id="gamescreen">
       <div id="sky" class="animated"><div id="flyarea">
@@ -808,17 +784,7 @@ var _lastRound = 1;
 var _lastPipes = 0;
 
 // ── ONE-TIME PROMO OVERLAY ──────────────────────────────────────────────
-window.showPromoIfNeeded = function showPromoIfNeeded() {
-  try { if (sessionStorage.getItem('aon_promo_seen_session')) return; } catch(e) {}
-  var overlay = document.getElementById('promo-overlay');
-  if (overlay) overlay.classList.remove('hidden');
-}
 
-function dismissPromoOverlay() {
-  var overlay = document.getElementById('promo-overlay');
-  if (overlay) overlay.classList.add('hidden');
-  try { sessionStorage.setItem('aon_promo_seen_session', '1'); } catch(e) {}
-}
 
 // ── WARN BEFORE CLOSING TAB ─────────────────────────────────────────────
 window.addEventListener('beforeunload', function(e) {
@@ -1180,8 +1146,10 @@ function gameloop() {
    var nextpipe = pipes[0];
    var nextpipeupper = nextpipe.children(".pipe_upper");
 
-   var pipetop = nextpipeupper.offset().top + nextpipeupper.height();
-   var pipeleft = nextpipeupper.offset().left - 2; // for some reason it starts at the inner pipes offset, not the outer pipes.
+   // Use getBoundingClientRect for ALL measurements — same coordinate system as player box
+   var pipeUpperRect = nextpipeupper[0].getBoundingClientRect();
+   var pipetop = pipeUpperRect.bottom;
+   var pipeleft = pipeUpperRect.left - 2;
    var piperight = pipeleft + pipewidth;
    var pipebottom = pipetop + pipeheight;
 
@@ -1264,10 +1232,6 @@ if("ontouchstart" in window) {
 
 function screenClick()
 {
-   // If promo overlay is visible, ignore all screen taps
-   var _promo = document.getElementById('promo-overlay');
-   if(_promo && !_promo.classList.contains('hidden')) return;
-
    if(currentstate == states.GameScreen)
    {
       playerJump();
@@ -2103,11 +2067,8 @@ $(document).ready(function() {
 
     var _freeTryCount = parseInt(localStorage.getItem('free_attempt_count') || '0');
     mpTrack('Free Try Started', { session_id: _mpSessionId, attempt_number: _freeTryCount });
-    showPromoIfNeeded();
-
   } else {
     AC.init();
-    showPromoIfNeeded();
   }
 });
 
@@ -2140,22 +2101,6 @@ function any(func, values) {
    }
 }
 </script>
-<script>
-// Promo PLAY button — attached after DOM ready
-document.addEventListener('DOMContentLoaded', function() {
-  var btn = document.getElementById('promo-play-btn');
-  if (btn) {
-    btn.addEventListener('click', function(e) {
-      e.stopPropagation();
-      dismissPromoOverlay();
-    });
-    btn.addEventListener('touchstart', function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      dismissPromoOverlay();
-    }, true); // capture phase — fires BEFORE document touchstart
-  }
-});
-</script>
+
 </body>
 </html>
