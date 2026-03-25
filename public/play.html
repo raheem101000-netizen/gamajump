@@ -1259,7 +1259,12 @@ function screenClick()
    {
       startGame();
    }
-   // RoundScreen: handled by document.one handler above — do nothing here
+   else if(currentstate == states.ScoreScreen)
+   {
+      // Tapping anywhere on screen plays next attempt
+      replayClick();
+   }
+   // RoundScreen: handled by roundscreen div handler
 }
 
 function playerJump()
@@ -1352,7 +1357,11 @@ function playerDead() /* AC-HOOKED */
    $("#roundscreen").remove();
    $("#replay").off('click'); // remove ALL click handlers, main one re-binds below via $(#replay).click
    // Reset replay button to its scoreboard position
-   $("#replay").click(replayClick); // rebind main handler
+   // Rebind replay button for both click and touch
+   $("#replay").off('click touchend').on('click', replayClick).on('touchend', function(e) {
+      e.preventDefault();
+      replayClick();
+   });
 
    //drop the bird to the floor
    var playerbottom = $("#player").position().top + $("#player").width(); //we use width because he'll be rotated 90 deg
@@ -1369,6 +1378,14 @@ function playerDead() /* AC-HOOKED */
    clearInterval(loopPipeloop);
    loopGameloop = null;
    loopPipeloop = null;
+
+   // Immediately decrement display so player sees updated count
+   if (AC.triesRemaining > 0) {
+      AC.triesRemaining -= 1;
+      AC.updateTriesDisplay();
+   }
+   // Also confirm with server
+   AC.onDeath();
 
    soundHit.play();
    setTimeout(function() { soundDie.play(); setTimeout(showScore, 600); }, 300);
@@ -1417,6 +1434,7 @@ function replayClick() {
       return;
    else
       replayclickable = false;
+   _gameStarting = false; // reset game start lock
    //SWOOSH!
    soundSwoosh.stop();
    soundSwoosh.play();
@@ -1997,18 +2015,29 @@ $(document).ready(function() {
 
     // Click to jump to a round
     function handleRoundSelect(r) {
+      // Full reset before switching round
+      clearInterval(loopGameloop);
+      clearInterval(loopPipeloop);
+      loopGameloop = null; loopPipeloop = null;
+      $(".pipe").remove(); pipes = [];
+      $("#scoreboard").css("display", "none");
+      $("#roundscreen").remove();
+      $(".animated").css('animation-play-state', 'running');
+      $(".animated").css('-webkit-animation-play-state', 'running');
+
+      // Reset all state
       window._demoStartRound = r;
       currentRound = r;
       pipesPassedThisRound = 0;
       pipeheight = ROUND_GAPS[r - 1];
       totalPayout = 0.00;
+      velocity = 0; position = 180; rotation = 0;
+      score = 0;
+      replayclickable = false;
+      _gameStarting = false;
+      currentstate = states.SplashScreen;
+
       updatePayoutDisplay(false);
-      clearInterval(loopGameloop);
-      clearInterval(loopPipeloop);
-      loopGameloop = null; loopPipeloop = null;
-      $(".pipe").remove();
-      $(".pipe").remove(); pipes = [];
-      $("#scoreboard").css("display", "none");
       updateRoundSelector();
       showSplash();
     }
