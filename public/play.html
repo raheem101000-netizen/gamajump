@@ -1251,6 +1251,9 @@ if("ontouchstart" in window) {
 
 function screenClick()
 {
+   // If promo overlay is still in DOM, ignore all screen taps
+   if(document.getElementById('promo-overlay')) return;
+
    if(currentstate == states.GameScreen)
    {
       playerJump();
@@ -1384,8 +1387,9 @@ function playerDead() /* AC-HOOKED */
       AC.triesRemaining -= 1;
       AC.updateTriesDisplay();
    }
-   // Also confirm with server
+   // Confirm with server and sync display
    AC.onDeath();
+   _gameStarting = false;
 
    soundHit.play();
    setTimeout(function() { soundDie.play(); setTimeout(showScore, 600); }, 300);
@@ -1884,8 +1888,15 @@ var AC = {
         body: JSON.stringify({ gameToken: AC.gameToken, eventType: 'GAME_OVER', data: { timestamp: Date.now() } })
       });
       const data = await res.json();
-      AC.triesRemaining = data.triesRemaining || 0;
-      AC.updateTriesDisplay();
+      // Only update from server if it returns a valid number
+      if (typeof data.triesRemaining === 'number') {
+        AC.triesRemaining = data.triesRemaining;
+        AC.updateTriesDisplay();
+      }
+      // If no tries left, show message
+      if (AC.triesRemaining <= 0) {
+        AC.showError('No tries remaining. Purchase more to continue.');
+      }
     } catch (err) {}
   },
 
