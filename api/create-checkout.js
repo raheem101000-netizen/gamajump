@@ -5,7 +5,7 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, {
 
 const PLANS = {
   starter: { amount: 200, tries: 4,  label: 'Bundle 1 — 4 Tries' },
-  bundle:  { amount: 600, tries: 15, label: 'Bundle 2 — 15 Tries' },
+  bundle:  { amount: 599, tries: 15, label: 'Bundle 2 — 15 Tries' },
   pro:     { amount: 999, tries: 40, label: 'Bundle 3 — 40 Tries' }
 };
 
