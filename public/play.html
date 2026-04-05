@@ -1195,6 +1195,24 @@ function gameloop() {
             bird_y: position,
             attempt_number: _mpAttemptNumber
          });
+         // Email owner so they can refund the affected player
+         fetch('/api/report-crash', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+               email: window._mpEmail || 'unknown',
+               username: window._mpUsername || 'unknown',
+               round: currentRound,
+               pipes: score,
+               bundle: window._mpBundleId || 'unknown',
+               triesTotal: window._mpTries || 0,
+               triesRemaining: AC.triesRemaining || 0,
+               attemptNumber: window._mpAttemptNumber || 0,
+               crashTime: new Date().toISOString(),
+               sessionId: window._mpSessionId || 'unknown',
+               type: 'PIPE_BUG'
+            })
+         }).catch(function(){});
          pipes.splice(0, 1);
          // Do NOT call playerScore() or playerDead()
          // Player continues — they just don't get the point
@@ -1649,6 +1667,34 @@ function updatePipes()
    topheight = Math.max(padding, Math.min(topheight, flyArea - pipeheight - padding));
    var bottomheight = (flyArea - pipeheight) - topheight;
 
+   // Detect impossible gap — pipe stacking bug
+   if (bottomheight <= 0 || topheight <= 0 || (topheight + pipeheight + bottomheight) > flyArea + 20) {
+      mpTrack('Pipe Stack Bug Detected', {
+         round: currentRound,
+         topheight: topheight,
+         bottomheight: bottomheight,
+         pipeheight: pipeheight,
+         attempt_number: window._mpAttemptNumber
+      });
+      fetch('/api/report-crash', {
+         method: 'POST',
+         headers: { 'Content-Type': 'application/json' },
+         body: JSON.stringify({
+            email: window._mpEmail || 'unknown',
+            username: window._mpUsername || 'unknown',
+            round: currentRound,
+            pipes: score,
+            bundle: window._mpBundleId || 'unknown',
+            triesTotal: window._mpTries || 0,
+            triesRemaining: AC.triesRemaining || 0,
+            attemptNumber: window._mpAttemptNumber || 0,
+            crashTime: new Date().toISOString(),
+            sessionId: window._mpSessionId || 'unknown',
+            type: 'PIPE_STACK_BUG'
+         })
+      }).catch(function(){});
+   }
+
    var newpipe = $('<div class="pipe animated"><div class="pipe_upper" style="height: ' + topheight + 'px;"></div><div class="pipe_lower" style="height: ' + bottomheight + 'px;"></div></div>');
    $("#flyarea").append(newpipe);
    pipes.push(newpipe);
@@ -1946,13 +1992,27 @@ $(document).ready(function() {
     AC.startTry = async function() { return true; };
     AC.onFlap = function() {};
     AC.onPipePassed = function() {};
-    AC.onWin = function() {
-      var el = document.getElementById('ac-win-overlay');
-      if (el) el.style.display = 'flex';
-    };
+    AC.onWin = function() {};  // no win in demo
 
-    // Same difficulty as real game — uses global ROUND_GAPS, no override
+    // Lock to round 1 difficulty forever
     pipeheight = ROUND_GAPS[0];
+    currentRound = 1;
+
+    // Override playerScore to never advance beyond round 1
+    var _origPlayerScore = playerScore;
+    playerScore = function() {
+      score += 1;
+      pipesPassedThisRound += 1;
+      soundScore.stop();
+      soundScore.play();
+      setBigScore();
+      // Never advance round — just reset pipe counter and keep going
+      if (pipesPassedThisRound >= PIPES_PER_ROUND) {
+        pipesPassedThisRound = 0;
+        // Keep pipeheight at round 1
+        pipeheight = ROUND_GAPS[0];
+      }
+    };
 
     // FIX: override replayClick so restart works in demo without page refresh
     window.replayClick = function() {
@@ -1972,101 +2032,21 @@ $(document).ready(function() {
       });
     };
 
-    // ── ROUND SELECTOR UI ────────────────────────────────────────────
-    var sel = document.createElement('div');
-    sel.id = 'round-selector';
-    sel.style.cssText = 'position:fixed;top:50px;right:8px;z-index:10001;background:rgba(6,13,31,0.92);border:1px solid rgba(0,230,118,0.3);padding:8px 10px;';
-    var selTitle = document.createElement('div');
-    selTitle.style.cssText = 'font-family:monospace;font-size:9px;color:rgba(0,230,118,0.5);letter-spacing:1px;margin-bottom:6px;';
-    selTitle.textContent = 'START ROUND';
-    sel.appendChild(selTitle);
-    for (var r = 1; r <= 8; r++) {
-      var btn = document.createElement('div');
-      btn.className = 'round-sel-btn';
-      btn.setAttribute('data-round', r);
-      btn.style.cssText = 'font-family:monospace;font-size:9px;color:rgba(0,230,118,0.6);padding:4px 6px;cursor:pointer;border:1px solid transparent;margin-bottom:2px;';
-      btn.textContent = 'R' + r + ' — ' + ROUND_GAPS[r-1] + 'px';
-      sel.appendChild(btn);
-    }
-    document.body.appendChild(sel);
+    // Round selector removed — demo locked to round 1
 
-        // Highlight active round
-    function updateRoundSelector() {
-      $('.round-sel-btn').each(function() {
-        var r = parseInt($(this).data('round'));
-        if (r === currentRound) {
-          $(this).css({ color: '#00e676', borderColor: 'rgba(0,230,118,0.4)', background: 'rgba(0,230,118,0.08)' });
-        } else {
-          $(this).css({ color: 'rgba(0,230,118,0.5)', borderColor: 'transparent', background: 'transparent' });
-        }
-      });
-    }
-
-    // Click to jump to a round
-    function handleRoundSelect(r) {
-      // Full reset before switching round
-      clearInterval(loopGameloop);
-      clearInterval(loopPipeloop);
-      loopGameloop = null; loopPipeloop = null;
-      $(".pipe").remove(); pipes = [];
-      $("#scoreboard").css("display", "none");
-      $("#roundscreen").remove();
-      $(".animated").css('animation-play-state', 'running');
-      $(".animated").css('-webkit-animation-play-state', 'running');
-
-      // Reset all state
-      window._demoStartRound = r;
-      currentRound = r;
-      pipesPassedThisRound = 0;
-      pipeheight = ROUND_GAPS[r - 1];
-      totalPayout = 0.00;
-      velocity = 0; position = 180; rotation = 0;
-      score = 0;
-      replayclickable = false;
-      _gameStarting = false;
-      currentstate = states.SplashScreen;
-
-      updatePayoutDisplay(false);
-      updateRoundSelector();
-      showSplash();
-    }
-
-    // Native touch + click — works on mobile and desktop
-    document.addEventListener('touchstart', function(e) {
-      var btn = e.target.closest ? e.target.closest('.round-sel-btn') : null;
-      if (!btn) return;
-      e.preventDefault();
-      e.stopPropagation();
-      handleRoundSelect(parseInt(btn.getAttribute('data-round')));
-    }, { passive: false });
-
-    document.addEventListener('click', function(e) {
-      var btn = e.target.closest ? e.target.closest('.round-sel-btn') : null;
-      if (!btn) return;
-      e.stopPropagation();
-      handleRoundSelect(parseInt(btn.getAttribute('data-round')));
-    });
-
-    // Update selector highlight whenever round changes
-    var _origShowRoundBanner = window.showRoundBanner;
-    window.showRoundBanner = function(round) {
-      updateRoundSelector();
-      _origShowRoundBanner(round);
-    };
-
-    updateRoundSelector();
-
+    // Hide all UI elements not needed in demo
     var triesEl = document.getElementById('ac-tries');
-    if (triesEl) triesEl.textContent = 'DEMO MODE';
+    if (triesEl) triesEl.style.display = 'none';
+    var payoutEl = document.getElementById('payout-overlay');
+    if (payoutEl) payoutEl.style.display = 'none';
     var statusEl = document.getElementById('ac-status');
-    if (statusEl) { statusEl.textContent = 'Demo — pick a round on the right to test it!'; statusEl.style.display = 'block'; }
-    setTimeout(function() {
-      var s = document.getElementById('ac-status');
-      if (s) s.style.display = 'none';
-    }, 3500);
+    if (statusEl) statusEl.style.display = 'none';
 
     var _freeTryCount = parseInt(localStorage.getItem('free_attempt_count') || '0');
     mpTrack('Free Try Started', { session_id: _mpSessionId, attempt_number: _freeTryCount });
+    // Hide round indicator in demo
+    var ri = document.getElementById('roundindicator');
+    if (ri) ri.style.display = 'none';
   } else {
     AC.init();
   }
