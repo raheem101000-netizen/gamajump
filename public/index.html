@@ -596,8 +596,8 @@
       document.getElementById('username-input').focus();
       return;
     }
-    if (!email || !email.includes('@')) {
-      errorEl.textContent = 'Please enter a valid email';
+    if (!email || !email.includes('@') || !email.includes('.') || email.indexOf('@') === email.length - 1) {
+      errorEl.textContent = 'Please enter a valid email address (e.g. name@gmail.com)';
       errorEl.classList.add('show');
       document.getElementById('email-input').focus();
       return;
