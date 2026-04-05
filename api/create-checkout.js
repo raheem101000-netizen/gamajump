@@ -43,7 +43,7 @@ module.exports = async function handler(req, res) {
           currency: 'gbp',
           product_data: {
             name: planConfig.label,
-            description: `Complete all 8 rounds without dying to win £1,000`,
+            description: `Complete all 8 rounds to win £500`,
           },
           unit_amount: planConfig.amount,
         },
