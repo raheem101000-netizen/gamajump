@@ -2044,9 +2044,11 @@ $(document).ready(function() {
 
     var _freeTryCount = parseInt(localStorage.getItem('free_attempt_count') || '0');
     mpTrack('Free Try Started', { session_id: _mpSessionId, attempt_number: _freeTryCount });
-    // Hide round indicator in demo
+    // Hide round indicator and rank display in demo
     var ri = document.getElementById('roundindicator');
     if (ri) ri.style.display = 'none';
+    var dr = document.getElementById('diedround');
+    if (dr) dr.style.display = 'none';
   } else {
     AC.init();
   }
