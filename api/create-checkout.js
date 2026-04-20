@@ -40,7 +40,7 @@ module.exports = async function handler(req, res) {
       payment_method_types: ['card', 'paypal', 'link'],
       line_items: [{
         price_data: {
-          currency: 'gbp',
+          currency: 'usd',
           product_data: {
             name: planConfig.label,
             description: `Complete all 8 rounds to win $10,000`,
