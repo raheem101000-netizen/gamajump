@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- TikTok Pixel Code Start -->
-  <script>
-  !function (w, d, t) {
-    w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js",o=n&&n.partner;ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=document.createElement("script");n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=document.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};
-    ttq.load('D7I02IRC77U8DEPHHE30');
-    ttq.page();
-  }(window, document, 'ttq');
-  </script>
-  <!-- TikTok Pixel Code End -->
+<!-- TikTok Pixel Code Start -->
+<script>
+!function (w, d, t) {
+  w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js",o=n&&n.partner;ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=document.createElement("script");n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=document.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};
+  ttq.load('D7I02IRC77U8DEPHHE30');
+  ttq.page();
+}(window, document, 'ttq');
+</script>
+<!-- TikTok Pixel Code End -->
 
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>ALL OR NOTHING — Win £500</title>
+  <title>ALL OR NOTHING — Win $10,000</title>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
   <style>
     :root {
@@ -414,7 +414,7 @@
 
   <div class="prize-box">
     <div class="prize-label">PRIZE REWARD</div>
-    <div class="prize-amount">£500</div>
+    <div class="prize-amount">$10,000</div>
     <div class="prize-sub">Complete all 8 rounds to claim it!</div>
   </div>
 
@@ -458,7 +458,7 @@
     <div class="how-step"><div class="how-num">01</div><div class="how-text">Pick your bundle &amp; pay</div></div>
     <div class="how-step"><div class="how-num">02</div><div class="how-text">Enter your username &amp; start playing</div></div>
     <div class="how-step"><div class="how-num">03</div><div class="how-text">Complete all 8 rounds</div></div>
-    <div class="how-step"><div class="how-num">04</div><div class="how-text">Win £500</div></div>
+    <div class="how-step"><div class="how-num">04</div><div class="how-text">Win $10,000</div></div>
   </div>
 </div>
 
@@ -474,8 +474,10 @@
     <p style="font-size:13px;color:var(--muted);margin-top:10px;">No payment needed · Easy mode · Just for fun</p>
   </div>
 
-  <button id="cta-join-btn" onclick="openModal()" class="cta-btn" style="display:block;max-width:400px;margin:0 auto;border:none;cursor:pointer;">🏆 JOIN THE CHALLENGE — WIN £500</button>
+  <button id="cta-join-btn" onclick="openModal()" class="cta-btn" style="display:block;max-width:400px;margin:0 auto;border:none;cursor:pointer;">🏆 JOIN THE CHALLENGE — WIN $10,000</button>
 </section>
+
+<!-- Modal overlay triggered by JOIN button -->
 
 <!-- ── JOIN FORM — hidden until JOIN is pressed ─────────────────────────── -->
 <section id="join-section" style="max-height:0;overflow:hidden;transition:max-height 0.6s cubic-bezier(0.16,1,0.3,1),opacity 0.5s ease;opacity:0;">
@@ -569,12 +571,13 @@
     if (isOpen) {
       section.style.maxHeight = '0px';
       section.style.opacity = '0';
-      if (btn) btn.textContent = '🏆 JOIN THE CHALLENGE — WIN £500';
+      if (btn) btn.textContent = '🏆 JOIN THE CHALLENGE — WIN $10,000';
     } else {
       section.style.maxHeight = '2000px';
       section.style.opacity = '1';
       if (btn) btn.textContent = '✕ CLOSE';
       setTimeout(function() {
+        // Scroll past the header to the form itself
         var form = document.querySelector('.join-form') || section;
         var rect = form.getBoundingClientRect();
         var scrollTop = window.pageYOffset + rect.top + 20;
@@ -626,14 +629,13 @@
       username: username
     });
 
-    // Fire TikTok InitiateCheckout event
-    try {
+    // TikTok — track checkout initiation
+    if (window.ttq) {
       ttq.track('InitiateCheckout', {
         value: PLANS[selectedPlan].price / 100,
-        currency: 'GBP',
-        contents: [{ content_id: selectedPlan, content_name: selectedPlan + ' bundle' }]
+        currency: 'GBP'
       });
-    } catch(e) {}
+    }
 
     fetch('/api/create-checkout', {
       method: 'POST',
@@ -672,18 +674,22 @@
     var container = document.getElementById('video-container');
     if (!video || !container) return;
 
+    // Start muted always (browser requires it for autoplay)
     video.muted = true;
     video.play().catch(function(){});
 
     function updateAudio() {
       var rect = container.getBoundingClientRect();
       var windowH = window.innerHeight;
+
+      // How much of the video is visible (0 to 1)
       var visibleTop = Math.max(0, rect.top);
       var visibleBottom = Math.min(windowH, rect.bottom);
       var visibleHeight = Math.max(0, visibleBottom - visibleTop);
       var totalHeight = rect.height;
       var visibility = totalHeight > 0 ? visibleHeight / totalHeight : 0;
 
+      // Unmute and set volume based on visibility
       if (visibility > 0.5) {
         video.muted = false;
         video.volume = Math.min(1, (visibility - 0.5) * 2);
@@ -698,17 +704,20 @@
     updateAudio();
   })();
 
+  // Video — manual play button, pauses when scrolled away
   window.addEventListener('load', function() {
     var vid = document.getElementById('gameplay-video');
     var playBtn = document.getElementById('video-play-btn');
     if (!vid || !playBtn) return;
 
+    // Click play button to start
     playBtn.addEventListener('click', function() {
       vid.muted = true;
       vid.play();
       playBtn.style.display = 'none';
     });
 
+    // Pause and show button again when scrolled away
     var observer = new IntersectionObserver(function(entries) {
       entries.forEach(function(entry) {
         if (!entry.isIntersecting) {
@@ -727,6 +736,7 @@
     mpTrack('Free Try Started', { session_id: _mpSessionId, attempt_number: _mpFreeAttemptCount });
   }
 </script>
+
 
 </body>
 </html>
