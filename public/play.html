@@ -707,7 +707,7 @@ html, body {
 
    <div id="payout-overlay">
      <div id="payout-label">COLLECTED</div>
-     <div id="payout-display">$0.00</div>
+     <div id="payout-display">$0</div>
    </div>
    <div class="boundingbox" id="playerbox"></div>
    <div class="boundingbox" id="pipebox"></div>
@@ -955,7 +955,7 @@ function updatePayoutDisplay(highlight) {
    var el = document.getElementById('payout-display');
    var wrap = document.getElementById('payout-overlay');
    if (!el) return;
-   el.textContent = '$' + totalPayout.toFixed(2);
+   el.textContent = '$' + totalPayout.toLocaleString();
    if (highlight && wrap) {
       wrap.classList.add('payout-highlight');
       setTimeout(function() { wrap.classList.remove('payout-highlight'); }, 1200);
@@ -964,7 +964,7 @@ function updatePayoutDisplay(highlight) {
 
 function showPayoutFlash() {
    var el = $('<div class="payout-flash"></div>');
-   el.text('+$' + PRIZE_PER_ROUND.toFixed(2));
+   el.text('+$' + PRIZE_PER_ROUND.toLocaleString());
    el.css({
       position: 'fixed',
       top: '50%',
