@@ -876,6 +876,8 @@ function getAudioCtx() {
 function playRoundCompleteSound() {
   try {
     var ctx = getAudioCtx();
+    // Resume audio context if suspended (mobile Safari requirement)
+    if (ctx.state === 'suspended') { ctx.resume(); }
     var notes = [523, 659, 784, 1047]; // C E G C — major chord arpeggio
     notes.forEach(function(freq, i) {
       var osc = ctx.createOscillator();
@@ -1135,8 +1137,10 @@ function gameloop() {
 
    //have they tried to escape through the ceiling? :o
    var ceiling = $("#ceiling");
-   if(boxtop <= (ceiling.offset().top + ceiling.height()))
+   if(boxtop <= (ceiling.offset().top + ceiling.height())) {
       position = 0;
+      velocity = 0; // reset velocity so no hard fall after ceiling hit
+   }
 
    //we can't go any further without a pipe
    if(pipes[0] == null)
