@@ -714,63 +714,22 @@
 
   <!-- ── TAB 1: WEEKLY LEADERBOARD ─────────────────────────────────── -->
   <div class="tab-content active" id="tab-lb-content">
-    <div class="section-label" style="text-align:center;margin-bottom:12px;">JOIN THE CHALLENGE</div>
-    <div class="section-title" style="text-align:center;margin-bottom:40px;font-size:clamp(11px,2vw,16px);">CHOOSE YOUR BUNDLE &amp; PLAY FOR REAL</div>
+    <div class="section-label" style="text-align:center;margin-bottom:12px;">WEEKLY CHALLENGE</div>
+    <div class="section-title" style="text-align:center;margin-bottom:32px;font-size:clamp(11px,2vw,16px);">COMPETE FOR THE WEEKLY PRIZE</div>
 
-    <!-- ── PAY TO PLAY — primary option ── -->
-    <div class="join-form" style="max-width:700px;margin:0 auto;">
-      <div class="form-row">
-        <label class="form-label" for="username-input">YOUR USERNAME</label>
-        <input type="text" id="username-input" class="form-input" placeholder="ENTER USERNAME" maxlength="16" autocomplete="off" spellcheck="false"/>
-      </div>
-      <div class="form-row">
-        <label class="form-label" for="email-input">YOUR EMAIL</label>
-        <input type="email" id="email-input" class="form-input" placeholder="ENTER EMAIL" autocomplete="email" style="font-size:9px;letter-spacing:1px;"/>
-      </div>
-      <div class="form-row">
-        <label class="form-label">SELECT BUNDLE</label>
-        <div class="bundle-grid">
-          <div class="bundle-option" id="opt-starter" onclick="selectBundle('starter')">
-            <div class="bundle-tries">4</div>
-            <div class="bundle-tries-label">TRIES</div>
-            <div class="bundle-price">$2.00</div>
-            <div class="bundle-per-try">$0.50 / try</div>
-          </div>
-          <div class="bundle-option" id="opt-bundle" onclick="selectBundle('bundle')">
-            <div class="bundle-tries">15</div>
-            <div class="bundle-tries-label">TRIES</div>
-            <div class="bundle-price">$5.99</div>
-            <div class="bundle-per-try">$0.40 / try</div>
-          </div>
-          <div class="bundle-option featured" id="opt-pro" onclick="selectBundle('pro')">
-            <div class="bundle-badge">BEST VALUE</div>
-            <div class="bundle-tries">40</div>
-            <div class="bundle-tries-label">TRIES</div>
-            <div class="bundle-price">$9.99</div>
-            <div class="bundle-per-try">$0.25 / try</div>
-          </div>
-        </div>
-      </div>
-      <button class="join-btn" id="join-btn" onclick="joinChallenge()">PAY &amp; PLAY →</button>
-      <div class="error-msg" id="error-msg"></div>
-      <div class="loading-msg" id="loading-msg">⚡ REDIRECTING TO PAYMENT...</div>
-
-      <!-- WANT YOUR MONEY BACK -->
-      <div style="margin-top:28px;padding:28px 20px 32px 20px;border:1px solid rgba(0,230,118,0.15);background:rgba(0,230,118,0.04);text-align:center;">
-        <div style="font-family:'Press Start 2P',monospace;font-size:11px;color:#ffd700;letter-spacing:1px;margin-bottom:16px;">🎬 WANT YOUR MONEY BACK?</div>
-        <div style="font-family:'Press Start 2P',monospace;font-size:11px;color:#ffffff;line-height:2.4;">Send us a clip of you playing — both your screen and your reaction. If it's good enough, we'll refund you in full. Good luck!</div>
-        <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:rgba(255,255,255,0.6);margin-top:16px;">gamajump11&#64;gmail&#46;com</div>
-      </div>
+    <!-- Primary CTA — opens sliding join form -->
+    <div style="text-align:center;margin-bottom:32px;">
+      <button id="cta-join-btn" onclick="openModal()" class="cta-btn" style="display:inline-block;max-width:420px;border:none;cursor:pointer;">🏆 JOIN THE CHALLENGE — WIN $500</button>
     </div>
 
-    <!-- ── FREE TRIAL ── -->
-    <div style="text-align:center;margin-top:40px;margin-bottom:8px;padding-top:32px;border-top:1px solid rgba(0,230,118,0.1);">
+    <!-- Free trial — secondary option -->
+    <div style="text-align:center;margin-bottom:8px;padding-top:24px;border-top:1px solid rgba(0,230,118,0.1);">
       <p style="font-family:'Press Start 2P',monospace;font-size:8px;color:var(--muted);letter-spacing:2px;margin-bottom:20px;">NOT READY TO PAY?</p>
       <a href="/play.html?demo=true&username=GUEST&tries=999" class="cta-btn" style="display:inline-block;max-width:400px;background:transparent;border:2px solid var(--neon);color:var(--neon);" onclick="trackFreeTry()">🎮 PLAY FREE TRIAL</a>
       <p style="font-size:13px;color:var(--muted);margin-top:10px;">No payment needed · No leaderboard · Just for fun</p>
     </div>
 
-    <!-- ── PROMO CODE ── -->
+    <!-- Promo code — tertiary option -->
     <div class="promo-section">
       <p class="promo-label">Have a promo code? Enter it here</p>
       <div class="promo-input-row">
@@ -803,6 +762,59 @@
       </div>
     </div>
   </div>
+
+  <!-- ── JOIN SECTION — slides open below leaderboard tab ──────────── -->
+  <!-- Placed before tab-prize-content so its IDs take DOM precedence  -->
+  <section id="join-section" style="max-height:0;overflow:hidden;transition:max-height 0.6s cubic-bezier(0.16,1,0.3,1),opacity 0.5s ease;opacity:0;">
+    <div style="max-width:700px;margin:0 auto;padding:40px 20px 60px;">
+      <div class="section-label" style="text-align:center;margin-bottom:12px;">JOIN THE CHALLENGE</div>
+      <div class="section-title" style="text-align:center;margin-bottom:40px;font-size:clamp(11px,2vw,16px);">CHOOSE YOUR BUNDLE &amp; PLAY FOR REAL</div>
+      <div class="join-form">
+        <div class="form-row">
+          <label class="form-label" for="username-input">YOUR USERNAME</label>
+          <input type="text" id="username-input" class="form-input" placeholder="ENTER USERNAME" maxlength="16" autocomplete="off" spellcheck="false"/>
+        </div>
+        <div class="form-row">
+          <label class="form-label" for="email-input">YOUR EMAIL</label>
+          <input type="email" id="email-input" class="form-input" placeholder="ENTER EMAIL" autocomplete="email" style="font-size:9px;letter-spacing:1px;"/>
+        </div>
+        <div class="form-row">
+          <label class="form-label">SELECT BUNDLE</label>
+          <div class="bundle-grid">
+            <div class="bundle-option" id="opt-starter" onclick="selectBundle('starter')">
+              <div class="bundle-tries">4</div>
+              <div class="bundle-tries-label">TRIES</div>
+              <div class="bundle-price">$2.00</div>
+              <div class="bundle-per-try">$0.50 / try</div>
+            </div>
+            <div class="bundle-option" id="opt-bundle" onclick="selectBundle('bundle')">
+              <div class="bundle-tries">15</div>
+              <div class="bundle-tries-label">TRIES</div>
+              <div class="bundle-price">$5.99</div>
+              <div class="bundle-per-try">$0.40 / try</div>
+            </div>
+            <div class="bundle-option featured" id="opt-pro" onclick="selectBundle('pro')">
+              <div class="bundle-badge">BEST VALUE</div>
+              <div class="bundle-tries">40</div>
+              <div class="bundle-tries-label">TRIES</div>
+              <div class="bundle-price">$9.99</div>
+              <div class="bundle-per-try">$0.25 / try</div>
+            </div>
+          </div>
+        </div>
+        <button class="join-btn" id="join-btn" onclick="joinChallenge()">PAY &amp; PLAY →</button>
+        <div class="error-msg" id="error-msg"></div>
+        <div class="loading-msg" id="loading-msg">⚡ REDIRECTING TO PAYMENT...</div>
+
+        <!-- WANT YOUR MONEY BACK -->
+        <div style="margin-top:28px;padding:28px 20px 32px 20px;border:1px solid rgba(0,230,118,0.15);background:rgba(0,230,118,0.04);text-align:center;">
+          <div style="font-family:'Press Start 2P',monospace;font-size:11px;color:#ffd700;letter-spacing:1px;margin-bottom:16px;">🎬 WANT YOUR MONEY BACK?</div>
+          <div style="font-family:'Press Start 2P',monospace;font-size:11px;color:#ffffff;line-height:2.4;">Send us a clip of you playing — both your screen and your reaction. If it's good enough, we'll refund you in full. Good luck!</div>
+          <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:rgba(255,255,255,0.6);margin-top:16px;">gamajump11&#64;gmail&#46;com</div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- ── TAB 2: PRIZE CHALLENGE (hidden — code intact) ─────────────── -->
   <div class="tab-content" id="tab-prize-content">
@@ -895,7 +907,25 @@
     document.getElementById('tab-prize-btn').classList.toggle('active', name === 'prize');
   }
 
-  function openModal() { showTab('prize'); }
+  function openModal() {
+    var section = document.getElementById('join-section');
+    var btn = document.getElementById('cta-join-btn');
+    var isOpen = section.style.maxHeight && section.style.maxHeight !== '0px' && section.style.maxHeight !== '';
+    if (isOpen) {
+      section.style.maxHeight = '0px';
+      section.style.opacity = '0';
+      if (btn) btn.textContent = '🏆 JOIN THE CHALLENGE — WIN $500';
+    } else {
+      section.style.maxHeight = '2000px';
+      section.style.opacity = '1';
+      if (btn) btn.textContent = '✕ CLOSE';
+      setTimeout(function() {
+        var form = document.querySelector('#join-section .join-form') || section;
+        var rect = form.getBoundingClientRect();
+        window.scrollTo({ top: window.pageYOffset + rect.top - 20, behavior: 'smooth' });
+      }, 300);
+    }
+  }
 
   function selectBundle(plan) {
     selectedPlan = plan;
