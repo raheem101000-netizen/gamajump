@@ -1394,7 +1394,7 @@ function playerDead() /* AC-HOOKED */
 
    // Post score to leaderboard for paid players and promo-code players
    if (_mpEmail && _mpUsername && (!_mpIsDemo || _mpIsPromo)) {
-     fetch('/api/leaderboard/score', {
+     fetch('/api/leaderboard', {
        method: 'POST',
        headers: { 'Content-Type': 'application/json' },
        body: JSON.stringify({ email: _mpEmail, username: _mpUsername, score: score })

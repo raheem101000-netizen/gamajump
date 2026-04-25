@@ -1025,7 +1025,7 @@
   }
 
   function loadLeaderboard() {
-    fetch('/api/leaderboard/top')
+    fetch('/api/leaderboard')
       .then(function(r) { return r.json(); })
       .then(function(data) {
         renderEntries(data.leaderboard || [], 10, 'lb-entries');

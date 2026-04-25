@@ -9,8 +9,13 @@ const { getISOWeekAndYear } = require('./utils');
 
 // ── AUTH ─────────────────────────────────────────────────────────────────────
 function isAuthorised(req) {
-  if (req.query.secret && req.query.secret === process.env.SETUP_SECRET) return true;
-  if (process.env.CRON_SECRET && req.headers.authorization === `Bearer ${process.env.CRON_SECRET}`) return true;
+  const hasSetupSecret = !!process.env.SETUP_SECRET;
+  const hasCronSecret  = !!process.env.CRON_SECRET;
+  const secretMatch    = req.query.secret === process.env.SETUP_SECRET;
+  const cronMatch      = req.headers.authorization === `Bearer ${process.env.CRON_SECRET}`;
+  console.log('[admin] auth check — SETUP_SECRET set:', hasSetupSecret, '| CRON_SECRET set:', hasCronSecret, '| query secret match:', secretMatch, '| cron header match:', cronMatch);
+  if (req.query.secret && secretMatch) return true;
+  if (hasCronSecret && cronMatch) return true;
   return false;
 }
 
@@ -119,6 +124,7 @@ async function handleReset(res) {
 
 // ── MAIN HANDLER ──────────────────────────────────────────────────────────────
 module.exports = async function handler(req, res) {
+  console.log('[admin] request — method:', req.method, '| action:', req.query.action);
   if (!isAuthorised(req)) return res.status(403).json({ error: 'Forbidden' });
 
   try {

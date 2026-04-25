@@ -9,6 +9,7 @@ async function handleScore(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
 
   const { email, username, score } = req.body || {};
+  console.log('[leaderboard/score] body — email:', !!email, '| username:', !!username, '| score:', score);
   if (!email || !username || score === undefined || score === null) {
     return res.status(400).json({ error: 'Missing required fields' });
   }
@@ -78,15 +79,8 @@ async function handleTop(req, res) {
 }
 
 module.exports = async function handler(req, res) {
-  const url = req.url || '';
-
-  // Path-based routing per spec; method fallback handles rewrite edge cases
-  if (url.endsWith('/score') || url.includes('/score?')) return handleScore(req, res);
-  if (url.endsWith('/top')   || url.includes('/top?'))   return handleTop(req, res);
-
-  // Fallback: route by HTTP method when path is ambiguous after rewrite
+  console.log('[leaderboard] request — method:', req.method, '| url:', req.url);
   if (req.method === 'POST') return handleScore(req, res);
   if (req.method === 'GET')  return handleTop(req, res);
-
   return res.status(405).end();
 };
