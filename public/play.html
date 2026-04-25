@@ -1393,12 +1393,15 @@ function playerDead() /* AC-HOOKED */
    _gameStarting = false;
 
    // Post score to leaderboard for paid players and promo-code players
+   console.log('[playerDead] score='+score+' email='+_mpEmail+' username='+_mpUsername+' isDemo='+_mpIsDemo+' isPromo='+_mpIsPromo);
    if (_mpEmail && _mpUsername && (!_mpIsDemo || _mpIsPromo)) {
+     var _scoreToPost = score;
+     console.log('[playerDead] posting to /api/leaderboard score='+_scoreToPost);
      fetch('/api/leaderboard', {
        method: 'POST',
        headers: { 'Content-Type': 'application/json' },
-       body: JSON.stringify({ email: _mpEmail, username: _mpUsername, score: score })
-     }).catch(function(){});
+       body: JSON.stringify({ email: _mpEmail, username: _mpUsername, score: _scoreToPost })
+     }).catch(function(err){ console.log('[playerDead] fetch error:', err); });
    }
 
    soundHit.play();

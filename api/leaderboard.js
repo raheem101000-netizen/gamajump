@@ -9,7 +9,7 @@ async function handleScore(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
 
   const { email, username, score } = req.body || {};
-  console.log('[leaderboard/score] body — email:', !!email, '| username:', !!username, '| score:', score);
+  console.log('[leaderboard/score] body — email:', email, '| username:', username, '| score:', score);
   if (!email || !username || score === undefined || score === null) {
     return res.status(400).json({ error: 'Missing required fields' });
   }
