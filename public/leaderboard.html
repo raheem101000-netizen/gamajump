@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GamaJump — Weekly Leaderboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #060d1f;
+      --neon: #00e676;
+      --gold: #ffd600;
+      --danger: #ff1744;
+      --text: #e8f5e9;
+      --muted: #546e7a;
+      --border: rgba(0,230,118,0.15);
+      --card: rgba(0,230,118,0.04);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      min-height: 100vh;
+    }
+    body::before {
+      content:'';
+      position:fixed; inset:0;
+      background-image:
+        linear-gradient(rgba(0,230,118,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,230,118,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events:none; z-index:0;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 60px 20px 80px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      color: rgba(0,230,118,0.45);
+      text-decoration: none;
+      letter-spacing: 2px;
+      margin-bottom: 40px;
+      transition: color 0.2s;
+    }
+    .back-link:hover { color: var(--neon); }
+
+    .page-header {
+      margin-bottom: 32px;
+    }
+
+    .page-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(14px, 3vw, 22px);
+      color: var(--neon);
+      letter-spacing: 3px;
+      text-shadow: 0 0 20px rgba(0,230,118,0.4);
+      margin-bottom: 12px;
+    }
+
+    .page-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .week-label {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    .countdown {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      color: rgba(0,230,118,0.5);
+      letter-spacing: 1px;
+    }
+
+    /* Prize pool bar */
+    .prize-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+      padding: 16px 20px;
+      background: rgba(255,214,0,0.03);
+      border: 1px solid rgba(255,214,0,0.15);
+    }
+    .prize-bar-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .prize-bar-pos {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      color: var(--muted);
+    }
+    .prize-bar-amt {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      color: var(--gold);
+    }
+    .prize-bar-sep {
+      color: rgba(0,230,118,0.15);
+      font-size: 14px;
+    }
+
+    /* Table */
+    .lb-table {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .lb-col-headers {
+      display: grid;
+      grid-template-columns: 40px 1fr 100px 80px 80px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    .lb-row {
+      display: grid;
+      grid-template-columns: 40px 1fr 100px 80px 80px;
+      padding: 13px 16px;
+      border-bottom: 1px solid rgba(0,230,118,0.06);
+      align-items: center;
+      transition: background 0.15s;
+    }
+    .lb-row:last-child { border-bottom: none; }
+    .lb-row:hover { background: rgba(0,230,118,0.04); }
+
+    .lb-row.lb-gold   { background: rgba(255,214,0,0.05); border-left: 3px solid rgba(255,214,0,0.6); }
+    .lb-row.lb-silver { background: rgba(200,200,220,0.04); border-left: 3px solid rgba(200,200,220,0.4); }
+    .lb-row.lb-bronze { background: rgba(205,127,50,0.05); border-left: 3px solid rgba(205,127,50,0.5); }
+
+    .lb-pos {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .lb-row.lb-gold   .lb-pos { color: var(--gold); }
+    .lb-row.lb-silver .lb-pos { color: #c8c8dc; }
+    .lb-row.lb-bronze .lb-pos { color: #cd7f32; }
+
+    .lb-user {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      color: #fff;
+      letter-spacing: 1px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lb-score-val {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      color: var(--neon);
+      text-align: right;
+    }
+
+    .lb-attempts-val {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .lb-prize-val {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      color: var(--gold);
+      text-align: right;
+    }
+
+    .lb-empty {
+      padding: 48px 32px;
+      text-align: center;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      line-height: 2.4;
+    }
+
+    .play-cta {
+      margin-top: 36px;
+      text-align: center;
+    }
+    .play-btn {
+      display: inline-block;
+      padding: 16px 32px;
+      background: transparent;
+      border: 2px solid var(--neon);
+      color: var(--neon);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .play-btn:hover { background: var(--neon); color: #000; }
+
+    @media (max-width: 600px) {
+      .lb-col-headers, .lb-row {
+        grid-template-columns: 28px 1fr 70px 56px 60px;
+        font-size: 7px;
+        padding: 10px 10px;
+      }
+      .prize-bar { gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+  <a href="/" class="back-link">← BACK TO HOME</a>
+
+  <div class="page-header">
+    <div class="page-title">LIVE LEADERBOARD</div>
+    <div class="page-meta">
+      <div class="week-label" id="week-label">Week —</div>
+      <div class="countdown" id="lb-countdown">Resets in —</div>
+    </div>
+  </div>
+
+  <!-- Prize summary -->
+  <div class="prize-bar">
+    <div class="prize-bar-item"><span class="prize-bar-pos">1ST</span><span class="prize-bar-amt">£500</span></div>
+    <span class="prize-bar-sep">·</span>
+    <div class="prize-bar-item"><span class="prize-bar-pos">2ND</span><span class="prize-bar-amt">£200</span></div>
+    <span class="prize-bar-sep">·</span>
+    <div class="prize-bar-item"><span class="prize-bar-pos">3RD</span><span class="prize-bar-amt">£100</span></div>
+    <span class="prize-bar-sep">·</span>
+    <div class="prize-bar-item"><span class="prize-bar-pos">4TH</span><span class="prize-bar-amt">£50</span></div>
+    <span class="prize-bar-sep">·</span>
+    <div class="prize-bar-item"><span class="prize-bar-pos">5TH</span><span class="prize-bar-amt">£25</span></div>
+  </div>
+
+  <div class="lb-table">
+    <div class="lb-col-headers">
+      <span>#</span>
+      <span>PLAYER</span>
+      <span style="text-align:right">SCORE</span>
+      <span style="text-align:right">TRIES</span>
+      <span style="text-align:right">PRIZE</span>
+    </div>
+    <div id="lb-entries">
+      <div class="lb-empty">Loading leaderboard...</div>
+    </div>
+  </div>
+
+  <div class="play-cta">
+    <a href="/" class="play-btn">PLAY NOW →</a>
+  </div>
+</div>
+
+<script>
+  var WEEKLY_PRIZES = ['£500', '£200', '£100', '£50', '£25'];
+
+  function getNextMondayMs() {
+    var now = new Date();
+    var day = now.getUTCDay();
+    var daysUntil = day === 0 ? 1 : day === 1 ? 7 : (8 - day);
+    return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + daysUntil, 0, 0, 0);
+  }
+
+  function updateCountdown() {
+    var el = document.getElementById('lb-countdown');
+    if (!el) return;
+    var diff = getNextMondayMs() - Date.now();
+    if (diff <= 0) { el.textContent = 'Resetting now...'; return; }
+    var days  = Math.floor(diff / 86400000);
+    var hours = Math.floor((diff % 86400000) / 3600000);
+    var mins  = Math.floor((diff % 3600000) / 60000);
+    el.textContent = 'Resets in ' + days + 'd ' + hours + 'h ' + mins + 'm';
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function renderEntries(entries, week, year) {
+    var el = document.getElementById('lb-entries');
+    var wl = document.getElementById('week-label');
+    if (wl && week) wl.textContent = 'Week ' + week + ' · ' + year;
+
+    if (!entries || entries.length === 0) {
+      el.innerHTML = '<div class="lb-empty">No scores yet — be the first on the board</div>';
+      return;
+    }
+
+    var html = '';
+    entries.slice(0, 20).forEach(function(e, i) {
+      var pos   = i + 1;
+      var cls   = pos === 1 ? 'lb-gold' : pos === 2 ? 'lb-silver' : pos === 3 ? 'lb-bronze' : '';
+      var prize = i < WEEKLY_PRIZES.length ? WEEKLY_PRIZES[i] : '';
+      html += '<div class="lb-row ' + cls + '">'
+        + '<span class="lb-pos">' + pos + '</span>'
+        + '<span class="lb-user">' + escHtml(e.username) + '</span>'
+        + '<span class="lb-score-val">' + e.best_score + '</span>'
+        + '<span class="lb-attempts-val">' + e.total_attempts + 'x</span>'
+        + '<span class="lb-prize-val">' + (prize || '') + '</span>'
+        + '</div>';
+    });
+    el.innerHTML = html;
+  }
+
+  function loadLeaderboard() {
+    fetch('/api/leaderboard/top')
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        renderEntries(data.leaderboard || [], data.week, data.year);
+      })
+      .catch(function() {
+        var el = document.getElementById('lb-entries');
+        if (el) el.innerHTML = '<div class="lb-empty">No scores yet — be the first on the board</div>';
+      });
+  }
+
+  updateCountdown();
+  loadLeaderboard();
+  setInterval(updateCountdown, 30000);
+  setInterval(loadLeaderboard, 30000);
+</script>
+
+</body>
+</html>

@@ -1,8 +1,12 @@
 {
   "rewrites": [
+    { "source": "/leaderboard", "destination": "/public/leaderboard.html" },
+    { "source": "/(.*)", "destination": "/public/$1" }
+  ],
+  "crons": [
     {
-      "source": "/(.*)",
-      "destination": "/public/$1"
+      "path": "/api/cron/weekly-reset",
+      "schedule": "0 0 * * 1"
     }
   ]
 }

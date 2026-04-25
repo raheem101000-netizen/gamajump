@@ -48,13 +48,12 @@
 
     /* ── SECTION 1: HERO ─────────────────────────────────────────────── */
     .hero {
-      min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 60px 20px 40px;
+      padding: 52px 20px 32px;
       position: relative;
       z-index: 1;
     }
@@ -70,7 +69,7 @@
       font-size: 7px;
       padding: 6px 14px;
       letter-spacing: 2px;
-      margin-bottom: 32px;
+      margin-bottom: 28px;
     }
     .live-dot {
       width: 6px; height: 6px;
@@ -84,16 +83,16 @@
       font-size: clamp(18px, 4vw, 36px);
       line-height: 1.8;
       letter-spacing: 5px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
     .hero h1 .hl { color: var(--neon); text-shadow: 0 0 30px rgba(0,230,118,0.5); }
 
     .hero-sub {
-      font-size: 18px;
+      font-size: 17px;
       color: var(--muted);
       font-weight: 600;
       letter-spacing: 1px;
-      margin-bottom: 48px;
+      margin-bottom: 32px;
       max-width: 500px;
     }
 
@@ -102,9 +101,9 @@
       background: linear-gradient(135deg, rgba(255,214,0,0.08), rgba(255,214,0,0.03));
       border: 1px solid rgba(255,214,0,0.3);
       border-radius: 4px;
-      padding: 44px 60px 36px;
+      padding: 28px 48px 24px;
       text-align: center;
-      margin-bottom: 50px;
+      margin-bottom: 32px;
       width: 100%;
     }
     .prize-label {
@@ -112,15 +111,15 @@
       font-size: 11px;
       color: rgba(255,214,0,0.6);
       letter-spacing: 3px;
-      margin-bottom: 40px;
+      margin-bottom: 20px;
     }
     .prize-amount {
       font-family: 'Press Start 2P', monospace;
       font-size: clamp(26px, 6vw, 46px);
       color: var(--gold);
       text-shadow: 0 0 20px rgba(255,214,0,0.5);
-      margin-top: 20px;
-      margin-bottom: 44px;
+      margin-top: 12px;
+      margin-bottom: 20px;
       letter-spacing: 8px;
       animation: prizeglow 2.5s ease-in-out infinite;
     }
@@ -132,7 +131,7 @@
       font-size: 12px;
       color: rgba(255,214,0,0.5);
       letter-spacing: 1px;
-      margin-top: 12px;
+      margin-top: 8px;
     }
 
     /* Scroll arrow */
@@ -152,7 +151,7 @@
     .scroll-hint svg { width: 20px; height: 20px; fill: none; stroke: rgba(0,230,118,0.4); stroke-width: 2; }
     @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
 
-    /* ── SECTION 2: DEMO VIDEO ───────────────────────────────────────── */
+    /* ── SECTION: GENERIC ───────────────────────────────────────────── */
     .section {
       position: relative;
       z-index: 1;
@@ -178,8 +177,137 @@
       line-height: 1.8;
     }
 
-    /* ── SECTION 3: TRY FREE ─────────────────────────────────────────── */
-    .try-section {
+    /* ── LIVE LEADERBOARD SECTION ────────────────────────────────────── */
+    .leaderboard-section {
+      position: relative;
+      z-index: 1;
+      padding: 48px 20px 56px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .lb-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .lb-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(11px, 2vw, 16px);
+      color: var(--neon);
+      letter-spacing: 3px;
+      text-shadow: 0 0 16px rgba(0,230,118,0.4);
+    }
+
+    .lb-countdown {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      color: rgba(0,230,118,0.5);
+      letter-spacing: 1px;
+    }
+
+    .lb-table {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .lb-col-headers {
+      display: grid;
+      grid-template-columns: 36px 1fr 80px 60px 64px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    .lb-row {
+      display: grid;
+      grid-template-columns: 36px 1fr 80px 60px 64px;
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(0,230,118,0.06);
+      align-items: center;
+      transition: background 0.15s;
+    }
+    .lb-row:last-child { border-bottom: none; }
+    .lb-row:hover { background: rgba(0,230,118,0.04); }
+
+    .lb-row.lb-gold   { background: rgba(255,214,0,0.05); border-left: 2px solid rgba(255,214,0,0.6); }
+    .lb-row.lb-silver { background: rgba(200,200,220,0.04); border-left: 2px solid rgba(200,200,220,0.4); }
+    .lb-row.lb-bronze { background: rgba(205,127,50,0.05); border-left: 2px solid rgba(205,127,50,0.5); }
+
+    .lb-pos {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .lb-row.lb-gold   .lb-pos { color: var(--gold); }
+    .lb-row.lb-silver .lb-pos { color: #c8c8dc; }
+    .lb-row.lb-bronze .lb-pos { color: #cd7f32; }
+
+    .lb-user {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      color: #fff;
+      letter-spacing: 1px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lb-score-val {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      color: var(--neon);
+      text-align: right;
+    }
+
+    .lb-attempts-val {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .lb-prize-val {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      color: var(--gold);
+      text-align: right;
+    }
+
+    .lb-empty {
+      padding: 32px;
+      text-align: center;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      line-height: 2;
+    }
+
+    .lb-footer {
+      margin-top: 16px;
+      text-align: right;
+    }
+    .lb-footer a {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      color: rgba(0,230,118,0.5);
+      text-decoration: none;
+      letter-spacing: 1px;
+      transition: color 0.2s;
+    }
+    .lb-footer a:hover { color: var(--neon); }
+
+    /* ── TABS ────────────────────────────────────────────────────────── */
+    .tabs-section {
       position: relative;
       z-index: 1;
       padding: 0 20px 80px;
@@ -187,7 +315,33 @@
       margin: 0 auto;
     }
 
-        .try-hint {
+    .tabs-nav {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 40px;
+    }
+
+    .tab-btn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      letter-spacing: 2px;
+      padding: 14px 20px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .tab-btn:hover { color: var(--neon); }
+    .tab-btn.active { color: var(--neon); border-bottom-color: var(--neon); }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ── FREE TRIAL + PROMO ─────────────────────────────────────────── */
+    .try-hint {
       font-family: 'Press Start 2P', monospace;
       font-size: 7px;
       color: rgba(0,230,118,0.5);
@@ -222,25 +376,77 @@
       50%     { box-shadow: 0 0 40px rgba(0,230,118,0.8); }
     }
 
-    /* ── SECTION 4: JOIN ─────────────────────────────────────────────── */
-    .join-section {
-      position: relative;
-      z-index: 1;
-      padding: 80px 20px 60px;
-      max-width: 700px;
-      margin: 0 auto;
-      border-top: 1px solid rgba(0,230,118,0.1);
+    .promo-section {
+      margin-top: 40px;
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
     }
 
+    .promo-label {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      color: rgba(0,230,118,0.45);
+      letter-spacing: 2px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .promo-input-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .promo-input {
+      flex: 1;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      padding: 12px 14px;
+      letter-spacing: 2px;
+      outline: none;
+      transition: border-color 0.2s;
+      text-transform: lowercase;
+    }
+    .promo-input:focus { border-color: var(--neon); }
+    .promo-input::placeholder { color: var(--muted); font-size: 7px; }
+    .promo-input.valid { border-color: var(--neon); color: var(--neon); }
+    .promo-input.invalid { border-color: var(--danger); }
+
+    .promo-badge {
+      font-size: 18px;
+      display: none;
+    }
+    .promo-badge.show { display: block; }
+
+    .promo-fields {
+      display: none;
+      margin-top: 18px;
+    }
+    .promo-fields.show { display: block; }
+
+    .promo-msg {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      text-align: center;
+      margin-top: 8px;
+      display: none;
+      letter-spacing: 1px;
+    }
+    .promo-msg.success { color: var(--neon); display: block; }
+    .promo-msg.error   { color: var(--danger); display: block; }
+
+    /* ── JOIN FORM (PRIZE CHALLENGE TAB) ─────────────────────────────── */
     .join-form {
       background: var(--card);
       border: 1px solid var(--border);
       padding: 40px 32px;
     }
 
-    .form-row {
-      margin-bottom: 20px;
-    }
+    .form-row { margin-bottom: 20px; }
     .form-label {
       font-family: 'Press Start 2P', monospace;
       font-size: 7px;
@@ -397,9 +603,12 @@
       margin: 0 auto;
       max-width: 900px;
     }
+
     @media (max-width: 600px) {
       #video-container video { min-height: 200px !important; }
       #video-container { min-height: 200px; }
+      .lb-col-headers, .lb-row { grid-template-columns: 28px 1fr 64px 48px 56px; font-size: 7px; }
+      .bundle-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -418,10 +627,37 @@
     <div class="prize-sub">Complete all 8 rounds to claim it!</div>
   </div>
 
-  <a href="#try" class="scroll-hint">
-    <span>SEE THE GAME</span>
+  <a href="#leaderboard" class="scroll-hint">
+    <span>LIVE LEADERBOARD</span>
     <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
   </a>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── LIVE LEADERBOARD ──────────────────────────────────────────────────── -->
+<section class="leaderboard-section" id="leaderboard">
+  <div class="lb-header">
+    <div class="lb-title">LIVE LEADERBOARD</div>
+    <div class="lb-countdown" id="lb-countdown">Resets in —</div>
+  </div>
+
+  <div class="lb-table">
+    <div class="lb-col-headers">
+      <span>#</span>
+      <span>PLAYER</span>
+      <span style="text-align:right">SCORE</span>
+      <span style="text-align:right">TRIES</span>
+      <span style="text-align:right">PRIZE</span>
+    </div>
+    <div id="lb-entries">
+      <div class="lb-empty">Loading leaderboard...</div>
+    </div>
+  </div>
+
+  <div class="lb-footer">
+    <a href="/leaderboard">View full leaderboard →</a>
+  </div>
 </section>
 
 <div class="divider"></div>
@@ -464,27 +700,65 @@
 
 <div class="divider"></div>
 
-<!-- ── SECTION 3: TRY FREE ──────────────────────────────────────────────── -->
-<section class="try-section" id="try">
-  <div class="section-label" style="text-align:center;margin-bottom:12px;">TRY FOR FREE</div>
-  <div class="section-title" style="text-align:center;margin-bottom:32px;">THINK YOU'VE GOT WHAT IT TAKES?</div>
+<!-- ── MAIN GAME SECTION — TABBED ────────────────────────────────────────── -->
+<section class="tabs-section" id="try">
 
-  <div style="text-align:center;margin-bottom:32px;">
-    <a href="/play.html?demo=true&username=GUEST&tries=999" class="cta-btn" style="display:inline-block;max-width:400px;background:transparent;border:2px solid var(--neon);color:var(--neon);margin-bottom:12px;" onclick="trackFreeTry()">🎮 PLAY FREE TRIAL</a>
-    <p style="font-size:13px;color:var(--muted);margin-top:10px;">No payment needed · Easy mode · Just for fun</p>
+  <div class="tabs-nav">
+    <!-- Tab 1: WEEKLY LEADERBOARD — active and visible -->
+    <button class="tab-btn active" id="tab-lb-btn" onclick="showTab('leaderboard')">WEEKLY LEADERBOARD</button>
+    <!-- Tab 2: PRIZE CHALLENGE — code intact, tab hidden for now -->
+    <button class="tab-btn" id="tab-prize-btn" onclick="showTab('prize')" style="display:none">PRIZE CHALLENGE</button>
   </div>
 
-  <button id="cta-join-btn" onclick="openModal()" class="cta-btn" style="display:block;max-width:400px;margin:0 auto;border:none;cursor:pointer;">🏆 JOIN THE CHALLENGE — WIN $10,000</button>
-</section>
+  <!-- ── TAB 1: WEEKLY LEADERBOARD ─────────────────────────────────── -->
+  <div class="tab-content active" id="tab-lb-content">
+    <div class="section-label" style="text-align:center;margin-bottom:12px;">PLAY FOR FREE</div>
+    <div class="section-title" style="text-align:center;margin-bottom:32px;font-size:clamp(11px,2vw,16px);">THINK YOU'VE GOT WHAT IT TAKES?</div>
 
-<!-- Modal overlay triggered by JOIN button -->
+    <div style="text-align:center;margin-bottom:8px;">
+      <a href="/play.html?demo=true&username=GUEST&tries=999" class="cta-btn" style="display:inline-block;max-width:400px;background:transparent;border:2px solid var(--neon);color:var(--neon);" onclick="trackFreeTry()">🎮 PLAY FREE TRIAL</a>
+      <p style="font-size:13px;color:var(--muted);margin-top:10px;">No payment needed · No leaderboard · Just for fun</p>
+    </div>
 
-<!-- ── JOIN FORM — hidden until JOIN is pressed ─────────────────────────── -->
-<section id="join-section" style="max-height:0;overflow:hidden;transition:max-height 0.6s cubic-bezier(0.16,1,0.3,1),opacity 0.5s ease;opacity:0;">
-  <div style="max-width:700px;margin:0 auto;padding:60px 20px;">
+    <!-- Promo code section -->
+    <div class="promo-section">
+      <p class="promo-label">Have a promo code? Enter it here</p>
+      <div class="promo-input-row">
+        <input
+          type="text"
+          id="promo-input"
+          class="promo-input"
+          placeholder="enter code..."
+          maxlength="20"
+          autocomplete="off"
+          oninput="checkPromo()"
+        />
+        <span class="promo-badge" id="promo-badge">✅</span>
+      </div>
+      <div class="promo-msg" id="promo-msg-success">✓ Code accepted — enter your details below</div>
+      <div class="promo-msg error" id="promo-msg-error" style="display:none">Invalid code</div>
+
+      <!-- Revealed when code is valid -->
+      <div class="promo-fields" id="promo-fields">
+        <div style="margin-top:16px;">
+          <label class="form-label" for="promo-username-input">YOUR USERNAME</label>
+          <input type="text" id="promo-username-input" class="form-input" placeholder="ENTER USERNAME" maxlength="16" autocomplete="off" spellcheck="false" style="margin-bottom:14px;"/>
+        </div>
+        <div>
+          <label class="form-label" for="promo-email-input">YOUR EMAIL</label>
+          <input type="email" id="promo-email-input" class="form-input" placeholder="ENTER EMAIL" autocomplete="email" style="font-size:9px;letter-spacing:1px;margin-bottom:14px;"/>
+        </div>
+        <div class="promo-msg error" id="promo-form-error" style="display:none;margin-bottom:10px;"></div>
+        <button class="join-btn" onclick="playWithPromo()">PLAY WITH LEADERBOARD ACCESS →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB 2: PRIZE CHALLENGE (hidden — code intact) ─────────────── -->
+  <div class="tab-content" id="tab-prize-content">
     <div class="section-label" style="text-align:center;margin-bottom:12px;">JOIN THE CHALLENGE</div>
     <div class="section-title" style="text-align:center;margin-bottom:40px;font-size:clamp(11px,2vw,16px);">CHOOSE YOUR BUNDLE &amp; PLAY FOR REAL</div>
-    <div class="join-form">
+    <div class="join-form" style="max-width:700px;margin:0 auto;">
       <div class="form-row">
         <label class="form-label" for="username-input">YOUR USERNAME</label>
         <input type="text" id="username-input" class="form-input" placeholder="ENTER USERNAME" maxlength="16" autocomplete="off" spellcheck="false"/>
@@ -529,6 +803,7 @@
       </div>
     </div>
   </div>
+
 </section>
 
 <footer class="footer">
@@ -553,7 +828,7 @@
   });
 </script>
 
-<!-- ── GAME LOGIC ────────────────────────────────────────────────────────── -->
+<!-- ── PAYMENT FLOW JS ────────────────────────────────────────────────────── -->
 <script>
   const PLANS = {
     starter: { price: 200, tries: 4  },
@@ -563,28 +838,14 @@
 
   var selectedPlan = null;
 
-  function openModal() {
-    var section = document.getElementById('join-section');
-    var btn = document.getElementById('cta-join-btn');
-    var isOpen = section.style.maxHeight && section.style.maxHeight !== '0px' && section.style.maxHeight !== '';
-
-    if (isOpen) {
-      section.style.maxHeight = '0px';
-      section.style.opacity = '0';
-      if (btn) btn.textContent = '🏆 JOIN THE CHALLENGE — WIN $10,000';
-    } else {
-      section.style.maxHeight = '2000px';
-      section.style.opacity = '1';
-      if (btn) btn.textContent = '✕ CLOSE';
-      setTimeout(function() {
-        // Scroll past the header to the form itself
-        var form = document.querySelector('.join-form') || section;
-        var rect = form.getBoundingClientRect();
-        var scrollTop = window.pageYOffset + rect.top + 20;
-        window.scrollTo({ top: scrollTop, behavior: 'smooth' });
-      }, 300);
-    }
+  function showTab(name) {
+    document.getElementById('tab-lb-content').classList.toggle('active', name === 'leaderboard');
+    document.getElementById('tab-prize-content').classList.toggle('active', name === 'prize');
+    document.getElementById('tab-lb-btn').classList.toggle('active', name === 'leaderboard');
+    document.getElementById('tab-prize-btn').classList.toggle('active', name === 'prize');
   }
+
+  function openModal() { showTab('prize'); }
 
   function selectBundle(plan) {
     selectedPlan = plan;
@@ -651,12 +912,12 @@
     .then(r => r.json())
     .then(data => {
       if (data.url) window.location.href = data.url;
-      else showError('Payment setup failed. Please try again.');
+      else showPayError('Payment setup failed. Please try again.');
     })
-    .catch(() => showError('Connection error. Please try again.'));
+    .catch(() => showPayError('Connection error. Please try again.'));
   }
 
-  function showError(msg) {
+  function showPayError(msg) {
     document.getElementById('join-btn').disabled = false;
     document.getElementById('loading-msg').classList.remove('show');
     const err = document.getElementById('error-msg');
@@ -668,28 +929,146 @@
     this.value = this.value.toUpperCase().replace(/[^A-Z0-9_]/g, '');
   });
 
-  // ── SCROLL-BASED VIDEO AUDIO ─────────────────────────────────────────────
+  document.getElementById('promo-username-input').addEventListener('input', function() {
+    this.value = this.value.toUpperCase().replace(/[^A-Z0-9_]/g, '');
+  });
+</script>
+
+<!-- ── PROMO CODE JS ──────────────────────────────────────────────────────── -->
+<script>
+  var PROMO_CODE = 'REMOVED';
+
+  function checkPromo() {
+    var input = document.getElementById('promo-input');
+    var code = input.value.trim().toLowerCase();
+    var isValid = code === PROMO_CODE;
+    var hasInput = code.length > 0;
+
+    input.classList.toggle('valid', isValid);
+    input.classList.toggle('invalid', hasInput && !isValid);
+
+    document.getElementById('promo-badge').classList.toggle('show', isValid);
+    document.getElementById('promo-fields').classList.toggle('show', isValid);
+    document.getElementById('promo-msg-success').style.display = isValid ? 'block' : 'none';
+    document.getElementById('promo-msg-error').style.display = (hasInput && !isValid) ? 'block' : 'none';
+    document.getElementById('promo-form-error').style.display = 'none';
+  }
+
+  function playWithPromo() {
+    var username = document.getElementById('promo-username-input').value.trim();
+    var email    = document.getElementById('promo-email-input').value.trim();
+    var errEl    = document.getElementById('promo-form-error');
+
+    if (!username || username.length < 2) {
+      errEl.textContent = 'Please enter a username (min 2 characters)';
+      errEl.style.display = 'block';
+      document.getElementById('promo-username-input').focus();
+      return;
+    }
+    if (!email || !email.includes('@')) {
+      errEl.textContent = 'Please enter a valid email address';
+      errEl.style.display = 'block';
+      document.getElementById('promo-email-input').focus();
+      return;
+    }
+
+    errEl.style.display = 'none';
+    window.location.href = '/play.html?demo=true'
+      + '&username=' + encodeURIComponent(username)
+      + '&email='    + encodeURIComponent(email)
+      + '&promo=valid'
+      + '&tries=999';
+  }
+</script>
+
+<!-- ── LEADERBOARD LIVE DATA ──────────────────────────────────────────────── -->
+<script>
+  var WEEKLY_PRIZES = ['£500', '£200', '£100', '£50', '£25'];
+
+  function getNextMondayMs() {
+    var now = new Date();
+    var day = now.getUTCDay();
+    var daysUntil = day === 0 ? 1 : day === 1 ? 7 : (8 - day);
+    return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + daysUntil, 0, 0, 0);
+  }
+
+  function updateCountdown() {
+    var el = document.getElementById('lb-countdown');
+    if (!el) return;
+    var diff = getNextMondayMs() - Date.now();
+    if (diff <= 0) { el.textContent = 'Resetting now...'; return; }
+    var days  = Math.floor(diff / 86400000);
+    var hours = Math.floor((diff % 86400000) / 3600000);
+    var mins  = Math.floor((diff % 3600000) / 60000);
+    el.textContent = 'Resets in ' + days + 'd ' + hours + 'h ' + mins + 'm';
+  }
+
+  function renderEntries(entries, maxCount, containerId) {
+    var el = document.getElementById(containerId);
+    if (!el) return;
+
+    if (!entries || entries.length === 0) {
+      el.innerHTML = '<div class="lb-empty">No scores yet — be the first on the board</div>';
+      return;
+    }
+
+    var html = '';
+    var shown = entries.slice(0, maxCount);
+    shown.forEach(function(e, i) {
+      var pos   = i + 1;
+      var cls   = pos === 1 ? 'lb-gold' : pos === 2 ? 'lb-silver' : pos === 3 ? 'lb-bronze' : '';
+      var prize = i < WEEKLY_PRIZES.length ? WEEKLY_PRIZES[i] : '';
+      html += '<div class="lb-row ' + cls + '">'
+        + '<span class="lb-pos">' + pos + '</span>'
+        + '<span class="lb-user">' + escHtml(e.username) + '</span>'
+        + '<span class="lb-score-val">' + e.best_score + '</span>'
+        + '<span class="lb-attempts-val">' + e.total_attempts + 'x</span>'
+        + '<span class="lb-prize-val">' + (prize || '') + '</span>'
+        + '</div>';
+    });
+    el.innerHTML = html;
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function loadLeaderboard() {
+    fetch('/api/leaderboard/top')
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        renderEntries(data.leaderboard || [], 10, 'lb-entries');
+      })
+      .catch(function() {
+        var el = document.getElementById('lb-entries');
+        if (el) el.innerHTML = '<div class="lb-empty">No scores yet — be the first on the board</div>';
+      });
+  }
+
+  updateCountdown();
+  loadLeaderboard();
+  setInterval(updateCountdown, 30000);
+  setInterval(loadLeaderboard, 30000);
+</script>
+
+<!-- ── VIDEO JS ───────────────────────────────────────────────────────────── -->
+<script>
   (function() {
     var video = document.getElementById('gameplay-video');
     var container = document.getElementById('video-container');
     if (!video || !container) return;
 
-    // Start muted always (browser requires it for autoplay)
     video.muted = true;
     video.play().catch(function(){});
 
     function updateAudio() {
       var rect = container.getBoundingClientRect();
       var windowH = window.innerHeight;
-
-      // How much of the video is visible (0 to 1)
       var visibleTop = Math.max(0, rect.top);
       var visibleBottom = Math.min(windowH, rect.bottom);
       var visibleHeight = Math.max(0, visibleBottom - visibleTop);
       var totalHeight = rect.height;
       var visibility = totalHeight > 0 ? visibleHeight / totalHeight : 0;
-
-      // Unmute and set volume based on visibility
       if (visibility > 0.5) {
         video.muted = false;
         video.volume = Math.min(1, (visibility - 0.5) * 2);
@@ -698,26 +1077,22 @@
         video.volume = 0;
       }
     }
-
     window.addEventListener('scroll', updateAudio, { passive: true });
     window.addEventListener('resize', updateAudio, { passive: true });
     updateAudio();
   })();
 
-  // Video — manual play button, pauses when scrolled away
   window.addEventListener('load', function() {
     var vid = document.getElementById('gameplay-video');
     var playBtn = document.getElementById('video-play-btn');
     if (!vid || !playBtn) return;
 
-    // Click play button to start
     playBtn.addEventListener('click', function() {
       vid.muted = true;
       vid.play();
       playBtn.style.display = 'none';
     });
 
-    // Pause and show button again when scrolled away
     var observer = new IntersectionObserver(function(entries) {
       entries.forEach(function(entry) {
         if (!entry.isIntersecting) {
@@ -736,7 +1111,6 @@
     mpTrack('Free Try Started', { session_id: _mpSessionId, attempt_number: _mpFreeAttemptCount });
   }
 </script>
-
 
 </body>
 </html>

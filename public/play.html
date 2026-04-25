@@ -574,6 +574,7 @@ html, body {
     var _mpSessionId = _mpParams.get('session') || 'demo';
     var _mpEmail     = _mpParams.get('email') || null;
     var _mpIsDemo    = _mpParams.get('demo') === 'true';
+   var _mpIsPromo   = _mpIsDemo && (_mpParams.get('promo') === 'valid');
     var _mpBundleId  = _mpIsDemo ? null : (_mpParams.get('plan') || (_mpTries <= 2 ? 'starter' : _mpTries <= 8 ? 'bundle' : 'pro'));
     var _mpAttemptType = _mpIsDemo ? 'free' : 'paid';
     var _mpAttemptNumber = 0;
@@ -1390,6 +1391,15 @@ function playerDead() /* AC-HOOKED */
    // Confirm with server and sync display
    AC.onDeath();
    _gameStarting = false;
+
+   // Post score to leaderboard for paid players and promo-code players
+   if (_mpEmail && _mpUsername && (!_mpIsDemo || _mpIsPromo)) {
+     fetch('/api/leaderboard/score', {
+       method: 'POST',
+       headers: { 'Content-Type': 'application/json' },
+       body: JSON.stringify({ email: _mpEmail, username: _mpUsername, score: score })
+     }).catch(function(){});
+   }
 
    soundHit.play();
    setTimeout(function() { soundDie.play(); setTimeout(showScore, 600); }, 300);
