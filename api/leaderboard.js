@@ -29,7 +29,7 @@ async function handleScore(req, res) {
         (email, username, best_score, total_attempts, week_number, year, created_at, updated_at)
       VALUES
         (${email}, ${username}, ${numScore}, 1, ${week}, ${year}, NOW(), NOW())
-      ON CONFLICT (email) DO UPDATE SET
+      ON CONFLICT ON CONSTRAINT leaderboard_entries_email_week_year_unique DO UPDATE SET
         username       = EXCLUDED.username,
         best_score     = GREATEST(leaderboard_entries.best_score, EXCLUDED.best_score),
         total_attempts = leaderboard_entries.total_attempts + 1,
