@@ -130,7 +130,7 @@
 
     .lb-col-headers {
       display: grid;
-      grid-template-columns: 40px 1fr 100px 80px 80px;
+      grid-template-columns: 40px 1fr 100px 80px;
       padding: 10px 16px;
       border-bottom: 1px solid var(--border);
       font-family: 'Press Start 2P', monospace;
@@ -141,7 +141,7 @@
 
     .lb-row {
       display: grid;
-      grid-template-columns: 40px 1fr 100px 80px 80px;
+      grid-template-columns: 40px 1fr 100px 80px;
       padding: 13px 16px;
       border-bottom: 1px solid rgba(0,230,118,0.06);
       align-items: center;
@@ -177,13 +177,6 @@
       font-family: 'Press Start 2P', monospace;
       font-size: 11px;
       color: var(--neon);
-      text-align: right;
-    }
-
-    .lb-attempts-val {
-      font-size: 13px;
-      color: var(--muted);
-      font-weight: 600;
       text-align: right;
     }
 
@@ -224,7 +217,7 @@
 
     @media (max-width: 600px) {
       .lb-col-headers, .lb-row {
-        grid-template-columns: 28px 1fr 70px 56px 60px;
+        grid-template-columns: 28px 1fr 70px 60px;
         font-size: 7px;
         padding: 10px 10px;
       }
@@ -263,7 +256,6 @@
       <span>#</span>
       <span>PLAYER</span>
       <span style="text-align:right">SCORE</span>
-      <span style="text-align:right">TRIES</span>
       <span style="text-align:right">PRIZE</span>
     </div>
     <div id="lb-entries">
@@ -320,7 +312,6 @@
         + '<span class="lb-pos">' + pos + '</span>'
         + '<span class="lb-user">' + escHtml(e.username) + '</span>'
         + '<span class="lb-score-val">' + e.best_score + '</span>'
-        + '<span class="lb-attempts-val">' + e.total_attempts + 'x</span>'
         + '<span class="lb-prize-val">' + (prize || '') + '</span>'
         + '</div>';
     });
