@@ -768,8 +768,7 @@ var pipewidth = 52;
 var pipes = new Array();
 
 // ── CHALLENGE SYSTEM ──
-var TOTAL_ROUNDS = 8;
-var PIPES_PER_ROUND = 10;
+var PIPES_PER_ROUND = 10;  // still used by demo mode
 // Gap per round: 1-3 easy, 4 = default 90px, 5-8 tighter
 var ROUND_GAPS = [120, 115, 110, 105, 100, 90, 85, 80];
 var currentRound = 1;
@@ -947,12 +946,6 @@ function setCookie(cname,cvalue,exdays)
    document.cookie = cname + "=" + cvalue + "; " + expires;
 }
 
-function awardRoundPayout(roundNumber) {
-   totalPayout = roundNumber * PRIZE_PER_ROUND;
-   updatePayoutDisplay(true);
-   playRoundCompleteSound();
-   showPayoutFlash();
-}
 
 function updatePayoutDisplay(highlight) {
    var el = document.getElementById('payout-display');
@@ -1469,7 +1462,7 @@ function replayClick() {
 function updateRoundIndicator() {
    var ri = $("#roundindicator");
    if(currentstate == states.GameScreen) {
-      ri.html("ROUND " + currentRound + " / " + TOTAL_ROUNDS + "<br>" + pipesPassedThisRound + " / " + PIPES_PER_ROUND);
+      ri.html("LVL " + currentRound + " / 8");
    } else {
       ri.html("");
    }
@@ -1478,137 +1471,19 @@ function updateRoundIndicator() {
 function playerScore()
 {
    score += 1;
-   pipesPassedThisRound += 1;
+   // Seamless difficulty scaling: every 20 pipes, advance one level (max level 8)
+   var level = Math.min(Math.floor(score / 20), 7);
+   currentRound = level + 1;
+   pipeheight = ROUND_GAPS[level];
+
    soundScore.stop();
    soundScore.play();
    updateHeartbeat(currentRound, score);
    setBigScore();
    updateRoundIndicator();
-   // ANTI-CHEAT: report pipe passed to server
    AC.onPipePassed(currentRound);
-
-
-
-   if(pipesPassedThisRound >= PIPES_PER_ROUND) {
-      // completed this round
-      if(currentRound >= TOTAL_ROUNDS) {
-         // WON THE GAME
-         playerWin();
-      } else {
-         // advance to next round - stop gameloop immediately
-         clearInterval(loopGameloop);
-         clearInterval(loopPipeloop);
-         loopGameloop = null; loopPipeloop = null;
-         mpTrack('Round Completed', { round_completed: currentRound, bundle_id: _mpBundleId, attempt_number: _mpAttemptNumber });
-         awardRoundPayout(currentRound);
-         currentRound += 1;
-         pipesPassedThisRound = 0;
-         pipeheight = ROUND_GAPS[currentRound - 1];
-         showRoundBanner(currentRound);
-      }
-   }
 }
 
-function showRoundBanner(round) {
-   // Everything already stopped by playerScore
-   $(".pipe").remove();
-   pipes = new Array();
-   $(".animated").css('animation-play-state', 'paused');
-   $(".animated").css('-webkit-animation-play-state', 'paused');
-   currentstate = states.RoundScreen;
-   replayclickable = false;
-
-   // Remove old round screen if any
-   $("#roundscreen").remove();
-
-   var replayImgSrc = $("#replay img").attr("src");
-
-   var screen = $('<div id="roundscreen">' +
-      '<div id="roundscreen-label">GET READY</div>' +
-      '<div id="roundscreen-num">ROUND ' + round + '</div>' +
-      '<div id="roundscreen-btn"><img src="' + replayImgSrc + '" alt="play"></div>' +
-      '</div>');
-   $("#flyarea").append(screen);
-   setTimeout(function() { screen.addClass('show'); }, 50);
-
-   var roundStarted = false;
-   function startRound() {
-      if(roundStarted) return;
-      roundStarted = true;
-      currentstate = states.GameScreen;
-      $(document).off('mousedown.round touchstart.round');
-
-      soundSwoosh.stop(); soundSwoosh.play();
-      $("#roundscreen").removeClass('show');
-
-      setTimeout(function() {
-         $("#roundscreen").remove();
-         velocity = 0; position = 180; rotation = 0;
-         $("#player").css({ y: 0, x: 0, rotate: 0, top: position });
-         $(".animated").css('animation-play-state', 'running');
-         $(".animated").css('-webkit-animation-play-state', 'running');
-         setBigScore();
-         updateRoundIndicator();
-         loopGameloop = setInterval(gameloop, 1000.0/60.0);
-         // Clear any existing pipe loop before starting new one
-         if (loopPipeloop) { clearInterval(loopPipeloop); clearTimeout(loopPipeloop); loopPipeloop = null; }
-         $(".pipe").remove(); pipes = [];
-         var pipeInterval = currentRound >= 8 ? 1600 : 1400;
-         updatePipes(); loopPipeloop = setInterval(updatePipes, pipeInterval);
-         playerJump();
-      }, 350);
-   }
-
-   // Bind to the roundscreen div directly — it's in the DOM now
-   setTimeout(function() {
-      if(currentstate === states.RoundScreen) {
-         $("#roundscreen").on('mousedown touchstart', function() {
-            startRound();
-         });
-      }
-   }, 600);
-}
-
-function playerWin()
-{
-   var _winTimeSurvived = Math.round((Date.now() - window._mpSessionStart) / 1000);
-   mpTrack('Player Won', {
-     round_reached: TOTAL_ROUNDS,
-     time_survived: _winTimeSurvived,
-     attempt_type: _mpAttemptType,
-     bundle_id: _mpBundleId,
-     attempt_number: _mpAttemptNumber
-   });
-   mpTrack('Attempt Finished', {
-     round_reached: TOTAL_ROUNDS,
-     attempt_type: _mpAttemptType,
-     bundle_id: _mpBundleId,
-     attempt_number: _mpAttemptNumber,
-     won: true
-   });
-   AC.onWin(); // ANTI-CHEAT: verify win server-side
-   $(".animated").css('animation-play-state', 'paused');
-   $(".animated").css('-webkit-animation-play-state', 'paused');
-   currentstate = states.ScoreScreen;
-   clearInterval(loopGameloop);
-   clearInterval(loopPipeloop);
-   updateRoundIndicator();
-
-   soundScore.stop();
-   soundScore.play();
-
-   var victor = $('<div id="victorscreen"><div id="victortitle">YOU WIN!</div><div id="victortext">ALL 8 ROUNDS CLEARED</div></div>');
-   $("#flyarea").append(victor);
-   setTimeout(function() {
-      victor.addClass('show');
-      setTimeout(function() {
-         victor.remove();
-         showScore();
-      }, 2500);
-   }, 100);
-}
-
-// ── ROUND PAYOUT FUNCTIONS ───────────────────────────────────────────────
 
 
 
