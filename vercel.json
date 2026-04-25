@@ -1,11 +1,13 @@
 {
   "rewrites": [
-    { "source": "/leaderboard", "destination": "/public/leaderboard.html" },
-    { "source": "/(.*)", "destination": "/public/$1" }
+    { "source": "/api/leaderboard/score", "destination": "/api/leaderboard" },
+    { "source": "/api/leaderboard/top",   "destination": "/api/leaderboard" },
+    { "source": "/leaderboard",           "destination": "/public/leaderboard.html" },
+    { "source": "/(.*)",                  "destination": "/public/$1" }
   ],
   "crons": [
     {
-      "path": "/api/cron/weekly-reset",
+      "path": "/api/admin?action=reset&secret=YOUR_SETUP_SECRET",
       "schedule": "0 0 * * 1"
     }
   ]
