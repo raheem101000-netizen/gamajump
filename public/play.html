@@ -1094,6 +1094,12 @@ function gameloop() {
    velocity += gravity;
    position += velocity;
 
+   // Clamp to ceiling before rendering — prevents bird sticking when jump is spammed
+   if (position < 0) {
+      position = 0;
+      if (velocity < 0) velocity = 0;
+   }
+
    //update the player
    updatePlayer(player);
 
