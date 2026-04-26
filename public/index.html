@@ -528,12 +528,13 @@
     .bundle-option.featured .bundle-per-try { color: var(--gold); }
 
     @media (max-width: 600px) {
-      .bundle-tries { font-size: 28px !important; margin-bottom: 6px !important; }
-      .bundle-tries-label { font-size: 9px !important; margin-bottom: 14px !important; }
-      .bundle-price { font-size: 13px !important; margin-bottom: 8px !important; }
-      .bundle-per-try { font-size: 12px !important; }
-      .bundle-option { padding: 16px 8px !important; }
-      .bundle-option.featured { padding-top: 34px !important; }
+      .bundle-tries       { font-size: 22px !important; margin-bottom: 4px !important; }
+      .bundle-tries-label { font-size: 6px !important; margin-bottom: 8px !important; letter-spacing: 0 !important; }
+      .bundle-price       { font-size: 10px !important; margin-bottom: 6px !important; }
+      .bundle-per-try     { font-size: 9px !important; }
+      .bundle-option      { padding: 14px 4px !important; }
+      .bundle-option.featured { padding-top: 28px !important; }
+      .bundle-badge       { font-size: 5px !important; padding: 3px 8px !important; letter-spacing: 0 !important; }
     }
 
     .join-btn {
@@ -601,7 +602,19 @@
       #video-container video { min-height: 200px !important; }
       #video-container { min-height: 200px; }
       .lb-col-headers, .lb-row { grid-template-columns: 28px 1fr 64px 56px; font-size: 7px; }
-      .bundle-grid { grid-template-columns: 1fr; }
+      /* Hero */
+      .hero h1 { letter-spacing: 1px; }
+      .hero-sub { font-size: 14px; }
+      /* Prize box */
+      .prize-box { padding: 36px 16px 28px !important; }
+      .prize-label { margin-bottom: 44px !important; margin-top: -16px !important; }
+      .prize-amount { margin-bottom: 32px !important; }
+      .prize-cta-text { display: flex; flex-direction: column; gap: 10px; font-size: 10px !important; line-height: 1.8; padding: 0 4px; }
+      .prize-sep { display: none; }
+      /* Bundle grid — force 3 columns */
+      .bundle-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 6px; }
+      /* Join form */
+      .join-form { padding: 24px 12px !important; }
     }
   </style>
 </head>
@@ -627,7 +640,7 @@
       <div style="text-align:center;"><div style="font-family:'Press Start 2P',monospace;font-size:8px;color:rgba(255,214,0,0.5);margin-bottom:10px;">4TH</div><div style="font-family:'Press Start 2P',monospace;font-size:12px;color:#ffd700;">$75</div></div>
       <div style="text-align:center;"><div style="font-family:'Press Start 2P',monospace;font-size:8px;color:rgba(255,214,0,0.5);margin-bottom:10px;">5TH</div><div style="font-family:'Press Start 2P',monospace;font-size:12px;color:#ffd700;">$50</div></div>
     </div>
-    <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:rgba(0,230,118,0.6);letter-spacing:1px;">Enter now · Compete on the live leaderboard</div>
+    <div class="prize-cta-text" style="font-family:'Press Start 2P',monospace;font-size:9px;color:rgba(0,230,118,0.6);letter-spacing:1px;"><span>Enter now</span><span class="prize-sep"> · </span><span>Compete on the live leaderboard</span></div>
   </div>
 
   <a href="#leaderboard" class="scroll-hint">
