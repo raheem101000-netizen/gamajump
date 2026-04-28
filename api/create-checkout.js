@@ -15,7 +15,7 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const { plan, username, email, tries, amount } = req.body;
+    const { plan, username, email, tries, amount, mode } = req.body;
 
     if (!PLANS[plan]) return res.status(400).json({ error: 'Invalid plan' });
     if (!username || username.length < 2 || username.length > 16) return res.status(400).json({ error: 'Invalid username' });
@@ -43,7 +43,9 @@ module.exports = async function handler(req, res) {
           currency: 'usd',
           product_data: {
             name: planConfig.label,
-            description: `Complete all 8 rounds to win $10,000`,
+            description: mode === 'challenge'
+              ? `Complete all 8 rounds to win $10,000`
+              : `Weekly Top 5 Leaderboard — Top 5 players win prizes every Monday`,
           },
           unit_amount: planConfig.amount,
         },

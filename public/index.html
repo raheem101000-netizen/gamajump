@@ -914,7 +914,7 @@
     fetch('/api/create-checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ plan: selectedPlan, username: username, email: email, tries: PLANS[selectedPlan].tries, amount: PLANS[selectedPlan].price })
+      body: JSON.stringify({ plan: selectedPlan, username: username, email: email, tries: PLANS[selectedPlan].tries, amount: PLANS[selectedPlan].price, mode: 'leaderboard' })
     })
     .then(r => r.json())
     .then(data => {
@@ -1007,7 +1007,7 @@
     fetch('/api/create-checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ plan: selectedChallengePlan, username: username, email: email, tries: PLANS[selectedChallengePlan].tries, amount: PLANS[selectedChallengePlan].price })
+      body: JSON.stringify({ plan: selectedChallengePlan, username: username, email: email, tries: PLANS[selectedChallengePlan].tries, amount: PLANS[selectedChallengePlan].price, mode: 'challenge' })
     })
     .then(r => r.json())
     .then(data => {
