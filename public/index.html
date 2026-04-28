@@ -13,7 +13,7 @@
 
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>ALL OR NOTHING — Win $500</title>
+  <title>GamaJump — Win $500 Weekly or $10,000 Challenge</title>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
   <style>
     :root {
@@ -34,8 +34,6 @@
       font-family: 'Rajdhani', sans-serif;
       overflow-x: hidden;
     }
-
-    /* Grid background */
     body::before {
       content:'';
       position:fixed; inset:0;
@@ -46,7 +44,44 @@
       pointer-events:none; z-index:0;
     }
 
-    /* ── SECTION 1: HERO ─────────────────────────────────────────────── */
+    /* ── HOME TAB BAR ─────────────────────────────────────────────────── */
+    .home-tabs-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      display: flex;
+      background: rgba(6,13,31,0.97);
+      border-bottom: 2px solid rgba(0,230,118,0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .htab-btn {
+      flex: 1;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      padding: 18px 12px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .htab-btn.htab-challenge       { color: rgba(255,214,0,0.4); }
+    .htab-btn.htab-challenge:hover { color: rgba(255,214,0,0.7); }
+    .htab-btn.htab-challenge.active { color: var(--gold); border-bottom-color: var(--gold); }
+    .htab-btn.htab-weekly          { color: rgba(0,230,118,0.4); }
+    .htab-btn.htab-weekly:hover    { color: rgba(0,230,118,0.7); }
+    .htab-btn.htab-weekly.active   { color: var(--neon); border-bottom-color: var(--neon); }
+
+    .htab-content { display: none; }
+    .htab-content.active { display: block; }
+
+    /* ── HERO ─────────────────────────────────────────────────────────── */
     .hero {
       display: flex;
       flex-direction: column;
@@ -57,6 +92,7 @@
       position: relative;
       z-index: 1;
     }
+    .hero-challenge { min-height: calc(100vh - 56px); }
 
     .live-badge {
       display: inline-flex;
@@ -151,7 +187,7 @@
     .scroll-hint svg { width: 20px; height: 20px; fill: none; stroke: rgba(0,230,118,0.4); stroke-width: 2; }
     @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
 
-    /* ── SECTION: GENERIC ───────────────────────────────────────────── */
+    /* ── GENERIC SECTION ──────────────────────────────────────────────── */
     .section {
       position: relative;
       z-index: 1;
@@ -159,7 +195,6 @@
       max-width: 900px;
       margin: 0 auto;
     }
-
     .section-label {
       font-family: 'Press Start 2P', monospace;
       font-size: 9px;
@@ -177,7 +212,7 @@
       line-height: 1.8;
     }
 
-    /* ── LIVE LEADERBOARD SECTION ────────────────────────────────────── */
+    /* ── LEADERBOARD ──────────────────────────────────────────────────── */
     .leaderboard-section {
       position: relative;
       z-index: 1;
@@ -185,7 +220,6 @@
       max-width: 900px;
       margin: 0 auto;
     }
-
     .lb-header {
       display: flex;
       align-items: center;
@@ -194,7 +228,6 @@
       gap: 12px;
       margin-bottom: 24px;
     }
-
     .lb-title {
       font-family: 'Press Start 2P', monospace;
       font-size: clamp(11px, 2vw, 16px);
@@ -202,20 +235,17 @@
       letter-spacing: 3px;
       text-shadow: 0 0 16px rgba(0,230,118,0.4);
     }
-
     .lb-countdown {
       font-family: 'Press Start 2P', monospace;
       font-size: 8px;
       color: rgba(0,230,118,0.5);
       letter-spacing: 1px;
     }
-
     .lb-table {
       width: 100%;
       border: 1px solid var(--border);
       background: var(--card);
     }
-
     .lb-col-headers {
       display: grid;
       grid-template-columns: 36px 1fr 80px 64px;
@@ -226,7 +256,6 @@
       color: var(--muted);
       letter-spacing: 1px;
     }
-
     .lb-row {
       display: grid;
       grid-template-columns: 36px 1fr 80px 64px;
@@ -237,69 +266,19 @@
     }
     .lb-row:last-child { border-bottom: none; }
     .lb-row:hover { background: rgba(0,230,118,0.04); }
-
     .lb-row.lb-gold   { background: rgba(255,214,0,0.05); border-left: 2px solid rgba(255,214,0,0.6); }
     .lb-row.lb-silver { background: rgba(200,200,220,0.04); border-left: 2px solid rgba(200,200,220,0.4); }
     .lb-row.lb-bronze { background: rgba(205,127,50,0.05); border-left: 2px solid rgba(205,127,50,0.5); }
-
-    .lb-pos {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 10px;
-      color: var(--muted);
-    }
+    .lb-pos { font-family: 'Press Start 2P', monospace; font-size: 10px; color: var(--muted); }
     .lb-row.lb-gold   .lb-pos { color: var(--gold); }
     .lb-row.lb-silver .lb-pos { color: #c8c8dc; }
     .lb-row.lb-bronze .lb-pos { color: #cd7f32; }
+    .lb-user { font-family: 'Press Start 2P', monospace; font-size: 9px; color: #fff; letter-spacing: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-score-val { font-family: 'Press Start 2P', monospace; font-size: 10px; color: var(--neon); text-align: right; }
+    .lb-prize-val { font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--gold); text-align: right; }
+    .lb-empty { padding: 32px; text-align: center; font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--muted); letter-spacing: 1px; line-height: 2; }
 
-    .lb-user {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 9px;
-      color: #fff;
-      letter-spacing: 1px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .lb-score-val {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 10px;
-      color: var(--neon);
-      text-align: right;
-    }
-
-    .lb-prize-val {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 8px;
-      color: var(--gold);
-      text-align: right;
-    }
-
-    .lb-empty {
-      padding: 32px;
-      text-align: center;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 8px;
-      color: var(--muted);
-      letter-spacing: 1px;
-      line-height: 2;
-    }
-
-    .lb-footer {
-      margin-top: 16px;
-      text-align: right;
-    }
-    .lb-footer a {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 8px;
-      color: rgba(0,230,118,0.5);
-      text-decoration: none;
-      letter-spacing: 1px;
-      transition: color 0.2s;
-    }
-    .lb-footer a:hover { color: var(--neon); }
-
-    /* ── TABS ────────────────────────────────────────────────────────── */
+    /* ── INNER TABS (weekly tab game mode selector) ───────────────────── */
     .tabs-section {
       position: relative;
       z-index: 1;
@@ -307,13 +286,11 @@
       max-width: 900px;
       margin: 0 auto;
     }
-
     .tabs-nav {
       display: flex;
       border-bottom: 1px solid var(--border);
       margin-bottom: 40px;
     }
-
     .tab-btn {
       font-family: 'Press Start 2P', monospace;
       font-size: 8px;
@@ -329,11 +306,17 @@
     }
     .tab-btn:hover { color: var(--neon); }
     .tab-btn.active { color: var(--neon); border-bottom-color: var(--neon); }
-
     .tab-content { display: none; }
     .tab-content.active { display: block; }
 
-    /* ── FREE TRIAL + PROMO ─────────────────────────────────────────── */
+    /* ── FREE TRIAL + PROMO ───────────────────────────────────────────── */
+    .try-section {
+      position: relative;
+      z-index: 1;
+      padding: 0 20px 80px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
     .try-hint {
       font-family: 'Press Start 2P', monospace;
       font-size: 7px;
@@ -344,7 +327,6 @@
       animation: blink 1.2s ease-in-out infinite;
     }
     @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
-
     .cta-btn {
       display: block;
       width: 100%;
@@ -369,186 +351,51 @@
       50%     { box-shadow: 0 0 40px rgba(0,230,118,0.8); }
     }
 
-    .promo-section {
-      margin-top: 40px;
-      max-width: 400px;
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    .promo-label {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 7px;
-      color: rgba(0,230,118,0.45);
-      letter-spacing: 2px;
-      text-align: center;
-      margin-bottom: 12px;
-    }
-
-    .promo-input-row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .promo-input {
-      flex: 1;
-      background: rgba(0,0,0,0.4);
-      border: 1px solid var(--border);
-      color: #fff;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 9px;
-      padding: 12px 14px;
-      letter-spacing: 2px;
-      outline: none;
-      transition: border-color 0.2s;
-      text-transform: lowercase;
-    }
+    .promo-section { margin-top: 40px; max-width: 400px; margin-left: auto; margin-right: auto; }
+    .promo-label { font-family: 'Press Start 2P', monospace; font-size: 7px; color: rgba(0,230,118,0.45); letter-spacing: 2px; text-align: center; margin-bottom: 12px; }
+    .promo-input-row { display: flex; gap: 10px; align-items: center; }
+    .promo-input { flex: 1; background: rgba(0,0,0,0.4); border: 1px solid var(--border); color: #fff; font-family: 'Press Start 2P', monospace; font-size: 9px; padding: 12px 14px; letter-spacing: 2px; outline: none; transition: border-color 0.2s; text-transform: lowercase; }
     .promo-input:focus { border-color: var(--neon); }
     .promo-input::placeholder { color: var(--muted); font-size: 7px; }
     .promo-input.valid { border-color: var(--neon); color: var(--neon); }
     .promo-input.invalid { border-color: var(--danger); }
-
-    .promo-badge {
-      font-size: 18px;
-      display: none;
-    }
+    .promo-badge { font-size: 18px; display: none; }
     .promo-badge.show { display: block; }
-
-    .promo-fields {
-      display: none;
-      margin-top: 18px;
-    }
+    .promo-fields { display: none; margin-top: 18px; }
     .promo-fields.show { display: block; }
-
-    .promo-msg {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 7px;
-      text-align: center;
-      margin-top: 8px;
-      display: none;
-      letter-spacing: 1px;
-    }
+    .promo-msg { font-family: 'Press Start 2P', monospace; font-size: 7px; text-align: center; margin-top: 8px; display: none; letter-spacing: 1px; }
     .promo-msg.success { color: var(--neon); display: block; }
     .promo-msg.error   { color: var(--danger); display: block; }
 
-    /* ── JOIN FORM (PRIZE CHALLENGE TAB) ─────────────────────────────── */
+    /* ── JOIN FORM ────────────────────────────────────────────────────── */
     .join-form {
       background: var(--card);
       border: 1px solid var(--border);
       padding: 40px 32px;
     }
-
     .form-row { margin-bottom: 20px; }
-    .form-label {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 7px;
-      color: rgba(0,230,118,0.5);
-      letter-spacing: 2px;
-      margin-bottom: 8px;
-      display: block;
-    }
-    .form-input {
-      width: 100%;
-      background: rgba(0,0,0,0.4);
-      border: 1px solid var(--border);
-      color: #fff;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 11px;
-      padding: 14px 16px;
-      letter-spacing: 2px;
-      outline: none;
-      transition: border-color 0.2s;
-    }
+    .form-label { font-family: 'Press Start 2P', monospace; font-size: 7px; color: rgba(0,230,118,0.5); letter-spacing: 2px; margin-bottom: 8px; display: block; }
+    .form-input { width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--border); color: #fff; font-family: 'Press Start 2P', monospace; font-size: 11px; padding: 14px 16px; letter-spacing: 2px; outline: none; transition: border-color 0.2s; }
     .form-input:focus { border-color: var(--neon); box-shadow: 0 0 12px rgba(0,230,118,0.15); }
     .form-input::placeholder { color: var(--muted); font-size: 8px; }
 
     /* Bundle selector */
-    .bundle-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin-bottom: 28px;
-    }
-    .bundle-option {
-      border: 1px solid rgba(0,230,118,0.2);
-      background: rgba(0,0,0,0.35);
-      padding: 36px 8px 28px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.2s;
-      position: relative;
-    }
+    .bundle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 28px; }
+    .bundle-option { border: 1px solid rgba(0,230,118,0.2); background: rgba(0,0,0,0.35); padding: 36px 8px 28px; text-align: center; cursor: pointer; transition: all 0.2s; position: relative; }
     .bundle-option:hover { border-color: var(--neon); background: rgba(0,230,118,0.06); }
     .bundle-option.selected { border-color: var(--neon); background: rgba(0,230,118,0.1); box-shadow: 0 0 12px rgba(0,230,118,0.15); }
     .bundle-option.featured { border: 2px solid var(--gold); background: rgba(255,214,0,0.04); padding-top: 44px; }
     .bundle-option.featured.selected { background: rgba(255,214,0,0.09); }
-    .bundle-badge {
-      position: absolute;
-      top: -14px; left: 50%;
-      transform: translateX(-50%);
-      background: var(--gold);
-      color: #000;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 8px;
-      padding: 6px 14px;
-      white-space: nowrap;
-      letter-spacing: 2px;
-    }
-    .bundle-tries {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 40px;
-      color: var(--neon);
-      line-height: 1;
-      margin-bottom: 10px;
-    }
+    .bundle-badge { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #000; font-family: 'Press Start 2P', monospace; font-size: 8px; padding: 6px 14px; white-space: nowrap; letter-spacing: 2px; }
+    .bundle-tries { font-family: 'Press Start 2P', monospace; font-size: 40px; color: var(--neon); line-height: 1; margin-bottom: 10px; }
     .bundle-option.featured .bundle-tries { color: var(--gold); }
-    .bundle-tries-label {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 11px;
-      color: rgba(0,230,118,0.7);
-      letter-spacing: 3px;
-      margin-bottom: 24px;
-      font-weight: 700;
-    }
+    .bundle-tries-label { font-family: 'Press Start 2P', monospace; font-size: 11px; color: rgba(0,230,118,0.7); letter-spacing: 3px; margin-bottom: 24px; font-weight: 700; }
     .bundle-option.featured .bundle-tries-label { color: rgba(255,214,0,0.7); }
-    .bundle-price {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 17px;
-      color: #fff;
-      margin-bottom: 14px;
-    }
-    .bundle-per-try {
-      font-size: 16px;
-      color: rgba(255,255,255,0.65);
-      letter-spacing: 1px;
-      font-weight: 700;
-      font-family: 'Rajdhani', sans-serif;
-    }
+    .bundle-price { font-family: 'Press Start 2P', monospace; font-size: 17px; color: #fff; margin-bottom: 14px; }
+    .bundle-per-try { font-size: 16px; color: rgba(255,255,255,0.65); letter-spacing: 1px; font-weight: 700; font-family: 'Rajdhani', sans-serif; }
     .bundle-option.featured .bundle-per-try { color: var(--gold); }
 
-    @media (max-width: 600px) {
-      .bundle-tries       { font-size: 22px !important; margin-bottom: 4px !important; }
-      .bundle-tries-label { font-size: 6px !important; margin-bottom: 8px !important; letter-spacing: 0 !important; }
-      .bundle-price       { font-size: 10px !important; margin-bottom: 6px !important; }
-      .bundle-per-try     { font-size: 9px !important; }
-      .bundle-option      { padding: 14px 4px !important; }
-      .bundle-option.featured { padding-top: 28px !important; }
-      .bundle-badge       { font-size: 5px !important; padding: 3px 8px !important; letter-spacing: 0 !important; }
-    }
-
-    .join-btn {
-      width: 100%;
-      padding: 16px;
-      background: transparent;
-      border: 2px solid var(--neon);
-      color: var(--neon);
-      font-family: 'Press Start 2P', monospace;
-      font-size: 11px;
-      letter-spacing: 2px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
+    .join-btn { width: 100%; padding: 16px; background: transparent; border: 2px solid var(--neon); color: var(--neon); font-family: 'Press Start 2P', monospace; font-size: 11px; letter-spacing: 2px; cursor: pointer; transition: all 0.2s; }
     .join-btn:hover { background: var(--neon); color: #000; }
     .join-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
@@ -558,24 +405,9 @@
     .loading-msg.show { display: block; }
 
     /* How it works */
-    .how-steps {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 12px;
-      margin-bottom: 48px;
-    }
-    .how-step {
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 18px 14px;
-      text-align: center;
-    }
-    .how-num {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 16px;
-      color: rgba(0,230,118,0.2);
-      margin-bottom: 8px;
-    }
+    .how-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 48px; }
+    .how-step { background: var(--card); border: 1px solid var(--border); padding: 18px 14px; text-align: center; }
+    .how-num { font-family: 'Press Start 2P', monospace; font-size: 16px; color: rgba(0,230,118,0.2); margin-bottom: 8px; }
     .how-text { font-size: 13px; color: var(--text); font-weight: 600; line-height: 1.5; }
 
     .footer {
@@ -590,15 +422,22 @@
     }
     .footer a { color: var(--neon); text-decoration: none; }
 
-    /* Divider */
-    .divider {
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(0,230,118,0.2), transparent);
-      margin: 0 auto;
-      max-width: 900px;
-    }
+    .divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(0,230,118,0.2), transparent); margin: 0 auto; max-width: 900px; }
+
+    /* Prize CTA text (weekly tab) */
+    .prize-cta-text { }
+    .prize-sep { }
 
     @media (max-width: 600px) {
+      .htab-btn { font-size: 7px; padding: 14px 8px; letter-spacing: 1px; }
+      .bundle-tries       { font-size: 22px !important; margin-bottom: 4px !important; }
+      .bundle-tries-label { font-size: 6px !important; margin-bottom: 8px !important; letter-spacing: 0 !important; }
+      .bundle-price       { font-size: 10px !important; margin-bottom: 6px !important; }
+      .bundle-per-try     { font-size: 9px !important; }
+      .bundle-option      { padding: 14px 4px !important; }
+      .bundle-option.featured { padding-top: 28px !important; }
+      .bundle-badge       { font-size: 5px !important; padding: 3px 8px !important; letter-spacing: 0 !important; }
+
       #video-container video { min-height: 200px !important; }
       #video-container { min-height: 200px; }
       .lb-col-headers, .lb-row { grid-template-columns: 28px 1fr 64px 56px; font-size: 7px; }
@@ -620,61 +459,324 @@
 </head>
 <body>
 
-<!-- ── SECTION 1: HERO ──────────────────────────────────────────────────── -->
-<section class="hero">
-  <div class="live-badge"><div class="live-dot"></div>LIVE CHALLENGE</div>
+<!-- ── HOME TAB BAR — replaces live badge ───────────────────────────────── -->
+<div class="home-tabs-bar">
+  <button class="htab-btn htab-challenge active" id="htab-challenge-btn" onclick="showHomeTab('challenge')">💰 $10,000 CHALLENGE</button>
+  <button class="htab-btn htab-weekly" id="htab-weekly-btn" onclick="showHomeTab('weekly')">🏆 WEEKLY TOP 5</button>
+</div>
 
-  <h1><span class="hl">G A M A</span> &nbsp;J U M P</h1>
-  <p class="hero-sub">Compete weekly for $500. 5 winners paid every Monday.</p>
+<!-- ══════════════════════════════════════════════════════════════════════════
+     TAB 1 — $10,000 CHALLENGE  (original design, 8-round game mode)
+     ══════════════════════════════════════════════════════════════════════════ -->
+<div id="htab-challenge" class="htab-content active">
 
-  <div class="prize-box" style="position:relative;overflow:hidden;padding:60px 60px 60px;">
-    <div style="position:absolute;top:18px;right:-28px;background:#ffd700;color:#000;font-family:'Press Start 2P',monospace;font-size:8px;font-weight:bold;padding:5px 36px;transform:rotate(35deg);letter-spacing:2px;">WEEKLY</div>
-    <div class="prize-label" style="margin-bottom:90px;margin-top:-40px;">THIS WEEK'S PRIZE</div>
-    <div class="prize-amount" style="margin-bottom:60px;font-size:clamp(36px,8vw,72px);">$500</div>
-    <hr style="border:none;border-top:1px solid rgba(255,214,0,0.15);margin-bottom:40px;">
-    <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:1px;margin-bottom:28px;">Top 5 players win every week</div>
-    <div style="display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin-bottom:36px;">
-      <div style="text-align:center;"><div style="font-family:'Press Start 2P',monospace;font-size:8px;color:rgba(255,214,0,0.5);margin-bottom:10px;">1ST</div><div style="font-family:'Press Start 2P',monospace;font-size:12px;color:#ffd700;">$500</div></div>
-      <div style="text-align:center;"><div style="font-family:'Press Start 2P',monospace;font-size:8px;color:rgba(255,214,0,0.5);margin-bottom:10px;">2ND</div><div style="font-family:'Press Start 2P',monospace;font-size:12px;color:#ffd700;">$250</div></div>
-      <div style="text-align:center;"><div style="font-family:'Press Start 2P',monospace;font-size:8px;color:rgba(255,214,0,0.5);margin-bottom:10px;">3RD</div><div style="font-family:'Press Start 2P',monospace;font-size:12px;color:#ffd700;">$150</div></div>
-      <div style="text-align:center;"><div style="font-family:'Press Start 2P',monospace;font-size:8px;color:rgba(255,214,0,0.5);margin-bottom:10px;">4TH</div><div style="font-family:'Press Start 2P',monospace;font-size:12px;color:#ffd700;">$75</div></div>
-      <div style="text-align:center;"><div style="font-family:'Press Start 2P',monospace;font-size:8px;color:rgba(255,214,0,0.5);margin-bottom:10px;">5TH</div><div style="font-family:'Press Start 2P',monospace;font-size:12px;color:#ffd700;">$50</div></div>
+  <!-- Hero -->
+  <section class="hero hero-challenge">
+    <div class="live-badge"><div class="live-dot"></div>LIVE CHALLENGE</div>
+
+    <h1><span class="hl">A L L</span> &nbsp;O R<br>N O T H I N G</h1>
+    <p class="hero-sub">The ultimate prize game. Beat all 8 rounds and the prize is yours.</p>
+
+    <div class="prize-box" style="padding:44px 60px 36px;">
+      <div class="prize-label">PRIZE REWARD</div>
+      <div class="prize-amount">$10,000</div>
+      <div class="prize-sub">Complete all 8 rounds to claim it!</div>
     </div>
-    <div class="prize-cta-text" style="font-family:'Press Start 2P',monospace;font-size:9px;color:rgba(0,230,118,0.6);letter-spacing:1px;"><span>Enter now</span><span class="prize-sep"> · </span><span>Compete on the live leaderboard</span></div>
+
+    <a href="#ch-try" class="scroll-hint">
+      <span>SEE THE GAME</span>
+      <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </a>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- How it works -->
+  <div class="section" style="padding-bottom:40px;">
+    <div class="section-label">HOW IT WORKS</div>
+    <div class="how-steps" style="margin-top:32px;">
+      <div class="how-step"><div class="how-num">01</div><div class="how-text">Pick your bundle &amp; pay</div></div>
+      <div class="how-step"><div class="how-num">02</div><div class="how-text">Enter your username &amp; start playing</div></div>
+      <div class="how-step"><div class="how-num">03</div><div class="how-text">Complete all 8 rounds</div></div>
+      <div class="how-step"><div class="how-num">04</div><div class="how-text">Win $10,000</div></div>
+    </div>
   </div>
 
-  <a href="#leaderboard" class="scroll-hint">
-    <span>LIVE LEADERBOARD</span>
-    <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-  </a>
-</section>
+  <div class="divider"></div>
 
+  <!-- Try free + Join CTA -->
+  <section class="try-section" id="ch-try">
+    <div class="section-label" style="text-align:center;margin-bottom:12px;">TRY FOR FREE</div>
+    <div class="section-title" style="text-align:center;margin-bottom:32px;">THINK YOU'VE GOT WHAT IT TAKES?</div>
+
+    <div style="text-align:center;margin-bottom:32px;">
+      <a href="/play.html?demo=true&username=GUEST&tries=999" class="cta-btn" style="display:inline-block;max-width:400px;background:transparent;border:2px solid var(--neon);color:var(--neon);margin-bottom:12px;" onclick="trackFreeTry()">🎮 PLAY FREE TRIAL</a>
+      <p style="font-size:13px;color:var(--muted);margin-top:10px;">No payment needed · Easy mode · Just for fun</p>
+    </div>
+
+    <button id="ch-cta-join-btn" onclick="openChallengeModal()" class="cta-btn" style="display:block;max-width:400px;margin:0 auto;border:none;cursor:pointer;">🏆 JOIN THE CHALLENGE — WIN $10,000</button>
+  </section>
+
+  <!-- Challenge join section (slide-open) -->
+  <section id="ch-join-section" style="max-height:0;overflow:hidden;transition:max-height 0.6s cubic-bezier(0.16,1,0.3,1),opacity 0.5s ease;opacity:0;">
+    <div style="max-width:700px;margin:0 auto;padding:60px 20px;">
+      <div class="section-label" style="text-align:center;margin-bottom:12px;">JOIN THE CHALLENGE</div>
+      <div class="section-title" style="text-align:center;margin-bottom:40px;font-size:clamp(11px,2vw,16px);">CHOOSE YOUR BUNDLE &amp; PLAY FOR REAL</div>
+      <div class="join-form">
+        <div class="form-row">
+          <label class="form-label" for="ch-username-input">YOUR USERNAME</label>
+          <input type="text" id="ch-username-input" class="form-input" placeholder="ENTER USERNAME" maxlength="16" autocomplete="off" spellcheck="false"/>
+        </div>
+        <div class="form-row">
+          <label class="form-label" for="ch-email-input">YOUR EMAIL</label>
+          <input type="email" id="ch-email-input" class="form-input" placeholder="ENTER EMAIL" autocomplete="email" style="font-size:9px;letter-spacing:1px;"/>
+        </div>
+        <div class="form-row">
+          <label class="form-label">SELECT BUNDLE</label>
+          <div class="bundle-grid">
+            <div class="bundle-option" id="ch-opt-starter" onclick="selectChallengeBundle('starter')">
+              <div class="bundle-tries">4</div>
+              <div class="bundle-tries-label">TRIES</div>
+              <div class="bundle-price">$2.00</div>
+              <div class="bundle-per-try">$0.50 / try</div>
+            </div>
+            <div class="bundle-option" id="ch-opt-bundle" onclick="selectChallengeBundle('bundle')">
+              <div class="bundle-tries">15</div>
+              <div class="bundle-tries-label">TRIES</div>
+              <div class="bundle-price">$5.99</div>
+              <div class="bundle-per-try">$0.40 / try</div>
+            </div>
+            <div class="bundle-option featured" id="ch-opt-pro" onclick="selectChallengeBundle('pro')">
+              <div class="bundle-badge">BEST VALUE</div>
+              <div class="bundle-tries">40</div>
+              <div class="bundle-tries-label">TRIES</div>
+              <div class="bundle-price">$9.99</div>
+              <div class="bundle-per-try">$0.25 / try</div>
+            </div>
+          </div>
+        </div>
+        <button class="join-btn" id="ch-join-btn" onclick="joinChallengeMode()">PAY &amp; PLAY →</button>
+        <div class="error-msg" id="ch-error-msg"></div>
+        <div class="loading-msg" id="ch-loading-msg">⚡ REDIRECTING TO PAYMENT...</div>
+
+        <div style="margin-top:28px;padding:28px 20px 32px 20px;border:1px solid rgba(0,230,118,0.15);background:rgba(0,230,118,0.04);text-align:center;">
+          <div style="font-family:'Press Start 2P',monospace;font-size:11px;color:#ffd700;letter-spacing:1px;margin-bottom:16px;">🎬 GET 4 FREE ATTEMPTS</div>
+          <div style="font-family:'Press Start 2P',monospace;font-size:11px;color:#ffffff;line-height:2.4;">Send us a clip of you playing — screen and reaction. If it's good enough, we'll give you 4 free tries on us.</div>
+          <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:rgba(255,255,255,0.6);margin-top:16px;">gamajump11&#64;gmail&#46;com</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /htab-challenge -->
+
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     TAB 2 — WEEKLY TOP 5  (current homepage design, infinite game + leaderboard)
+     ══════════════════════════════════════════════════════════════════════════ -->
+<div id="htab-weekly" class="htab-content">
+
+  <!-- Hero -->
+  <section class="hero">
+    <h1><span class="hl">G A M A</span> &nbsp;J U M P</h1>
+    <p class="hero-sub">Compete weekly for $500. 5 winners paid every Monday.</p>
+
+    <div class="prize-box" style="position:relative;overflow:hidden;padding:60px 60px 60px;">
+      <div style="position:absolute;top:18px;right:-28px;background:#ffd700;color:#000;font-family:'Press Start 2P',monospace;font-size:8px;font-weight:bold;padding:5px 36px;transform:rotate(35deg);letter-spacing:2px;">WEEKLY</div>
+      <div class="prize-label" style="margin-bottom:90px;margin-top:-40px;">THIS WEEK'S PRIZE</div>
+      <div class="prize-amount" style="margin-bottom:60px;font-size:clamp(36px,8vw,72px);">$500</div>
+      <hr style="border:none;border-top:1px solid rgba(255,214,0,0.15);margin-bottom:40px;">
+      <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:1px;margin-bottom:28px;">Top 5 players win every week</div>
+      <div style="display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin-bottom:36px;">
+        <div style="text-align:center;"><div style="font-family:'Press Start 2P',monospace;font-size:8px;color:rgba(255,214,0,0.5);margin-bottom:10px;">1ST</div><div style="font-family:'Press Start 2P',monospace;font-size:12px;color:#ffd700;">$500</div></div>
+        <div style="text-align:center;"><div style="font-family:'Press Start 2P',monospace;font-size:8px;color:rgba(255,214,0,0.5);margin-bottom:10px;">2ND</div><div style="font-family:'Press Start 2P',monospace;font-size:12px;color:#ffd700;">$250</div></div>
+        <div style="text-align:center;"><div style="font-family:'Press Start 2P',monospace;font-size:8px;color:rgba(255,214,0,0.5);margin-bottom:10px;">3RD</div><div style="font-family:'Press Start 2P',monospace;font-size:12px;color:#ffd700;">$150</div></div>
+        <div style="text-align:center;"><div style="font-family:'Press Start 2P',monospace;font-size:8px;color:rgba(255,214,0,0.5);margin-bottom:10px;">4TH</div><div style="font-family:'Press Start 2P',monospace;font-size:12px;color:#ffd700;">$75</div></div>
+        <div style="text-align:center;"><div style="font-family:'Press Start 2P',monospace;font-size:8px;color:rgba(255,214,0,0.5);margin-bottom:10px;">5TH</div><div style="font-family:'Press Start 2P',monospace;font-size:12px;color:#ffd700;">$50</div></div>
+      </div>
+      <div class="prize-cta-text" style="font-family:'Press Start 2P',monospace;font-size:9px;color:rgba(0,230,118,0.6);letter-spacing:1px;"><span>Enter now</span><span class="prize-sep"> · </span><span>Compete on the live leaderboard</span></div>
+    </div>
+
+    <a href="#leaderboard" class="scroll-hint">
+      <span>LIVE LEADERBOARD</span>
+      <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </a>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Live Leaderboard -->
+  <section class="leaderboard-section" id="leaderboard">
+    <div class="lb-header">
+      <div class="lb-title">LIVE LEADERBOARD</div>
+      <div class="lb-countdown" id="lb-countdown">Resets in —</div>
+    </div>
+    <div class="lb-table">
+      <div class="lb-col-headers">
+        <span>#</span>
+        <span>PLAYER</span>
+        <span style="text-align:right">SCORE</span>
+        <span style="text-align:right">PRIZE</span>
+      </div>
+      <div id="lb-entries">
+        <div class="lb-empty">Loading leaderboard...</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- How it works (weekly) -->
+  <div class="section" style="padding-bottom:40px;">
+    <div class="section-label">HOW IT WORKS</div>
+    <div class="how-steps" style="margin-top:32px;">
+      <div class="how-step"><div class="how-num">01</div><div class="how-text">Pick your bundle &amp; pay</div></div>
+      <div class="how-step"><div class="how-num">02</div><div class="how-text">Enter your username &amp; start playing</div></div>
+      <div class="how-step"><div class="how-num">03</div><div class="how-text">Pass more pipes than anyone else</div></div>
+      <div class="how-step"><div class="how-num">04</div><div class="how-text">Win $500 every Monday</div></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Main game section — tabbed (weekly leaderboard + prize challenge) -->
+  <section class="tabs-section" id="try">
+    <div class="tabs-nav">
+      <button class="tab-btn active" id="tab-lb-btn" onclick="showTab('leaderboard')">WEEKLY LEADERBOARD</button>
+      <button class="tab-btn" id="tab-prize-btn" onclick="showTab('prize')" style="display:none">PRIZE CHALLENGE</button>
+    </div>
+
+    <!-- Tab 1: Weekly Leaderboard -->
+    <div class="tab-content active" id="tab-lb-content">
+      <div class="section-label" style="text-align:center;margin-bottom:12px;">WEEKLY CHALLENGE</div>
+      <div class="section-title" style="text-align:center;margin-bottom:32px;font-size:clamp(11px,2vw,16px);">COMPETE FOR THE WEEKLY PRIZE</div>
+
+      <div style="text-align:center;margin-bottom:32px;">
+        <button id="cta-join-btn" onclick="openModal()" class="cta-btn" style="display:inline-block;max-width:420px;border:none;cursor:pointer;">🏆 JOIN THE CHALLENGE — WIN $500</button>
+      </div>
+
+      <div style="text-align:center;margin-bottom:8px;padding-top:24px;border-top:1px solid rgba(0,230,118,0.1);">
+        <p style="font-family:'Press Start 2P',monospace;font-size:8px;color:var(--muted);letter-spacing:2px;margin-bottom:20px;">NOT READY TO PAY?</p>
+        <a href="/play.html?demo=true&username=GUEST&tries=999" class="cta-btn" style="display:inline-block;max-width:400px;background:transparent;border:2px solid var(--neon);color:var(--neon);" onclick="trackFreeTry()">🎮 PLAY FREE TRIAL</a>
+        <p style="font-size:13px;color:var(--muted);margin-top:10px;">No payment needed · No leaderboard · Just for fun</p>
+      </div>
+
+      <div class="promo-section">
+        <p class="promo-label">Have a promo code? Enter it here</p>
+        <div class="promo-input-row">
+          <input type="text" id="promo-input" class="promo-input" placeholder="enter code..." maxlength="20" autocomplete="off" oninput="checkPromo()"/>
+          <span class="promo-badge" id="promo-badge">✅</span>
+        </div>
+        <div class="promo-msg" id="promo-msg-success">✓ Code accepted — enter your details below</div>
+        <div class="promo-msg error" id="promo-msg-error" style="display:none">Invalid code</div>
+        <div class="promo-fields" id="promo-fields">
+          <div style="margin-top:16px;">
+            <label class="form-label" for="promo-username-input">YOUR USERNAME</label>
+            <input type="text" id="promo-username-input" class="form-input" placeholder="ENTER USERNAME" maxlength="16" autocomplete="off" spellcheck="false" style="margin-bottom:14px;"/>
+          </div>
+          <div>
+            <label class="form-label" for="promo-email-input">YOUR EMAIL</label>
+            <input type="email" id="promo-email-input" class="form-input" placeholder="ENTER EMAIL" autocomplete="email" style="font-size:9px;letter-spacing:1px;margin-bottom:14px;"/>
+          </div>
+          <div class="promo-msg error" id="promo-form-error" style="display:none;margin-bottom:10px;"></div>
+          <button class="join-btn" onclick="playWithPromo()">PLAY WITH LEADERBOARD ACCESS →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Join section (slides open below weekly tab) -->
+    <section id="join-section" style="max-height:0;overflow:hidden;transition:max-height 0.6s cubic-bezier(0.16,1,0.3,1),opacity 0.5s ease;opacity:0;">
+      <div style="max-width:700px;margin:0 auto;padding:40px 20px 60px;">
+        <div class="section-label" style="text-align:center;margin-bottom:12px;">JOIN THE CHALLENGE</div>
+        <div class="section-title" style="text-align:center;margin-bottom:40px;font-size:clamp(11px,2vw,16px);">CHOOSE YOUR BUNDLE &amp; PLAY FOR REAL</div>
+        <div class="join-form">
+          <div class="form-row">
+            <label class="form-label" for="username-input">YOUR USERNAME</label>
+            <input type="text" id="username-input" class="form-input" placeholder="ENTER USERNAME" maxlength="16" autocomplete="off" spellcheck="false"/>
+          </div>
+          <div class="form-row">
+            <label class="form-label" for="email-input">YOUR EMAIL</label>
+            <input type="email" id="email-input" class="form-input" placeholder="ENTER EMAIL" autocomplete="email" style="font-size:9px;letter-spacing:1px;"/>
+          </div>
+          <div class="form-row">
+            <label class="form-label">SELECT BUNDLE</label>
+            <div class="bundle-grid">
+              <div class="bundle-option" id="opt-starter" onclick="selectBundle('starter')">
+                <div class="bundle-tries">4</div>
+                <div class="bundle-tries-label">TRIES</div>
+                <div class="bundle-price">$2.00</div>
+                <div class="bundle-per-try">$0.50 / try</div>
+              </div>
+              <div class="bundle-option" id="opt-bundle" onclick="selectBundle('bundle')">
+                <div class="bundle-tries">15</div>
+                <div class="bundle-tries-label">TRIES</div>
+                <div class="bundle-price">$5.99</div>
+                <div class="bundle-per-try">$0.40 / try</div>
+              </div>
+              <div class="bundle-option featured" id="opt-pro" onclick="selectBundle('pro')">
+                <div class="bundle-badge">BEST VALUE</div>
+                <div class="bundle-tries">40</div>
+                <div class="bundle-tries-label">TRIES</div>
+                <div class="bundle-price">$9.99</div>
+                <div class="bundle-per-try">$0.25 / try</div>
+              </div>
+            </div>
+          </div>
+          <button class="join-btn" id="join-btn" onclick="joinChallenge()">PAY &amp; PLAY →</button>
+          <div class="error-msg" id="error-msg"></div>
+          <div class="loading-msg" id="loading-msg">⚡ REDIRECTING TO PAYMENT...</div>
+
+          <div style="margin-top:28px;padding:28px 20px 32px 20px;border:1px solid rgba(0,230,118,0.15);background:rgba(0,230,118,0.04);text-align:center;">
+            <div style="font-family:'Press Start 2P',monospace;font-size:11px;color:#ffd700;letter-spacing:1px;margin-bottom:16px;">🎬 GET 4 FREE ATTEMPTS</div>
+            <div style="font-family:'Press Start 2P',monospace;font-size:11px;color:#ffffff;line-height:2.4;">Send us a clip of you playing — screen and reaction. If it's good enough, we'll give you 4 free tries on us.</div>
+            <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:rgba(255,255,255,0.6);margin-top:16px;">gamajump11&#64;gmail&#46;com</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Prize Challenge (hidden — code intact) -->
+    <div class="tab-content" id="tab-prize-content">
+      <div class="section-label" style="text-align:center;margin-bottom:12px;">JOIN THE CHALLENGE</div>
+      <div class="section-title" style="text-align:center;margin-bottom:40px;font-size:clamp(11px,2vw,16px);">CHOOSE YOUR BUNDLE &amp; PLAY FOR REAL</div>
+      <div class="join-form" style="max-width:700px;margin:0 auto;">
+        <div class="form-row">
+          <label class="form-label">YOUR USERNAME</label>
+          <input type="text" class="form-input" placeholder="ENTER USERNAME" maxlength="16" autocomplete="off" spellcheck="false"/>
+        </div>
+        <div class="form-row">
+          <label class="form-label">YOUR EMAIL</label>
+          <input type="email" class="form-input" placeholder="ENTER EMAIL" autocomplete="email" style="font-size:9px;letter-spacing:1px;"/>
+        </div>
+        <div class="form-row">
+          <label class="form-label">SELECT BUNDLE</label>
+          <div class="bundle-grid">
+            <div class="bundle-option">
+              <div class="bundle-tries">4</div><div class="bundle-tries-label">TRIES</div>
+              <div class="bundle-price">$2.00</div><div class="bundle-per-try">$0.50 / try</div>
+            </div>
+            <div class="bundle-option">
+              <div class="bundle-tries">15</div><div class="bundle-tries-label">TRIES</div>
+              <div class="bundle-price">$5.99</div><div class="bundle-per-try">$0.40 / try</div>
+            </div>
+            <div class="bundle-option featured">
+              <div class="bundle-badge">BEST VALUE</div>
+              <div class="bundle-tries">40</div><div class="bundle-tries-label">TRIES</div>
+              <div class="bundle-price">$9.99</div><div class="bundle-per-try">$0.25 / try</div>
+            </div>
+          </div>
+        </div>
+        <button class="join-btn">PAY &amp; PLAY →</button>
+      </div>
+    </div>
+
+  </section>
+
+</div><!-- /htab-weekly -->
+
+
+<!-- ── SHARED: VIDEO DEMO ────────────────────────────────────────────────── -->
 <div class="divider"></div>
-
-<!-- ── LIVE LEADERBOARD ──────────────────────────────────────────────────── -->
-<section class="leaderboard-section" id="leaderboard">
-  <div class="lb-header">
-    <div class="lb-title">LIVE LEADERBOARD</div>
-    <div class="lb-countdown" id="lb-countdown">Resets in —</div>
-  </div>
-
-  <div class="lb-table">
-    <div class="lb-col-headers">
-      <span>#</span>
-      <span>PLAYER</span>
-      <span style="text-align:right">SCORE</span>
-      <span style="text-align:right">PRIZE</span>
-    </div>
-    <div id="lb-entries">
-      <div class="lb-empty">Loading leaderboard...</div>
-    </div>
-  </div>
-
-</section>
-
-<div class="divider"></div>
-
-<!-- ── VIDEO DEMO ────────────────────────────────────────────────────────── -->
 <div class="section" style="padding-top:24px;padding-bottom:40px;text-align:center;">
   <div class="section-label" style="margin-bottom:20px;">WATCH THE GAME</div>
   <div style="width:100%;max-width:1100px;margin:0 auto;border:2px solid rgba(0,230,118,0.25);background:#030a10;position:relative;overflow:hidden;" id="video-container">
@@ -694,190 +796,9 @@
       </div>
     </div>
   </div>
-  
 </div>
 
-<div class="divider"></div>
-
-<!-- ── HOW IT WORKS ─────────────────────────────────────────────────────── -->
-<div class="section" style="padding-bottom:40px;">
-  <div class="section-label">HOW IT WORKS</div>
-  <div class="how-steps" style="margin-top:32px;">
-    <div class="how-step"><div class="how-num">01</div><div class="how-text">Pick your bundle &amp; pay</div></div>
-    <div class="how-step"><div class="how-num">02</div><div class="how-text">Enter your username &amp; start playing</div></div>
-    <div class="how-step"><div class="how-num">03</div><div class="how-text">Complete all 8 rounds</div></div>
-    <div class="how-step"><div class="how-num">04</div><div class="how-text">Win $500</div></div>
-  </div>
-</div>
-
-<div class="divider"></div>
-
-<!-- ── MAIN GAME SECTION — TABBED ────────────────────────────────────────── -->
-<section class="tabs-section" id="try">
-
-  <div class="tabs-nav">
-    <!-- Tab 1: WEEKLY LEADERBOARD — active and visible -->
-    <button class="tab-btn active" id="tab-lb-btn" onclick="showTab('leaderboard')">WEEKLY LEADERBOARD</button>
-    <!-- Tab 2: PRIZE CHALLENGE — code intact, tab hidden for now -->
-    <button class="tab-btn" id="tab-prize-btn" onclick="showTab('prize')" style="display:none">PRIZE CHALLENGE</button>
-  </div>
-
-  <!-- ── TAB 1: WEEKLY LEADERBOARD ─────────────────────────────────── -->
-  <div class="tab-content active" id="tab-lb-content">
-    <div class="section-label" style="text-align:center;margin-bottom:12px;">WEEKLY CHALLENGE</div>
-    <div class="section-title" style="text-align:center;margin-bottom:32px;font-size:clamp(11px,2vw,16px);">COMPETE FOR THE WEEKLY PRIZE</div>
-
-    <!-- Primary CTA — opens sliding join form -->
-    <div style="text-align:center;margin-bottom:32px;">
-      <button id="cta-join-btn" onclick="openModal()" class="cta-btn" style="display:inline-block;max-width:420px;border:none;cursor:pointer;">🏆 JOIN THE CHALLENGE — WIN $500</button>
-    </div>
-
-    <!-- Free trial — secondary option -->
-    <div style="text-align:center;margin-bottom:8px;padding-top:24px;border-top:1px solid rgba(0,230,118,0.1);">
-      <p style="font-family:'Press Start 2P',monospace;font-size:8px;color:var(--muted);letter-spacing:2px;margin-bottom:20px;">NOT READY TO PAY?</p>
-      <a href="/play.html?demo=true&username=GUEST&tries=999" class="cta-btn" style="display:inline-block;max-width:400px;background:transparent;border:2px solid var(--neon);color:var(--neon);" onclick="trackFreeTry()">🎮 PLAY FREE TRIAL</a>
-      <p style="font-size:13px;color:var(--muted);margin-top:10px;">No payment needed · No leaderboard · Just for fun</p>
-    </div>
-
-    <!-- Promo code — tertiary option -->
-    <div class="promo-section">
-      <p class="promo-label">Have a promo code? Enter it here</p>
-      <div class="promo-input-row">
-        <input
-          type="text"
-          id="promo-input"
-          class="promo-input"
-          placeholder="enter code..."
-          maxlength="20"
-          autocomplete="off"
-          oninput="checkPromo()"
-        />
-        <span class="promo-badge" id="promo-badge">✅</span>
-      </div>
-      <div class="promo-msg" id="promo-msg-success">✓ Code accepted — enter your details below</div>
-      <div class="promo-msg error" id="promo-msg-error" style="display:none">Invalid code</div>
-
-      <!-- Revealed when code is valid -->
-      <div class="promo-fields" id="promo-fields">
-        <div style="margin-top:16px;">
-          <label class="form-label" for="promo-username-input">YOUR USERNAME</label>
-          <input type="text" id="promo-username-input" class="form-input" placeholder="ENTER USERNAME" maxlength="16" autocomplete="off" spellcheck="false" style="margin-bottom:14px;"/>
-        </div>
-        <div>
-          <label class="form-label" for="promo-email-input">YOUR EMAIL</label>
-          <input type="email" id="promo-email-input" class="form-input" placeholder="ENTER EMAIL" autocomplete="email" style="font-size:9px;letter-spacing:1px;margin-bottom:14px;"/>
-        </div>
-        <div class="promo-msg error" id="promo-form-error" style="display:none;margin-bottom:10px;"></div>
-        <button class="join-btn" onclick="playWithPromo()">PLAY WITH LEADERBOARD ACCESS →</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ── JOIN SECTION — slides open below leaderboard tab ──────────── -->
-  <!-- Placed before tab-prize-content so its IDs take DOM precedence  -->
-  <section id="join-section" style="max-height:0;overflow:hidden;transition:max-height 0.6s cubic-bezier(0.16,1,0.3,1),opacity 0.5s ease;opacity:0;">
-    <div style="max-width:700px;margin:0 auto;padding:40px 20px 60px;">
-      <div class="section-label" style="text-align:center;margin-bottom:12px;">JOIN THE CHALLENGE</div>
-      <div class="section-title" style="text-align:center;margin-bottom:40px;font-size:clamp(11px,2vw,16px);">CHOOSE YOUR BUNDLE &amp; PLAY FOR REAL</div>
-      <div class="join-form">
-        <div class="form-row">
-          <label class="form-label" for="username-input">YOUR USERNAME</label>
-          <input type="text" id="username-input" class="form-input" placeholder="ENTER USERNAME" maxlength="16" autocomplete="off" spellcheck="false"/>
-        </div>
-        <div class="form-row">
-          <label class="form-label" for="email-input">YOUR EMAIL</label>
-          <input type="email" id="email-input" class="form-input" placeholder="ENTER EMAIL" autocomplete="email" style="font-size:9px;letter-spacing:1px;"/>
-        </div>
-        <div class="form-row">
-          <label class="form-label">SELECT BUNDLE</label>
-          <div class="bundle-grid">
-            <div class="bundle-option" id="opt-starter" onclick="selectBundle('starter')">
-              <div class="bundle-tries">4</div>
-              <div class="bundle-tries-label">TRIES</div>
-              <div class="bundle-price">$2.00</div>
-              <div class="bundle-per-try">$0.50 / try</div>
-            </div>
-            <div class="bundle-option" id="opt-bundle" onclick="selectBundle('bundle')">
-              <div class="bundle-tries">15</div>
-              <div class="bundle-tries-label">TRIES</div>
-              <div class="bundle-price">$5.99</div>
-              <div class="bundle-per-try">$0.40 / try</div>
-            </div>
-            <div class="bundle-option featured" id="opt-pro" onclick="selectBundle('pro')">
-              <div class="bundle-badge">BEST VALUE</div>
-              <div class="bundle-tries">40</div>
-              <div class="bundle-tries-label">TRIES</div>
-              <div class="bundle-price">$9.99</div>
-              <div class="bundle-per-try">$0.25 / try</div>
-            </div>
-          </div>
-        </div>
-        <button class="join-btn" id="join-btn" onclick="joinChallenge()">PAY &amp; PLAY →</button>
-        <div class="error-msg" id="error-msg"></div>
-        <div class="loading-msg" id="loading-msg">⚡ REDIRECTING TO PAYMENT...</div>
-
-        <!-- WANT YOUR MONEY BACK -->
-        <div style="margin-top:28px;padding:28px 20px 32px 20px;border:1px solid rgba(0,230,118,0.15);background:rgba(0,230,118,0.04);text-align:center;">
-          <div style="font-family:'Press Start 2P',monospace;font-size:11px;color:#ffd700;letter-spacing:1px;margin-bottom:16px;">🎬 GET 4 FREE ATTEMPTS</div>
-          <div style="font-family:'Press Start 2P',monospace;font-size:11px;color:#ffffff;line-height:2.4;">Send us a clip of you playing — screen and reaction. If it's good enough, we'll give you 4 free tries on us.</div>
-          <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:rgba(255,255,255,0.6);margin-top:16px;">gamajump11&#64;gmail&#46;com</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── TAB 2: PRIZE CHALLENGE (hidden — code intact) ─────────────── -->
-  <div class="tab-content" id="tab-prize-content">
-    <div class="section-label" style="text-align:center;margin-bottom:12px;">JOIN THE CHALLENGE</div>
-    <div class="section-title" style="text-align:center;margin-bottom:40px;font-size:clamp(11px,2vw,16px);">CHOOSE YOUR BUNDLE &amp; PLAY FOR REAL</div>
-    <div class="join-form" style="max-width:700px;margin:0 auto;">
-      <div class="form-row">
-        <label class="form-label" for="username-input">YOUR USERNAME</label>
-        <input type="text" id="username-input" class="form-input" placeholder="ENTER USERNAME" maxlength="16" autocomplete="off" spellcheck="false"/>
-      </div>
-      <div class="form-row">
-        <label class="form-label" for="email-input">YOUR EMAIL</label>
-        <input type="email" id="email-input" class="form-input" placeholder="ENTER EMAIL" autocomplete="email" style="font-size:9px;letter-spacing:1px;"/>
-      </div>
-      <div class="form-row">
-        <label class="form-label">SELECT BUNDLE</label>
-        <div class="bundle-grid">
-          <div class="bundle-option" id="opt-starter" onclick="selectBundle('starter')">
-            <div class="bundle-tries">4</div>
-            <div class="bundle-tries-label">TRIES</div>
-            <div class="bundle-price">$2.00</div>
-            <div class="bundle-per-try">$0.50 / try</div>
-          </div>
-          <div class="bundle-option" id="opt-bundle" onclick="selectBundle('bundle')">
-            <div class="bundle-tries">15</div>
-            <div class="bundle-tries-label">TRIES</div>
-            <div class="bundle-price">$5.99</div>
-            <div class="bundle-per-try">$0.40 / try</div>
-          </div>
-          <div class="bundle-option featured" id="opt-pro" onclick="selectBundle('pro')">
-            <div class="bundle-badge">BEST VALUE</div>
-            <div class="bundle-tries">40</div>
-            <div class="bundle-tries-label">TRIES</div>
-            <div class="bundle-price">$9.99</div>
-            <div class="bundle-per-try">$0.25 / try</div>
-          </div>
-        </div>
-      </div>
-      <button class="join-btn" id="join-btn" onclick="joinChallenge()">PAY &amp; PLAY →</button>
-      <div class="error-msg" id="error-msg"></div>
-      <div class="loading-msg" id="loading-msg">⚡ REDIRECTING TO PAYMENT...</div>
-
-      <!-- WANT YOUR MONEY BACK -->
-      <div style="margin-top:28px;padding:28px 20px 32px 20px;border:1px solid rgba(0,230,118,0.15);background:rgba(0,230,118,0.04);text-align:center;">
-        <div style="font-family:'Press Start 2P',monospace;font-size:11px;color:#ffd700;letter-spacing:1px;margin-bottom:16px;">🎬 GET 4 FREE ATTEMPTS</div>
-        <div style="font-family:'Press Start 2P',monospace;font-size:11px;color:#ffffff;line-height:2.4;">Send us a clip of you playing — screen and reaction. If it's good enough, we'll give you 4 free tries on us.</div>
-        <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:rgba(255,255,255,0.6);margin-top:16px;">gamajump11&#64;gmail&#46;com</div>
-      </div>
-    </div>
-  </div>
-
-</section>
-
+<!-- ── SHARED: FOOTER ────────────────────────────────────────────────────── -->
 <footer class="footer">
   Payments secured by Stripe &nbsp;·&nbsp; Skill-based challenge &nbsp;·&nbsp; No luck involved<br>
   <div style="margin-top:10px;">
@@ -900,6 +821,17 @@
   });
 </script>
 
+<!-- ── HOME TAB SWITCHING ──────────────────────────────────────────────────── -->
+<script>
+  function showHomeTab(name) {
+    document.getElementById('htab-challenge').classList.toggle('active', name === 'challenge');
+    document.getElementById('htab-weekly').classList.toggle('active', name === 'weekly');
+    document.getElementById('htab-challenge-btn').classList.toggle('active', name === 'challenge');
+    document.getElementById('htab-weekly-btn').classList.toggle('active', name === 'weekly');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
 <!-- ── PAYMENT FLOW JS ────────────────────────────────────────────────────── -->
 <script>
   const PLANS = {
@@ -908,6 +840,7 @@
     pro:     { price: 999, tries: 40 }
   };
 
+  // ── Weekly tab form ──
   var selectedPlan = null;
 
   function showTab(name) {
@@ -939,7 +872,7 @@
 
   function selectBundle(plan) {
     selectedPlan = plan;
-    ['starter','bundle','pro'].forEach(p => {
+    ['starter','bundle','pro'].forEach(function(p) {
       document.getElementById('opt-' + p).classList.remove('selected');
     });
     document.getElementById('opt-' + plan).classList.add('selected');
@@ -973,38 +906,20 @@
     document.getElementById('join-btn').disabled = true;
     document.getElementById('loading-msg').classList.add('show');
 
-    mpTrack('Bundle Purchase Initiated', {
-      bundle_id: selectedPlan,
-      price: PLANS[selectedPlan].price / 100,
-      currency: 'GBP',
-      username: username
-    });
-
-    // TikTok — track checkout initiation
-    if (window.ttq) {
-      ttq.track('InitiateCheckout', {
-        value: PLANS[selectedPlan].price / 100,
-        currency: 'GBP'
-      });
-    }
+    mpTrack('Bundle Purchase Initiated', { bundle_id: selectedPlan, price: PLANS[selectedPlan].price / 100, currency: 'USD', username: username, game_mode: 'leaderboard' });
+    if (window.ttq) { ttq.track('InitiateCheckout', { value: PLANS[selectedPlan].price / 100, currency: 'USD' }); }
 
     fetch('/api/create-checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        plan: selectedPlan,
-        username: username,
-        email: email,
-        tries: PLANS[selectedPlan].tries,
-        amount: PLANS[selectedPlan].price
-      })
+      body: JSON.stringify({ plan: selectedPlan, username: username, email: email, tries: PLANS[selectedPlan].tries, amount: PLANS[selectedPlan].price })
     })
     .then(r => r.json())
     .then(data => {
       if (data.url) window.location.href = data.url;
       else showPayError('Payment setup failed. Please try again.');
     })
-    .catch(() => showPayError('Connection error. Please try again.'));
+    .catch(function() { showPayError('Connection error. Please try again.'); });
   }
 
   function showPayError(msg) {
@@ -1018,8 +933,97 @@
   document.getElementById('username-input').addEventListener('input', function() {
     this.value = this.value.toUpperCase().replace(/[^A-Z0-9_]/g, '');
   });
-
   document.getElementById('promo-username-input').addEventListener('input', function() {
+    this.value = this.value.toUpperCase().replace(/[^A-Z0-9_]/g, '');
+  });
+
+  // ── Challenge tab form ──
+  var selectedChallengePlan = null;
+
+  function openChallengeModal() {
+    var section = document.getElementById('ch-join-section');
+    var btn = document.getElementById('ch-cta-join-btn');
+    var isOpen = section.style.maxHeight && section.style.maxHeight !== '0px' && section.style.maxHeight !== '';
+    if (isOpen) {
+      section.style.maxHeight = '0px';
+      section.style.opacity = '0';
+      if (btn) btn.textContent = '🏆 JOIN THE CHALLENGE — WIN $10,000';
+    } else {
+      section.style.maxHeight = '2000px';
+      section.style.opacity = '1';
+      if (btn) btn.textContent = '✕ CLOSE';
+      setTimeout(function() {
+        var form = document.querySelector('#ch-join-section .join-form') || section;
+        var rect = form.getBoundingClientRect();
+        window.scrollTo({ top: window.pageYOffset + rect.top - 20, behavior: 'smooth' });
+      }, 300);
+    }
+  }
+
+  function selectChallengeBundle(plan) {
+    selectedChallengePlan = plan;
+    ['starter','bundle','pro'].forEach(function(p) {
+      document.getElementById('ch-opt-' + p).classList.remove('selected');
+    });
+    document.getElementById('ch-opt-' + plan).classList.add('selected');
+    document.getElementById('ch-error-msg').classList.remove('show');
+  }
+
+  function joinChallengeMode() {
+    var username = document.getElementById('ch-username-input').value.trim();
+    var email    = document.getElementById('ch-email-input').value.trim();
+    var errorEl  = document.getElementById('ch-error-msg');
+
+    if (!username || username.length < 2) {
+      errorEl.textContent = 'Please enter a username';
+      errorEl.classList.add('show');
+      document.getElementById('ch-username-input').focus();
+      return;
+    }
+    if (!email || !email.includes('@') || !email.includes('.') || email.indexOf('@') === email.length - 1) {
+      errorEl.textContent = 'Please enter a valid email address (e.g. name@gmail.com)';
+      errorEl.classList.add('show');
+      document.getElementById('ch-email-input').focus();
+      return;
+    }
+    if (!selectedChallengePlan) {
+      errorEl.textContent = 'Please select a bundle';
+      errorEl.classList.add('show');
+      return;
+    }
+
+    errorEl.classList.remove('show');
+    document.getElementById('ch-join-btn').disabled = true;
+    document.getElementById('ch-loading-msg').classList.add('show');
+
+    // Store game mode so play.html picks it up after Stripe redirect
+    try { localStorage.setItem('gj_game_mode', 'challenge'); } catch(e) {}
+
+    mpTrack('Bundle Purchase Initiated', { bundle_id: selectedChallengePlan, price: PLANS[selectedChallengePlan].price / 100, currency: 'USD', username: username, game_mode: 'challenge' });
+    if (window.ttq) { ttq.track('InitiateCheckout', { value: PLANS[selectedChallengePlan].price / 100, currency: 'USD' }); }
+
+    fetch('/api/create-checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan: selectedChallengePlan, username: username, email: email, tries: PLANS[selectedChallengePlan].tries, amount: PLANS[selectedChallengePlan].price })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.url) window.location.href = data.url;
+      else showChallengeError('Payment setup failed. Please try again.');
+    })
+    .catch(function() { showChallengeError('Connection error. Please try again.'); });
+  }
+
+  function showChallengeError(msg) {
+    document.getElementById('ch-join-btn').disabled = false;
+    document.getElementById('ch-loading-msg').classList.remove('show');
+    var err = document.getElementById('ch-error-msg');
+    err.textContent = msg;
+    err.classList.add('show');
+  }
+
+  document.getElementById('ch-username-input').addEventListener('input', function() {
     this.value = this.value.toUpperCase().replace(/[^A-Z0-9_]/g, '');
   });
 </script>
@@ -1096,15 +1100,12 @@
   function renderEntries(entries, maxCount, containerId) {
     var el = document.getElementById(containerId);
     if (!el) return;
-
     if (!entries || entries.length === 0) {
       el.innerHTML = '<div class="lb-empty">No scores yet — be the first on the board</div>';
       return;
     }
-
     var html = '';
-    var shown = entries.slice(0, maxCount);
-    shown.forEach(function(e, i) {
+    entries.slice(0, maxCount).forEach(function(e, i) {
       var pos   = i + 1;
       var cls   = pos === 1 ? 'lb-gold' : pos === 2 ? 'lb-silver' : pos === 3 ? 'lb-bronze' : '';
       var prize = i < WEEKLY_PRIZES.length ? WEEKLY_PRIZES[i] : '';
@@ -1125,9 +1126,7 @@
   function loadLeaderboard() {
     fetch('/api/leaderboard')
       .then(function(r) { return r.json(); })
-      .then(function(data) {
-        renderEntries(data.leaderboard || [], 10, 'lb-entries');
-      })
+      .then(function(data) { renderEntries(data.leaderboard || [], 10, 'lb-entries'); })
       .catch(function() {
         var el = document.getElementById('lb-entries');
         if (el) el.innerHTML = '<div class="lb-empty">No scores yet — be the first on the board</div>';
