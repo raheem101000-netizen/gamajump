@@ -696,8 +696,8 @@ html, body {
                      <span class="sb-row-label">SCORE</span>
                      <span class="sb-row-value" id="currentscore"></span>
                   </div>
-                  <div class="sb-row">
-                     <span class="sb-row-label">BEST</span>
+                  <div class="sb-row" id="best-row">
+                     <span class="sb-row-label" id="best-label">BEST</span>
                      <span class="sb-row-value" id="highscore"></span>
                   </div>
                </div>
@@ -1510,18 +1510,23 @@ function showScore()
    //remove the big score
    setBigScore(true);
 
-   //have they beaten their high score?
-   if(score > highscore)
-   {
-      //yeah!
-      highscore = score;
-      //save it!
-      setCookie("highscore", highscore, 999);
+   if (_isChallenge) {
+      // Challenge mode: show round reached instead of best score
+      $("#best-label").text("ROUND REACHED");
+      $("#highscore").text(currentRound);
+   } else {
+      // Leaderboard mode: update cookie best and show with weekly label
+      if(score > highscore)
+      {
+         highscore = score;
+         setCookie("highscore", highscore, 999);
+      }
+      $("#best-label").text("THIS WEEK'S BEST");
+      setHighScore();
    }
 
    //update the scoreboard
    setSmallScore();
-   setHighScore();
    setDiedRound();
    var wonmedal = false;
 
