@@ -3,7 +3,8 @@
 // Cron jobs also accepted via Authorization: Bearer CRON_SECRET header.
 //
 // GET /api/admin?action=setup&secret=X  → create DB tables
-// GET /api/admin?action=reset&secret=X  → archive, email, clear leaderboard
+// GET /api/admin?action=freeze&secret=X → Sunday: email final standings (no reset)
+// GET /api/admin?action=reset&secret=X  → Monday: archive + clear leaderboard
 const { getDb } = require('./db');
 const { getISOWeekAndYear } = require('./utils');
 
@@ -55,21 +56,24 @@ async function handleSetup(res) {
   return res.status(200).json({ ok: true, message: 'Tables created successfully' });
 }
 
-// ── WEEKLY RESET ──────────────────────────────────────────────────────────────
-async function sendWeeklyEmail(entries, week, year) {
+// ── SUNDAY FREEZE — email final standings, no archive/reset yet ───────────────
+async function sendFreezeEmail(entries, week, year) {
   const top5  = entries.slice(0, 5);
   const lines = top5.length > 0
-    ? top5.map((e, i) => `${i + 1}. ${e.username} — ${e.best_score} pipes — ${e.total_attempts} attempts — ${e.email}`).join('\n')
+    ? top5.map((e, i) =>
+        `${i + 1}. ${e.username} — ${e.best_score} pipes — ${e.total_attempts} attempts — ${e.email}`
+      ).join('\n')
     : 'No entries this week.';
 
   const body = [
-    `GamaJump — Week ${week} (${year}) Final Results`,
+    `GamaJump — Week ${week} (${year}) Final Standings`,
     '',
-    'Top 5 Final Standings:',
+    'Competition is now closed. Winners:',
     '',
     lines,
     '',
-    `Archived: ${new Date().toUTCString()}`
+    `Frozen at: ${new Date().toUTCString()}`,
+    'Leaderboard will be archived and reset Monday 00:00 UTC.'
   ].join('\n');
 
   const response = await fetch('https://api.resend.com/emails', {
@@ -81,14 +85,32 @@ async function sendWeeklyEmail(entries, week, year) {
     body: JSON.stringify({
       from: 'GamaJump <onboarding@resend.dev>',
       to: 'REMOVED',
-      subject: `GamaJump — Week ${week} Final Results`,
+      subject: `GamaJump — Week ${week} Final Standings (Competition Closed)`,
       text: body
     })
   });
 
-  if (!response.ok) console.error('Weekly email failed:', await response.text());
+  if (!response.ok) console.error('Freeze email failed:', await response.text());
+  else console.log('[admin/freeze] email sent for week', week, year);
 }
 
+async function handleFreeze(res) {
+  const sql = getDb();
+  const { week, year } = getISOWeekAndYear(new Date());
+
+  const entries = await sql`
+    SELECT email, username, best_score, total_attempts, week_number, year
+    FROM   leaderboard_entries
+    ORDER  BY best_score DESC, total_attempts ASC
+  `;
+
+  await sendFreezeEmail(entries, week, year);
+
+  console.log(`[admin/freeze] emailed top ${Math.min(entries.length, 5)} for week ${week}/${year}`);
+  return res.status(200).json({ ok: true, week, year, entries: entries.length });
+}
+
+// ── MONDAY RESET — archive + clear, no email (email sent Sunday) ──────────────
 async function handleReset(res) {
   const sql = getDb();
 
@@ -114,11 +136,9 @@ async function handleReset(res) {
     `;
   }
 
-  try { await sendWeeklyEmail(entries, week, year); } catch (e) { console.error('Email error:', e); }
-
   await sql`DELETE FROM leaderboard_entries`;
 
-  console.log(`Weekly reset: archived ${entries.length} entries for week ${week}/${year}`);
+  console.log(`[admin/reset] archived ${entries.length} entries for week ${week}/${year}`);
   return res.status(200).json({ ok: true, archived: entries.length, week, year });
 }
 
@@ -129,9 +149,10 @@ module.exports = async function handler(req, res) {
 
   try {
     const action = req.query.action;
-    if (action === 'setup') return await handleSetup(res);
-    if (action === 'reset') return await handleReset(res);
-    return res.status(400).json({ error: 'Unknown action. Use action=setup or action=reset' });
+    if (action === 'setup')  return await handleSetup(res);
+    if (action === 'freeze') return await handleFreeze(res);
+    if (action === 'reset')  return await handleReset(res);
+    return res.status(400).json({ error: 'Unknown action. Use action=setup, action=freeze, or action=reset' });
   } catch (err) {
     console.error('admin error:', err);
     return res.status(500).json({ error: err.message });

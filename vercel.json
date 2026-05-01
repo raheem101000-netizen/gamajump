@@ -5,11 +5,11 @@
   ],
   "crons": [
     {
-      "path": "/api/cron/sunday-freeze",
+      "path": "/api/admin?action=freeze&secret=YOUR_SETUP_SECRET",
       "schedule": "0 0 * * 0"
     },
     {
-      "path": "/api/cron/monday-reset",
+      "path": "/api/admin?action=reset&secret=YOUR_SETUP_SECRET",
       "schedule": "0 0 * * 1"
     }
   ]
