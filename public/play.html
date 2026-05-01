@@ -774,6 +774,7 @@ var PIPES_PER_ROUND = 10;  // used by demo mode and challenge mode
 var TOTAL_ROUNDS    = 8;   // used by challenge mode
 // Gap per round: 1-3 easy, 4 = default 90px, 5-8 tighter
 var ROUND_GAPS = [120, 115, 110, 105, 100, 90, 85, 80];
+var CHALLENGE_ROUND_GAPS = [120, 120, 120, 120, 120, 120, 120, 120];
 var currentRound = 1;
 var pipesPassedThisRound = 0;
 var pipeheight = ROUND_GAPS[0];
@@ -1602,7 +1603,7 @@ function playerScore()
             awardRoundPayout(currentRound);
             currentRound += 1;
             pipesPassedThisRound = 0;
-            pipeheight = ROUND_GAPS[currentRound - 1];
+            pipeheight = CHALLENGE_ROUND_GAPS[currentRound - 1];
             showRoundBanner(currentRound);
          }
       }
