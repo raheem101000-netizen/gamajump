@@ -1043,6 +1043,11 @@ function showRoundBanner(round) {
 }
 
 function playerWin() {
+   // Award round 8 payout (shows $10,000) and tell server round 8 is complete
+   // before firing GAME_WIN so roundsComplete === 8 when verified
+   awardRoundPayout(TOTAL_ROUNDS);
+   AC.onRoundComplete(TOTAL_ROUNDS);
+
    var _winTimeSurvived = Math.round((Date.now() - window._mpSessionStart) / 1000);
    mpTrack('Player Won', {
      round_reached: TOTAL_ROUNDS,
@@ -1600,6 +1605,7 @@ function playerScore()
             clearInterval(loopPipeloop);
             loopGameloop = null; loopPipeloop = null;
             mpTrack('Round Completed', { round_completed: currentRound, bundle_id: _mpBundleId, attempt_number: _mpAttemptNumber });
+            AC.onRoundComplete(currentRound);
             awardRoundPayout(currentRound);
             currentRound += 1;
             pipesPassedThisRound = 0;

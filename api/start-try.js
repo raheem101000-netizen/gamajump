@@ -3,7 +3,9 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, {
   apiVersion: '2024-06-20'
 });
 
-const PLAN_TRIES = { starter: 2, bundle: 8, pro: 30 };
+const { activeSessions } = require('./start-session');
+
+const PLAN_TRIES = { starter: 4, bundle: 15, pro: 40 };
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -24,7 +26,7 @@ module.exports = async function handler(req, res) {
     if (!purchasedTries && stripeSession.metadata.plan) {
       purchasedTries = PLAN_TRIES[stripeSession.metadata.plan] || 0;
     }
-    if (!purchasedTries) purchasedTries = 2; // absolute fallback
+    if (!purchasedTries) purchasedTries = 4; // absolute fallback
 
     // Get tries used — stored in payment intent metadata if available
     let triesUsed = 0;
@@ -41,7 +43,7 @@ module.exports = async function handler(req, res) {
       return res.status(403).json({ error: 'No tries remaining' });
     }
 
-    // Increment triesUsed
+    // Increment triesUsed in Stripe metadata
     try {
       if (stripeSession.payment_intent) {
         await stripe.paymentIntents.update(stripeSession.payment_intent, {
@@ -54,6 +56,27 @@ module.exports = async function handler(req, res) {
       }
     } catch(e) {
       console.log('Could not update tries metadata:', e.message);
+    }
+
+    // Initialise a fresh try on the in-memory session so game-event.js can track it
+    const session = activeSessions.get(gameToken);
+    if (session) {
+      session.currentTry = {
+        flaps:          [],
+        flapIntervals:  [],
+        pipesPassed:    [],
+        serverScore:    0,
+        roundsComplete: 0,
+        roundTimestamps:[],
+        flags:          [],
+        status:         'ACTIVE',
+        startedAt:      Date.now()
+      };
+      session.triesRemaining = triesRemaining - 1;
+    } else {
+      // Session not in Map yet (e.g. page refreshed mid-session) — log and continue.
+      // The player can still play; anti-cheat tracking will be unavailable for this try.
+      console.warn('[start-try] session not found in activeSessions for token:', gameToken);
     }
 
     return res.status(200).json({
