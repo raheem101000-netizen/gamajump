@@ -223,6 +223,22 @@
       }
       .prize-bar { gap: 8px; }
     }
+
+    /* ── FROZEN BANNER ── */
+    .lb-frozen-banner {
+      display: none;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      background: rgba(255, 214, 0, 0.08);
+      border: 2px solid rgba(255, 214, 0, 0.7);
+      text-align: center;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      color: #ffd600;
+      letter-spacing: 1px;
+      line-height: 2.2;
+    }
+    .lb-frozen-banner.visible { display: block; }
   </style>
 </head>
 <body>
@@ -249,6 +265,10 @@
     <div class="prize-bar-item"><span class="prize-bar-pos">4TH</span><span class="prize-bar-amt">£75</span></div>
     <span class="prize-bar-sep">·</span>
     <div class="prize-bar-item"><span class="prize-bar-pos">5TH</span><span class="prize-bar-amt">£50</span></div>
+  </div>
+
+  <div class="lb-frozen-banner" id="lb-frozen-banner">
+    🏆 THIS WEEK'S COMPETITION IS CLOSED — WINNERS BEING DECIDED — RESETS MONDAY
   </div>
 
   <div class="lb-table">
@@ -322,6 +342,8 @@
     fetch('/api/leaderboard')
       .then(function(r) { return r.json(); })
       .then(function(data) {
+        var banner = document.getElementById('lb-frozen-banner');
+        if (banner) banner.classList.toggle('visible', !!data.frozen);
         renderEntries(data.leaderboard || [], data.week, data.year);
       })
       .catch(function() {

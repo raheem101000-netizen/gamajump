@@ -1,12 +1,22 @@
 // api/leaderboard.js
-// Handles two routes via req.url path detection:
-//   POST /api/leaderboard/score  → upsert score on every player death
-//   GET  /api/leaderboard/top    → return current-week top 20
+// POST /api/leaderboard → upsert score on every player death
+// GET  /api/leaderboard → return current-week top 20 + frozen flag
 const { getDb } = require('./db');
 const { getISOWeekAndYear } = require('./utils');
 
+// Leaderboard is frozen all day Sunday UTC (day === 0).
+// Sunday 00:00 the freeze email fires; Monday 00:00 the reset fires and the freeze lifts.
+function isLeaderboardFrozen() {
+  return new Date().getUTCDay() === 0;
+}
+
 async function handleScore(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
+
+  // Silently reject score submissions while leaderboard is frozen
+  if (isLeaderboardFrozen()) {
+    return res.status(200).json({ ok: true, frozen: true });
+  }
 
   const { email, username, score } = req.body || {};
   console.log('[leaderboard/score] body — email:', email, '| username:', username, '| score:', score);
@@ -56,6 +66,7 @@ async function handleScore(req, res) {
 async function handleTop(req, res) {
   if (req.method !== 'GET') return res.status(405).end();
 
+  const frozen = isLeaderboardFrozen();
   const { week, year } = getISOWeekAndYear(new Date());
 
   try {
@@ -70,11 +81,11 @@ async function handleTop(req, res) {
     `;
 
     res.setHeader('Cache-Control', 'no-cache, no-store');
-    return res.status(200).json({ leaderboard: top20, week, year });
+    return res.status(200).json({ leaderboard: top20, week, year, frozen });
   } catch (err) {
     console.error('leaderboard top error:', err);
     res.setHeader('Cache-Control', 'no-cache, no-store');
-    return res.status(200).json({ leaderboard: [], week, year });
+    return res.status(200).json({ leaderboard: [], week, year, frozen });
   }
 }
 
