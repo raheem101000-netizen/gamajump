@@ -1111,11 +1111,11 @@
     var el = document.getElementById('lb-countdown');
     if (!el) return;
     var diff = getNextSundayMs() - Date.now();
-    if (diff <= 0) { el.textContent = 'Competition closed'; return; }
+    if (diff <= 0) { el.innerHTML = 'Competition closed<br>Sunday 00:00 Moldova (EET)'; return; }
     var days  = Math.floor(diff / 86400000);
     var hours = Math.floor((diff % 86400000) / 3600000);
     var mins  = Math.floor((diff % 3600000) / 60000);
-    el.textContent = 'Closes in ' + days + 'd ' + hours + 'h ' + mins + 'm';
+    el.innerHTML = 'Closes in ' + days + 'd ' + hours + 'h ' + mins + 'm<br>Sunday 00:00 Moldova (EET)';
   }
 
   function renderEntries(entries, maxCount, containerId) {
