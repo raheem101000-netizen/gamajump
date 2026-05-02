@@ -250,7 +250,7 @@
     <div class="page-title">LIVE LEADERBOARD</div>
     <div class="page-meta">
       <div class="week-label" id="week-label">Week —</div>
-      <div class="countdown" id="lb-countdown">Closes in —</div>
+      <div class="countdown" id="lb-countdown">Closes Sunday 00:00</div>
     </div>
   </div>
 
@@ -291,25 +291,7 @@
 <script>
   var WEEKLY_PRIZES = ['£500', '£250', '£150', '£75', '£50'];
 
-  function getNextSundayMs() {
-    var now = new Date();
-    var day = now.getUTCDay();
-    var daysUntil = day === 0 ? 7 : (7 - day);
-    return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + daysUntil, 0, 0, 0);
-  }
-
-  function updateCountdown() {
-    var el = document.getElementById('lb-countdown');
-    if (!el) return;
-    var diff = getNextSundayMs() - Date.now();
-    if (diff <= 0) { el.innerHTML = 'Competition closed<br>Sunday 00:00 EET'; return; }
-    var days  = Math.floor(diff / 86400000);
-    var hours = Math.floor((diff % 86400000) / 3600000);
-    var mins  = Math.floor((diff % 3600000) / 60000);
-    el.innerHTML = 'Closes in ' + days + 'd ' + hours + 'h ' + mins + 'm<br>Sunday 00:00 EET';
-  }
-
-  function escHtml(s) {
+function escHtml(s) {
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   }
 
@@ -352,9 +334,7 @@
       });
   }
 
-  updateCountdown();
   loadLeaderboard();
-  setInterval(updateCountdown, 30000);
   setInterval(loadLeaderboard, 30000);
 </script>
 
