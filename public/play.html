@@ -1374,6 +1374,8 @@ function screenClick()
 
 function playerJump()
 {
+   // Bird is clamped to ceiling — discard jump so gravity can pull it away in one frame
+   if (position <= 0) return;
    velocity = jump;
    //play jump sound
    soundJump.stop();
