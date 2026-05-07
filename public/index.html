@@ -478,14 +478,14 @@
 
 <!-- ── HOME TAB BAR — replaces live badge ───────────────────────────────── -->
 <div class="home-tabs-bar">
-  <button class="htab-btn htab-challenge active" id="htab-challenge-btn" onclick="showHomeTab('challenge')">💰 $10,000 CHALLENGE</button>
-  <button class="htab-btn htab-weekly" id="htab-weekly-btn" onclick="showHomeTab('weekly')">🏆 WEEKLY TOP 5</button>
+  <button class="htab-btn htab-challenge" id="htab-challenge-btn" onclick="showHomeTab('challenge')">💰 $10,000 CHALLENGE</button>
+  <button class="htab-btn htab-weekly active" id="htab-weekly-btn" onclick="showHomeTab('weekly')">🏆 WEEKLY TOP 5</button>
 </div>
 
 <!-- ══════════════════════════════════════════════════════════════════════════
      TAB 1 — $10,000 CHALLENGE  (original design, 8-round game mode)
      ══════════════════════════════════════════════════════════════════════════ -->
-<div id="htab-challenge" class="htab-content active">
+<div id="htab-challenge" class="htab-content">
 
   <!-- Hero -->
   <section class="hero hero-challenge">
@@ -576,23 +576,23 @@
           <label class="form-label">SELECT BUNDLE</label>
           <div class="bundle-grid">
             <div class="bundle-option" id="ch-opt-starter" onclick="selectChallengeBundle('starter')">
-              <div class="bundle-tries">4</div>
+              <div class="bundle-tries">10</div>
               <div class="bundle-tries-label">TRIES</div>
-              <div class="bundle-price">$2.00</div>
-              <div class="bundle-per-try">$0.50 / try</div>
+              <div class="bundle-price">£5.99</div>
+              <div class="bundle-per-try">£0.60 / try</div>
             </div>
             <div class="bundle-option" id="ch-opt-bundle" onclick="selectChallengeBundle('bundle')">
-              <div class="bundle-tries">15</div>
+              <div class="bundle-tries">30</div>
               <div class="bundle-tries-label">TRIES</div>
-              <div class="bundle-price">$5.99</div>
-              <div class="bundle-per-try">$0.40 / try</div>
+              <div class="bundle-price">£14.99</div>
+              <div class="bundle-per-try">£0.50 / try</div>
             </div>
             <div class="bundle-option featured" id="ch-opt-pro" onclick="selectChallengeBundle('pro')">
               <div class="bundle-badge">BEST VALUE</div>
-              <div class="bundle-tries">40</div>
+              <div class="bundle-tries">70</div>
               <div class="bundle-tries-label">TRIES</div>
-              <div class="bundle-price">$9.99</div>
-              <div class="bundle-per-try">$0.25 / try</div>
+              <div class="bundle-price">£29.99</div>
+              <div class="bundle-per-try">£0.43 / try</div>
             </div>
           </div>
         </div>
@@ -615,7 +615,7 @@
 <!-- ══════════════════════════════════════════════════════════════════════════
      TAB 2 — WEEKLY TOP 5  (current homepage design, infinite game + leaderboard)
      ══════════════════════════════════════════════════════════════════════════ -->
-<div id="htab-weekly" class="htab-content">
+<div id="htab-weekly" class="htab-content active">
 
   <!-- Hero -->
   <section class="hero">
@@ -665,6 +665,9 @@
       <div id="lb-entries">
         <div class="lb-empty">Loading leaderboard...</div>
       </div>
+    </div>
+    <div style="text-align:center;margin-top:16px;">
+      <a href="/leaderboard" style="font-family:'Press Start 2P',monospace;font-size:8px;color:rgba(0,230,118,0.6);letter-spacing:1px;text-decoration:none;">View full leaderboard →</a>
     </div>
   </section>
 
@@ -861,6 +864,12 @@
     pro:     { price: 999, tries: 40 }
   };
 
+  const CHALLENGE_PLANS = {
+    starter: { price: 599,  tries: 10 },
+    bundle:  { price: 1499, tries: 30 },
+    pro:     { price: 2999, tries: 70 }
+  };
+
   // ── Weekly tab form ──
   var selectedPlan = null;
 
@@ -1020,13 +1029,13 @@
     // Store game mode so play.html picks it up after Stripe redirect
     try { localStorage.setItem('gj_game_mode', 'challenge'); } catch(e) {}
 
-    mpTrack('Bundle Purchase Initiated', { bundle_id: selectedChallengePlan, price: PLANS[selectedChallengePlan].price / 100, currency: 'USD', username: username, game_mode: 'challenge' });
-    if (window.ttq) { ttq.track('InitiateCheckout', { value: PLANS[selectedChallengePlan].price / 100, currency: 'USD' }); }
+    mpTrack('Bundle Purchase Initiated', { bundle_id: selectedChallengePlan, price: CHALLENGE_PLANS[selectedChallengePlan].price / 100, currency: 'GBP', username: username, game_mode: 'challenge' });
+    if (window.ttq) { ttq.track('InitiateCheckout', { value: CHALLENGE_PLANS[selectedChallengePlan].price / 100, currency: 'GBP' }); }
 
     fetch('/api/create-checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ plan: selectedChallengePlan, username: username, email: email, tries: PLANS[selectedChallengePlan].tries, amount: PLANS[selectedChallengePlan].price, mode: 'challenge' })
+      body: JSON.stringify({ plan: selectedChallengePlan, username: username, email: email, tries: CHALLENGE_PLANS[selectedChallengePlan].tries, amount: CHALLENGE_PLANS[selectedChallengePlan].price, mode: 'challenge' })
     })
     .then(r => r.json())
     .then(data => {
@@ -1132,7 +1141,7 @@ function renderEntries(entries, maxCount, containerId) {
       .then(function(data) {
         var banner = document.getElementById('lb-frozen-banner');
         if (banner) banner.classList.toggle('visible', !!data.frozen);
-        renderEntries(data.leaderboard || [], 10, 'lb-entries');
+        renderEntries(data.leaderboard || [], 5, 'lb-entries');
       })
       .catch(function() {
         var el = document.getElementById('lb-entries');
