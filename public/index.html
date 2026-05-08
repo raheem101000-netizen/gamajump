@@ -650,7 +650,7 @@
   <section class="leaderboard-section" id="leaderboard">
     <div class="lb-header">
       <div class="lb-title">LIVE LEADERBOARD</div>
-      <div class="lb-countdown" id="lb-countdown">Closes Sunday 00:00</div>
+      <div class="lb-countdown" id="lb-countdown"></div>
     </div>
     <div class="lb-frozen-banner" id="lb-frozen-banner">
       🏆 THIS WEEK'S COMPETITION IS CLOSED — WINNERS BEING DECIDED — RESETS MONDAY
@@ -1162,6 +1162,25 @@ function renderEntries(entries, maxCount, containerId) {
 
   loadLeaderboard();
   setInterval(loadLeaderboard, 30000);
+
+  // Live countdown to next Sunday 00:00 in the visitor's local time
+  function updateLbCountdown() {
+    var el = document.getElementById('lb-countdown');
+    if (!el) return;
+    var now = new Date();
+    var day = now.getDay(); // 0=Sun … 6=Sat
+    var daysUntil = day === 0 ? 7 : 7 - day;
+    var target = new Date(now);
+    target.setDate(now.getDate() + daysUntil);
+    target.setHours(0, 0, 0, 0);
+    var diff = target - now;
+    var d = Math.floor(diff / 86400000);
+    var h = Math.floor((diff % 86400000) / 3600000);
+    var m = Math.floor((diff % 3600000) / 60000);
+    el.textContent = 'Closes in ' + d + 'd ' + h + 'h ' + m + 'm';
+  }
+  updateLbCountdown();
+  setInterval(updateLbCountdown, 60000);
 </script>
 
 <!-- ── VIDEO JS ───────────────────────────────────────────────────────────── -->
