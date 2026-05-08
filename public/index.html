@@ -666,9 +666,6 @@
         <div class="lb-empty">Loading leaderboard...</div>
       </div>
     </div>
-    <div style="text-align:center;margin-top:16px;">
-      <a href="/leaderboard" style="font-family:'Press Start 2P',monospace;font-size:8px;color:rgba(0,230,118,0.6);letter-spacing:1px;text-decoration:none;">View full leaderboard →</a>
-    </div>
   </section>
 
   <div class="divider"></div>
@@ -1147,19 +1144,26 @@ function renderEntries(entries, maxCount, containerId) {
   }
 
   function loadLeaderboard() {
+    console.log('[leaderboard] fetching /api/leaderboard...');
     fetch('/api/leaderboard')
-      .then(function(r) { return r.json(); })
+      .then(function(r) {
+        console.log('[leaderboard] response status:', r.status);
+        return r.json();
+      })
       .then(function(data) {
+        console.log('[leaderboard] data received:', data);
         var banner = document.getElementById('lb-frozen-banner');
         if (banner) banner.classList.toggle('visible', !!data.frozen);
         renderEntries(data.leaderboard || [], 5, 'lb-entries');
       })
-      .catch(function() {
+      .catch(function(err) {
+        console.error('[leaderboard] fetch error:', err);
         var el = document.getElementById('lb-entries');
         if (el) el.innerHTML = '<div class="lb-empty">No scores yet — be the first on the board</div>';
       });
   }
 
+  console.log('[leaderboard] calling loadLeaderboard on script init');
   loadLeaderboard();
   setInterval(loadLeaderboard, 30000);
 
