@@ -676,7 +676,7 @@
   <!-- Gameplay demo video -->
   <div class="section" style="padding-bottom:0;">
     <div style="width:100%;max-width:1100px;margin:0 auto;border:2px solid rgba(0,230,118,0.25);background:#030a10;position:relative;overflow:hidden;">
-      <video loop muted playsinline preload="auto" style="width:100%;height:auto;display:block;min-height:420px;object-fit:contain;background:#030a10;">
+      <video id="weekly-gameplay-video" loop muted playsinline preload="auto" style="width:100%;height:auto;display:block;min-height:420px;object-fit:contain;background:#030a10;">
         <source src="demo-1-1.mp4" type="video/mp4">
       </video>
     </div>
@@ -1216,6 +1216,24 @@ function renderEntries(entries, maxCount, containerId) {
       });
     }, { threshold: 0.3 });
     observer.observe(vid);
+  });
+
+  // ── Weekly tab video — muted autoplay, play/pause on scroll visibility ──
+  window.addEventListener('load', function() {
+    var wvid = document.getElementById('weekly-gameplay-video');
+    if (!wvid) return;
+    wvid.muted = true;
+    wvid.play().catch(function(){});
+    var wobserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          wvid.play().catch(function(){});
+        } else {
+          wvid.pause();
+        }
+      });
+    }, { threshold: 0.3 });
+    wobserver.observe(wvid);
   });
 
   function trackFreeTry() {
