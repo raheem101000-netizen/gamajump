@@ -4,9 +4,15 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, {
 });
 
 const PLANS = {
-  starter: { amount: 200, tries: 4,  label: 'Bundle 1 — 4 Tries' },
-  bundle:  { amount: 599, tries: 15, label: 'Bundle 2 — 15 Tries' },
-  pro:     { amount: 999, tries: 40, label: 'Bundle 3 — 40 Tries' }
+  starter: { amount: 200, tries: 4,  label: 'Bundle 1 — 4 Tries',  currency: 'usd' },
+  bundle:  { amount: 599, tries: 15, label: 'Bundle 2 — 15 Tries', currency: 'usd' },
+  pro:     { amount: 999, tries: 40, label: 'Bundle 3 — 40 Tries', currency: 'usd' }
+};
+
+const CHALLENGE_PLANS = {
+  starter: { amount: 599,  tries: 10, label: '10K Challenge — 10 Tries', currency: 'gbp' },
+  bundle:  { amount: 1499, tries: 30, label: '10K Challenge — 30 Tries', currency: 'gbp' },
+  pro:     { amount: 2999, tries: 70, label: '10K Challenge — 70 Tries', currency: 'gbp' }
 };
 
 module.exports = async function handler(req, res) {
@@ -17,13 +23,14 @@ module.exports = async function handler(req, res) {
   try {
     const { plan, username, email, tries, amount, mode } = req.body;
 
-    if (!PLANS[plan]) return res.status(400).json({ error: 'Invalid plan' });
+    const planTable = mode === 'challenge' ? CHALLENGE_PLANS : PLANS;
+    if (!planTable[plan]) return res.status(400).json({ error: 'Invalid plan' });
     if (!username || username.length < 2 || username.length > 16) return res.status(400).json({ error: 'Invalid username' });
     if (!/^[A-Z0-9_]+$/.test(username)) return res.status(400).json({ error: 'Invalid username characters' });
-    if (amount !== PLANS[plan].amount) return res.status(400).json({ error: 'Amount mismatch' });
+    if (amount !== planTable[plan].amount) return res.status(400).json({ error: 'Amount mismatch' });
 
     const baseUrl = (process.env.BASE_URL || `https://${req.headers.host}`).replace(/\/$/, '');
-    const planConfig = PLANS[plan];
+    const planConfig = planTable[plan];
 
     // Look up existing Stripe customer by email to avoid duplicates
     let existingCustomerId = null;
@@ -40,7 +47,7 @@ module.exports = async function handler(req, res) {
       payment_method_types: ['card', 'paypal', 'link'],
       line_items: [{
         price_data: {
-          currency: 'usd',
+          currency: planConfig.currency,
           product_data: {
             name: planConfig.label,
             description: mode === 'challenge'
