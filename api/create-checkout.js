@@ -92,9 +92,10 @@ module.exports = async function handler(req, res) {
 
     // Record promo code sale immediately — webhook is unreliable (Vercel parses raw body)
     if (isPartner) {
+      const promoCode = String(partnerCode).toUpperCase();
+
       try {
         const sql = getDb();
-        const promoCode = String(partnerCode).toUpperCase();
         await sql`
           INSERT INTO promo_code_sales (promo_code, email, bundle, amount, currency, stripe_session_id)
           VALUES (${promoCode}, ${email || ''}, ${plan}, ${finalAmount}, ${planConfig.currency}, ${session.id})
@@ -102,6 +103,30 @@ module.exports = async function handler(req, res) {
         console.log(`[create-checkout] promo_code_sale saved: ${promoCode} — ${email} — ${finalAmount} ${planConfig.currency} — ${session.id}`);
       } catch (dbErr) {
         console.error('[create-checkout] promo_code_sale insert failed:', dbErr.message);
+      }
+
+      try {
+        const apiKey = process.env.RESEND_API_KEY || 'REMOVED';
+        const emailBody = [
+          `Promo Code: ${promoCode}`,
+          `Player Email: ${email || '(none)'}`,
+          `Bundle: ${planConfig.label}`,
+          `Amount: $${(finalAmount / 100).toFixed(2)} ${planConfig.currency.toUpperCase()}`,
+          `Time: ${new Date().toUTCString()}`
+        ].join('\n');
+        const emailRes = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            from: 'GamaJump <onboarding@resend.dev>',
+            to:   'REMOVED',
+            subject: `GamaJump — New Promo Code Sale — ${promoCode}`,
+            text: emailBody
+          })
+        });
+        console.log(`[create-checkout] promo sale email status: ${emailRes.status}`);
+      } catch (emailErr) {
+        console.error('[create-checkout] promo sale email failed:', emailErr.message);
       }
     }
 
