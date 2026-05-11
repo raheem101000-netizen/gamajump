@@ -3,6 +3,8 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, {
   apiVersion: '2024-06-20'
 });
 
+const PARTNER_CODES = ['REMOVED'];
+
 const PLANS = {
   starter: { amount: 200, tries: 4,  label: 'Bundle 1 — 4 Tries',  currency: 'usd' },
   bundle:  { amount: 599, tries: 15, label: 'Bundle 2 — 15 Tries', currency: 'usd' },
@@ -21,13 +23,16 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const { plan, username, email, tries, amount, mode } = req.body;
+    const { plan, username, email, tries, amount, mode, partnerCode } = req.body;
 
-    const planTable = mode === 'challenge' ? CHALLENGE_PLANS : PLANS;
+    const planTable   = mode === 'challenge' ? CHALLENGE_PLANS : PLANS;
+    const isPartner   = partnerCode && PARTNER_CODES.indexOf(String(partnerCode).toUpperCase()) !== -1;
+    const finalAmount = isPartner ? Math.round(planTable[plan] && planTable[plan].amount * 0.9) : (planTable[plan] && planTable[plan].amount);
+
     if (!planTable[plan]) return res.status(400).json({ error: 'Invalid plan' });
     if (!username || username.length < 2 || username.length > 16) return res.status(400).json({ error: 'Invalid username' });
     if (!/^[A-Z0-9_]+$/.test(username)) return res.status(400).json({ error: 'Invalid username characters' });
-    if (amount !== planTable[plan].amount) return res.status(400).json({ error: 'Amount mismatch' });
+    if (amount !== finalAmount) return res.status(400).json({ error: 'Amount mismatch' });
 
     const baseUrl = (process.env.BASE_URL || `https://${req.headers.host}`).replace(/\/$/, '');
     const planConfig = planTable[plan];
@@ -54,21 +59,22 @@ module.exports = async function handler(req, res) {
               ? `Complete all 8 rounds to win $10,000`
               : `Weekly Top 5 Leaderboard — Top 5 players win prizes every Monday`,
           },
-          unit_amount: planConfig.amount,
+          unit_amount: finalAmount,
         },
         quantity: 1,
       }],
       mode: 'payment',
-      success_url: `${baseUrl}/play.html?session={CHECKOUT_SESSION_ID}&username=${encodeURIComponent(username)}&tries=${planConfig.tries}&plan=${plan}&email=${encodeURIComponent(email || '')}`,
+      success_url: `${baseUrl}/play.html?session={CHECKOUT_SESSION_ID}&username=${encodeURIComponent(username)}&tries=${planConfig.tries}&plan=${plan}&email=${encodeURIComponent(email || '')}${isPartner ? '&partnerCode=' + encodeURIComponent(String(partnerCode).toUpperCase()) : ''}`,
       cancel_url: `${baseUrl}/?cancelled=true`,
       metadata: {
-        username:     username,
-        bundle_id:    plan,
-        bundle_label: planConfig.label,
-        tries:        String(planConfig.tries),
-        bundle_tries: String(planConfig.tries),
-        bundle_price: String(planConfig.amount),
-        plan:         plan
+        username:      username,
+        bundle_id:     plan,
+        bundle_label:  planConfig.label,
+        tries:         String(planConfig.tries),
+        bundle_tries:  String(planConfig.tries),
+        bundle_price:  String(finalAmount),
+        plan:          plan,
+        partner_code:  isPartner ? String(partnerCode).toUpperCase() : ''
       }
     };
 

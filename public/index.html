@@ -573,6 +573,12 @@
           <input type="email" id="ch-email-input" class="form-input" placeholder="ENTER EMAIL" autocomplete="email" style="font-size:9px;letter-spacing:1px;"/>
         </div>
         <div class="form-row">
+          <label class="form-label" style="color:rgba(0,230,118,0.45);">PARTNER CODE <span style="font-size:6px;">(OPTIONAL)</span></label>
+          <input type="text" id="ch-partner-promo-input" class="form-input" placeholder="ENTER CODE" maxlength="20" autocomplete="off" spellcheck="false" oninput="checkChallengePartnerPromo()" style="text-transform:uppercase;letter-spacing:3px;"/>
+          <div id="ch-partner-promo-ok"  style="display:none;font-family:'Press Start 2P',monospace;font-size:7px;color:var(--neon);margin-top:8px;letter-spacing:1px;">✓ Code applied — 10% off your bundle</div>
+          <div id="ch-partner-promo-err" style="display:none;font-family:'Press Start 2P',monospace;font-size:7px;color:var(--danger);margin-top:8px;letter-spacing:1px;">Invalid code</div>
+        </div>
+        <div class="form-row">
           <label class="form-label">SELECT BUNDLE</label>
           <div class="bundle-grid">
             <div class="bundle-option" id="ch-opt-starter" onclick="selectChallengeBundle('starter')">
@@ -754,6 +760,12 @@
             <input type="email" id="email-input" class="form-input" placeholder="ENTER EMAIL" autocomplete="email" style="font-size:9px;letter-spacing:1px;"/>
           </div>
           <div class="form-row">
+            <label class="form-label" style="color:rgba(0,230,118,0.45);">PARTNER CODE <span style="font-size:6px;">(OPTIONAL)</span></label>
+            <input type="text" id="wk-partner-promo-input" class="form-input" placeholder="ENTER CODE" maxlength="20" autocomplete="off" spellcheck="false" oninput="checkWeeklyPartnerPromo()" style="text-transform:uppercase;letter-spacing:3px;"/>
+            <div id="wk-partner-promo-ok"  style="display:none;font-family:'Press Start 2P',monospace;font-size:7px;color:var(--neon);margin-top:8px;letter-spacing:1px;">✓ Code applied — 10% off your bundle</div>
+            <div id="wk-partner-promo-err" style="display:none;font-family:'Press Start 2P',monospace;font-size:7px;color:var(--danger);margin-top:8px;letter-spacing:1px;">Invalid code</div>
+          </div>
+          <div class="form-row">
             <label class="form-label">SELECT BUNDLE</label>
             <div class="bundle-grid">
               <div class="bundle-option" id="opt-starter" onclick="selectBundle('starter')">
@@ -866,6 +878,8 @@
 
 <!-- ── PAYMENT FLOW JS ────────────────────────────────────────────────────── -->
 <script>
+  var PARTNER_CODES = ['REMOVED'];
+
   const PLANS = {
     starter: { price: 200, tries: 4  },
     bundle:  { price: 599, tries: 15 },
@@ -944,13 +958,17 @@
     document.getElementById('join-btn').disabled = true;
     document.getElementById('loading-msg').classList.add('show');
 
-    mpTrack('Bundle Purchase Initiated', { bundle_id: selectedPlan, price: PLANS[selectedPlan].price / 100, currency: 'USD', username: username, game_mode: 'leaderboard' });
-    if (window.ttq) { ttq.track('InitiateCheckout', { value: PLANS[selectedPlan].price / 100, currency: 'USD' }); }
+    var wkPartnerCode = document.getElementById('wk-partner-promo-input').value.trim().toUpperCase();
+    var wkIsPartner   = PARTNER_CODES.indexOf(wkPartnerCode) !== -1;
+    var wkAmount      = wkIsPartner ? Math.round(PLANS[selectedPlan].price * 0.9) : PLANS[selectedPlan].price;
+
+    mpTrack('Bundle Purchase Initiated', { bundle_id: selectedPlan, price: wkAmount / 100, currency: 'USD', username: username, game_mode: 'leaderboard' });
+    if (window.ttq) { ttq.track('InitiateCheckout', { value: wkAmount / 100, currency: 'USD' }); }
 
     fetch('/api/create-checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ plan: selectedPlan, username: username, email: email, tries: PLANS[selectedPlan].tries, amount: PLANS[selectedPlan].price, mode: 'leaderboard' })
+      body: JSON.stringify({ plan: selectedPlan, username: username, email: email, tries: PLANS[selectedPlan].tries, amount: wkAmount, mode: 'leaderboard', partnerCode: wkIsPartner ? wkPartnerCode : undefined })
     })
     .then(r => r.json())
     .then(data => {
@@ -1037,13 +1055,17 @@
     // Store game mode so play.html picks it up after Stripe redirect
     try { localStorage.setItem('gj_game_mode', 'challenge'); } catch(e) {}
 
-    mpTrack('Bundle Purchase Initiated', { bundle_id: selectedChallengePlan, price: CHALLENGE_PLANS[selectedChallengePlan].price / 100, currency: 'GBP', username: username, game_mode: 'challenge' });
-    if (window.ttq) { ttq.track('InitiateCheckout', { value: CHALLENGE_PLANS[selectedChallengePlan].price / 100, currency: 'GBP' }); }
+    var chPartnerCode = document.getElementById('ch-partner-promo-input').value.trim().toUpperCase();
+    var chIsPartner   = PARTNER_CODES.indexOf(chPartnerCode) !== -1;
+    var chAmount      = chIsPartner ? Math.round(CHALLENGE_PLANS[selectedChallengePlan].price * 0.9) : CHALLENGE_PLANS[selectedChallengePlan].price;
+
+    mpTrack('Bundle Purchase Initiated', { bundle_id: selectedChallengePlan, price: chAmount / 100, currency: 'GBP', username: username, game_mode: 'challenge' });
+    if (window.ttq) { ttq.track('InitiateCheckout', { value: chAmount / 100, currency: 'GBP' }); }
 
     fetch('/api/create-checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ plan: selectedChallengePlan, username: username, email: email, tries: CHALLENGE_PLANS[selectedChallengePlan].tries, amount: CHALLENGE_PLANS[selectedChallengePlan].price, mode: 'challenge' })
+      body: JSON.stringify({ plan: selectedChallengePlan, username: username, email: email, tries: CHALLENGE_PLANS[selectedChallengePlan].tries, amount: chAmount, mode: 'challenge', partnerCode: chIsPartner ? chPartnerCode : undefined })
     })
     .then(r => r.json())
     .then(data => {
@@ -1064,6 +1086,53 @@
   document.getElementById('ch-username-input').addEventListener('input', function() {
     this.value = this.value.toUpperCase().replace(/[^A-Z0-9_]/g, '');
   });
+
+  function _discountedGBP(pence, rate) {
+    return '£' + (Math.round(pence * (1 - rate)) / 100).toFixed(2);
+  }
+  function _discountedGBPPerTry(pence, tries, rate) {
+    return '£' + (Math.round(pence * (1 - rate)) / tries / 100).toFixed(2) + ' / try';
+  }
+  function _discountedUSD(cents, rate) {
+    return '$' + (Math.round(cents * (1 - rate)) / 100).toFixed(2);
+  }
+  function _discountedUSDPerTry(cents, tries, rate) {
+    return '$' + (Math.round(cents * (1 - rate)) / tries / 100).toFixed(2) + ' / try';
+  }
+
+  function checkChallengePartnerPromo() {
+    var input = document.getElementById('ch-partner-promo-input');
+    var code = input.value.trim().toUpperCase();
+    input.value = code;
+    var isValid = code.length > 0 && PARTNER_CODES.indexOf(code) !== -1;
+    var hasInput = code.length > 0;
+    document.getElementById('ch-partner-promo-ok').style.display  = isValid ? 'block' : 'none';
+    document.getElementById('ch-partner-promo-err').style.display = (hasInput && !isValid) ? 'block' : 'none';
+    var r = isValid ? 0.1 : 0;
+    document.querySelector('#ch-opt-starter .bundle-price').textContent  = _discountedGBP(599, r);
+    document.querySelector('#ch-opt-starter .bundle-per-try').textContent = _discountedGBPPerTry(599, 10, r);
+    document.querySelector('#ch-opt-bundle .bundle-price').textContent   = _discountedGBP(1499, r);
+    document.querySelector('#ch-opt-bundle .bundle-per-try').textContent  = _discountedGBPPerTry(1499, 30, r);
+    document.querySelector('#ch-opt-pro .bundle-price').textContent      = _discountedGBP(2999, r);
+    document.querySelector('#ch-opt-pro .bundle-per-try').textContent     = _discountedGBPPerTry(2999, 70, r);
+  }
+
+  function checkWeeklyPartnerPromo() {
+    var input = document.getElementById('wk-partner-promo-input');
+    var code = input.value.trim().toUpperCase();
+    input.value = code;
+    var isValid = code.length > 0 && PARTNER_CODES.indexOf(code) !== -1;
+    var hasInput = code.length > 0;
+    document.getElementById('wk-partner-promo-ok').style.display  = isValid ? 'block' : 'none';
+    document.getElementById('wk-partner-promo-err').style.display = (hasInput && !isValid) ? 'block' : 'none';
+    var r = isValid ? 0.1 : 0;
+    document.querySelector('#opt-starter .bundle-price').textContent  = _discountedUSD(200, r);
+    document.querySelector('#opt-starter .bundle-per-try').textContent = _discountedUSDPerTry(200, 4, r);
+    document.querySelector('#opt-bundle .bundle-price').textContent   = _discountedUSD(599, r);
+    document.querySelector('#opt-bundle .bundle-per-try').textContent  = _discountedUSDPerTry(599, 15, r);
+    document.querySelector('#opt-pro .bundle-price').textContent      = _discountedUSD(999, r);
+    document.querySelector('#opt-pro .bundle-per-try').textContent     = _discountedUSDPerTry(999, 40, r);
+  }
 </script>
 
 <!-- ── PROMO CODE JS ──────────────────────────────────────────────────────── -->
