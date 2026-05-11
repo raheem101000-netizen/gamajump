@@ -74,7 +74,7 @@ module.exports = async function handler(req, res) {
         bundle_tries:  String(planConfig.tries),
         bundle_price:  String(finalAmount),
         plan:          plan,
-        partner_code:  isPartner ? String(partnerCode).toUpperCase() : ''
+        promo_code:    isPartner ? String(partnerCode).toUpperCase() : ''
       }
     };
 
