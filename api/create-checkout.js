@@ -6,9 +6,9 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, {
 const PARTNER_CODES = ['REMOVED'];
 
 const PLANS = {
-  starter: { amount: 200, tries: 4,  label: 'Bundle 1 — 4 Tries',  currency: 'usd' },
-  bundle:  { amount: 599, tries: 15, label: 'Bundle 2 — 15 Tries', currency: 'usd' },
-  pro:     { amount: 999, tries: 40, label: 'Bundle 3 — 40 Tries', currency: 'usd' }
+  starter: { amount: 300, tries: 4,  label: 'Bundle 1 — 4 Tries',  currency: 'gbp' },
+  bundle:  { amount: 599, tries: 15, label: 'Bundle 2 — 15 Tries', currency: 'gbp' },
+  pro:     { amount: 999, tries: 40, label: 'Bundle 3 — 40 Tries', currency: 'gbp' }
 };
 
 const CHALLENGE_PLANS = {
