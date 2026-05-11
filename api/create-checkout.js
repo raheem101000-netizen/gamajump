@@ -12,9 +12,9 @@ const PLANS = {
 };
 
 const CHALLENGE_PLANS = {
-  starter: { amount: 599,  tries: 10, label: '10K Challenge — 10 Tries', currency: 'gbp' },
-  bundle:  { amount: 1499, tries: 30, label: '10K Challenge — 30 Tries', currency: 'gbp' },
-  pro:     { amount: 2999, tries: 70, label: '10K Challenge — 70 Tries', currency: 'gbp' }
+  starter: { amount: 599,  tries: 10, label: '5K Challenge — 10 Tries', currency: 'gbp' },
+  bundle:  { amount: 1499, tries: 30, label: '5K Challenge — 30 Tries', currency: 'gbp' },
+  pro:     { amount: 2999, tries: 70, label: '5K Challenge — 70 Tries', currency: 'gbp' }
 };
 
 module.exports = async function handler(req, res) {
@@ -56,7 +56,7 @@ module.exports = async function handler(req, res) {
           product_data: {
             name: planConfig.label,
             description: mode === 'challenge'
-              ? `Complete all 8 rounds to win $10,000`
+              ? `Complete all 8 rounds to win $5,000`
               : `Weekly Top 5 Leaderboard — Top 5 players win prizes every Monday`,
           },
           unit_amount: finalAmount,
