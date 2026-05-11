@@ -6,15 +6,15 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, {
 const PARTNER_CODES = ['REMOVED'];
 
 const PLANS = {
-  starter: { amount: 300, tries: 4,  label: 'Bundle 1 — 4 Tries',  currency: 'gbp' },
-  bundle:  { amount: 599, tries: 15, label: 'Bundle 2 — 15 Tries', currency: 'gbp' },
-  pro:     { amount: 999, tries: 40, label: 'Bundle 3 — 40 Tries', currency: 'gbp' }
+  starter: { amount: 299,  tries: 4,  label: 'Bundle 1 — 4 Tries',  currency: 'usd' },
+  bundle:  { amount: 699,  tries: 15, label: 'Bundle 2 — 15 Tries', currency: 'usd' },
+  pro:     { amount: 1199, tries: 40, label: 'Bundle 3 — 40 Tries', currency: 'usd' }
 };
 
 const CHALLENGE_PLANS = {
-  starter: { amount: 599,  tries: 10, label: '5K Challenge — 10 Tries', currency: 'gbp' },
-  bundle:  { amount: 1499, tries: 30, label: '5K Challenge — 30 Tries', currency: 'gbp' },
-  pro:     { amount: 2999, tries: 70, label: '5K Challenge — 70 Tries', currency: 'gbp' }
+  starter: { amount: 699,  tries: 10, label: '5K Challenge — 10 Tries', currency: 'usd' },
+  bundle:  { amount: 1799, tries: 30, label: '5K Challenge — 30 Tries', currency: 'usd' },
+  pro:     { amount: 3499, tries: 70, label: '5K Challenge — 70 Tries', currency: 'usd' }
 };
 
 module.exports = async function handler(req, res) {

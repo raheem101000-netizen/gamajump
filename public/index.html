@@ -584,21 +584,21 @@
             <div class="bundle-option" id="ch-opt-starter" onclick="selectChallengeBundle('starter')">
               <div class="bundle-tries">10</div>
               <div class="bundle-tries-label">TRIES</div>
-              <div class="bundle-price">£5.99</div>
-              <div class="bundle-per-try">£0.60 / try</div>
+              <div class="bundle-price">$6.99</div>
+              <div class="bundle-per-try">$0.70 / try</div>
             </div>
             <div class="bundle-option" id="ch-opt-bundle" onclick="selectChallengeBundle('bundle')">
               <div class="bundle-tries">30</div>
               <div class="bundle-tries-label">TRIES</div>
-              <div class="bundle-price">£14.99</div>
-              <div class="bundle-per-try">£0.50 / try</div>
+              <div class="bundle-price">$17.99</div>
+              <div class="bundle-per-try">$0.60 / try</div>
             </div>
             <div class="bundle-option featured" id="ch-opt-pro" onclick="selectChallengeBundle('pro')">
               <div class="bundle-badge">BEST VALUE</div>
               <div class="bundle-tries">70</div>
               <div class="bundle-tries-label">TRIES</div>
-              <div class="bundle-price">£29.99</div>
-              <div class="bundle-per-try">£0.43 / try</div>
+              <div class="bundle-price">$34.99</div>
+              <div class="bundle-per-try">$0.50 / try</div>
             </div>
           </div>
         </div>
@@ -771,21 +771,21 @@
               <div class="bundle-option" id="opt-starter" onclick="selectBundle('starter')">
                 <div class="bundle-tries">4</div>
                 <div class="bundle-tries-label">TRIES</div>
-                <div class="bundle-price">£3.00</div>
-                <div class="bundle-per-try">£0.75 / try</div>
+                <div class="bundle-price">$2.99</div>
+                <div class="bundle-per-try">$0.75 / try</div>
               </div>
               <div class="bundle-option" id="opt-bundle" onclick="selectBundle('bundle')">
                 <div class="bundle-tries">15</div>
                 <div class="bundle-tries-label">TRIES</div>
-                <div class="bundle-price">£5.99</div>
-                <div class="bundle-per-try">£0.40 / try</div>
+                <div class="bundle-price">$6.99</div>
+                <div class="bundle-per-try">$0.47 / try</div>
               </div>
               <div class="bundle-option featured" id="opt-pro" onclick="selectBundle('pro')">
                 <div class="bundle-badge">BEST VALUE</div>
                 <div class="bundle-tries">40</div>
                 <div class="bundle-tries-label">TRIES</div>
-                <div class="bundle-price">£9.99</div>
-                <div class="bundle-per-try">£0.25 / try</div>
+                <div class="bundle-price">$11.99</div>
+                <div class="bundle-per-try">$0.30 / try</div>
               </div>
             </div>
           </div>
@@ -820,16 +820,16 @@
           <div class="bundle-grid">
             <div class="bundle-option">
               <div class="bundle-tries">4</div><div class="bundle-tries-label">TRIES</div>
-              <div class="bundle-price">£3.00</div><div class="bundle-per-try">£0.75 / try</div>
+              <div class="bundle-price">$2.99</div><div class="bundle-per-try">$0.75 / try</div>
             </div>
             <div class="bundle-option">
               <div class="bundle-tries">15</div><div class="bundle-tries-label">TRIES</div>
-              <div class="bundle-price">£5.99</div><div class="bundle-per-try">£0.40 / try</div>
+              <div class="bundle-price">$6.99</div><div class="bundle-per-try">$0.47 / try</div>
             </div>
             <div class="bundle-option featured">
               <div class="bundle-badge">BEST VALUE</div>
               <div class="bundle-tries">40</div><div class="bundle-tries-label">TRIES</div>
-              <div class="bundle-price">£9.99</div><div class="bundle-per-try">£0.25 / try</div>
+              <div class="bundle-price">$11.99</div><div class="bundle-per-try">$0.30 / try</div>
             </div>
           </div>
         </div>
@@ -881,15 +881,15 @@
   var PARTNER_CODES = ['REMOVED'];
 
   const PLANS = {
-    starter: { price: 300, tries: 4  },
-    bundle:  { price: 599, tries: 15 },
-    pro:     { price: 999, tries: 40 }
+    starter: { price: 299,  tries: 4  },
+    bundle:  { price: 699,  tries: 15 },
+    pro:     { price: 1199, tries: 40 }
   };
 
   const CHALLENGE_PLANS = {
-    starter: { price: 599,  tries: 10 },
-    bundle:  { price: 1499, tries: 30 },
-    pro:     { price: 2999, tries: 70 }
+    starter: { price: 699,  tries: 10 },
+    bundle:  { price: 1799, tries: 30 },
+    pro:     { price: 3499, tries: 70 }
   };
 
   // ── Weekly tab form ──
@@ -962,8 +962,8 @@
     var wkIsPartner   = PARTNER_CODES.indexOf(wkPartnerCode) !== -1;
     var wkAmount      = wkIsPartner ? Math.round(PLANS[selectedPlan].price * 0.9) : PLANS[selectedPlan].price;
 
-    mpTrack('Bundle Purchase Initiated', { bundle_id: selectedPlan, price: wkAmount / 100, currency: 'GBP', username: username, game_mode: 'leaderboard' });
-    if (window.ttq) { ttq.track('InitiateCheckout', { value: wkAmount / 100, currency: 'GBP' }); }
+    mpTrack('Bundle Purchase Initiated', { bundle_id: selectedPlan, price: wkAmount / 100, currency: 'USD', username: username, game_mode: 'leaderboard' });
+    if (window.ttq) { ttq.track('InitiateCheckout', { value: wkAmount / 100, currency: 'USD' }); }
 
     fetch('/api/create-checkout', {
       method: 'POST',
@@ -1059,8 +1059,8 @@
     var chIsPartner   = PARTNER_CODES.indexOf(chPartnerCode) !== -1;
     var chAmount      = chIsPartner ? Math.round(CHALLENGE_PLANS[selectedChallengePlan].price * 0.9) : CHALLENGE_PLANS[selectedChallengePlan].price;
 
-    mpTrack('Bundle Purchase Initiated', { bundle_id: selectedChallengePlan, price: chAmount / 100, currency: 'GBP', username: username, game_mode: 'challenge' });
-    if (window.ttq) { ttq.track('InitiateCheckout', { value: chAmount / 100, currency: 'GBP' }); }
+    mpTrack('Bundle Purchase Initiated', { bundle_id: selectedChallengePlan, price: chAmount / 100, currency: 'USD', username: username, game_mode: 'challenge' });
+    if (window.ttq) { ttq.track('InitiateCheckout', { value: chAmount / 100, currency: 'USD' }); }
 
     fetch('/api/create-checkout', {
       method: 'POST',
@@ -1087,11 +1087,11 @@
     this.value = this.value.toUpperCase().replace(/[^A-Z0-9_]/g, '');
   });
 
-  function _discountedGBP(pence, rate) {
-    return '£' + (Math.round(pence * (1 - rate)) / 100).toFixed(2);
+  function _discountedGBP(cents, rate) {
+    return '$' + (Math.round(cents * (1 - rate)) / 100).toFixed(2);
   }
-  function _discountedGBPPerTry(pence, tries, rate) {
-    return '£' + (Math.round(pence * (1 - rate)) / tries / 100).toFixed(2) + ' / try';
+  function _discountedGBPPerTry(cents, tries, rate) {
+    return '$' + (Math.round(cents * (1 - rate)) / tries / 100).toFixed(2) + ' / try';
   }
   function _discountedUSD(cents, rate) {
     return '$' + (Math.round(cents * (1 - rate)) / 100).toFixed(2);
@@ -1109,12 +1109,12 @@
     document.getElementById('ch-partner-promo-ok').style.display  = isValid ? 'block' : 'none';
     document.getElementById('ch-partner-promo-err').style.display = (hasInput && !isValid) ? 'block' : 'none';
     var r = isValid ? 0.1 : 0;
-    document.querySelector('#ch-opt-starter .bundle-price').textContent  = _discountedGBP(599, r);
-    document.querySelector('#ch-opt-starter .bundle-per-try').textContent = _discountedGBPPerTry(599, 10, r);
-    document.querySelector('#ch-opt-bundle .bundle-price').textContent   = _discountedGBP(1499, r);
-    document.querySelector('#ch-opt-bundle .bundle-per-try').textContent  = _discountedGBPPerTry(1499, 30, r);
-    document.querySelector('#ch-opt-pro .bundle-price').textContent      = _discountedGBP(2999, r);
-    document.querySelector('#ch-opt-pro .bundle-per-try').textContent     = _discountedGBPPerTry(2999, 70, r);
+    document.querySelector('#ch-opt-starter .bundle-price').textContent  = _discountedUSD(699, r);
+    document.querySelector('#ch-opt-starter .bundle-per-try').textContent = _discountedUSDPerTry(699, 10, r);
+    document.querySelector('#ch-opt-bundle .bundle-price').textContent   = _discountedUSD(1799, r);
+    document.querySelector('#ch-opt-bundle .bundle-per-try').textContent  = _discountedUSDPerTry(1799, 30, r);
+    document.querySelector('#ch-opt-pro .bundle-price').textContent      = _discountedUSD(3499, r);
+    document.querySelector('#ch-opt-pro .bundle-per-try').textContent     = _discountedUSDPerTry(3499, 70, r);
   }
 
   function checkWeeklyPartnerPromo() {
@@ -1126,12 +1126,12 @@
     document.getElementById('wk-partner-promo-ok').style.display  = isValid ? 'block' : 'none';
     document.getElementById('wk-partner-promo-err').style.display = (hasInput && !isValid) ? 'block' : 'none';
     var r = isValid ? 0.1 : 0;
-    document.querySelector('#opt-starter .bundle-price').textContent  = _discountedGBP(300, r);
-    document.querySelector('#opt-starter .bundle-per-try').textContent = _discountedGBPPerTry(300, 4, r);
-    document.querySelector('#opt-bundle .bundle-price').textContent   = _discountedGBP(599, r);
-    document.querySelector('#opt-bundle .bundle-per-try').textContent  = _discountedGBPPerTry(599, 15, r);
-    document.querySelector('#opt-pro .bundle-price').textContent      = _discountedGBP(999, r);
-    document.querySelector('#opt-pro .bundle-per-try').textContent     = _discountedGBPPerTry(999, 40, r);
+    document.querySelector('#opt-starter .bundle-price').textContent  = _discountedUSD(299, r);
+    document.querySelector('#opt-starter .bundle-per-try').textContent = _discountedUSDPerTry(299, 4, r);
+    document.querySelector('#opt-bundle .bundle-price').textContent   = _discountedUSD(699, r);
+    document.querySelector('#opt-bundle .bundle-per-try').textContent  = _discountedUSDPerTry(699, 15, r);
+    document.querySelector('#opt-pro .bundle-price').textContent      = _discountedUSD(1199, r);
+    document.querySelector('#opt-pro .bundle-per-try').textContent     = _discountedUSDPerTry(1199, 40, r);
   }
 </script>
 
