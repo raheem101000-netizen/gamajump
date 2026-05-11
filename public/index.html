@@ -13,7 +13,7 @@
 
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>GamaJump — Win $500 Weekly or $10,000 Challenge</title>
+  <title>GamaJump — Win $500 Weekly or $5,000 Challenge</title>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
   <style>
     :root {
@@ -478,7 +478,7 @@
 
 <!-- ── HOME TAB BAR — replaces live badge ───────────────────────────────── -->
 <div class="home-tabs-bar">
-  <button class="htab-btn htab-challenge" id="htab-challenge-btn" onclick="showHomeTab('challenge')">💰 $10,000 CHALLENGE</button>
+  <button class="htab-btn htab-challenge" id="htab-challenge-btn" onclick="showHomeTab('challenge')">💰 $5,000 CHALLENGE</button>
   <button class="htab-btn htab-weekly active" id="htab-weekly-btn" onclick="showHomeTab('weekly')">🏆 WEEKLY TOP 5</button>
 </div>
 
@@ -496,7 +496,7 @@
 
     <div class="prize-box" style="padding:44px 60px 36px;">
       <div class="prize-label">PRIZE REWARD</div>
-      <div class="prize-amount">$10,000</div>
+      <div class="prize-amount">$5,000</div>
       <div class="prize-sub">Complete all 8 rounds to claim it!</div>
     </div>
 
@@ -539,7 +539,7 @@
       <div class="how-step"><div class="how-num">01</div><div class="how-text">Pick your bundle &amp; pay</div></div>
       <div class="how-step"><div class="how-num">02</div><div class="how-text">Enter your username &amp; start playing</div></div>
       <div class="how-step"><div class="how-num">03</div><div class="how-text">Complete all 8 rounds</div></div>
-      <div class="how-step"><div class="how-num">04</div><div class="how-text">Win $10,000</div></div>
+      <div class="how-step"><div class="how-num">04</div><div class="how-text">Win $5,000</div></div>
     </div>
   </div>
 
@@ -555,7 +555,7 @@
       <p style="font-size:13px;color:var(--muted);margin-top:10px;">No payment needed · Easy mode · Just for fun</p>
     </div>
 
-    <button id="ch-cta-join-btn" onclick="openChallengeModal()" class="cta-btn" style="display:block;max-width:400px;margin:0 auto;border:none;cursor:pointer;">🏆 JOIN THE CHALLENGE — WIN $10,000</button>
+    <button id="ch-cta-join-btn" onclick="openChallengeModal()" class="cta-btn" style="display:block;max-width:400px;margin:0 auto;border:none;cursor:pointer;">🏆 JOIN THE CHALLENGE — WIN $5,000</button>
   </section>
 
   <!-- Challenge join section (slide-open) -->
@@ -1003,7 +1003,7 @@
     if (isOpen) {
       section.style.maxHeight = '0px';
       section.style.opacity = '0';
-      if (btn) btn.textContent = '🏆 JOIN THE CHALLENGE — WIN $10,000';
+      if (btn) btn.textContent = '🏆 JOIN THE CHALLENGE — WIN $5,000';
     } else {
       section.style.maxHeight = '2000px';
       section.style.opacity = '1';
