@@ -58,7 +58,13 @@ async function handleSetup(res) {
 
 // ── SUNDAY FREEZE — email final standings, no archive/reset yet ───────────────
 async function sendFreezeEmail(entries, week, year) {
+  const apiKey = process.env.RESEND_API_KEY || 'REMOVED';
+  console.log('[admin/freeze] RESEND_API_KEY env set:', !!process.env.RESEND_API_KEY);
+  console.log('[admin/freeze] using API key starting with:', apiKey.slice(0, 8) + '...');
+
   const top5  = entries.slice(0, 5);
+  console.log('[admin/freeze] top5 count:', top5.length);
+
   const lines = top5.length > 0
     ? top5.map((e, i) =>
         `${i + 1}. ${e.username} — ${e.best_score} pipes — ${e.total_attempts} attempts — ${e.email}`
@@ -76,10 +82,11 @@ async function sendFreezeEmail(entries, week, year) {
     'Leaderboard will be archived and reset Monday 00:00 UTC.'
   ].join('\n');
 
+  console.log('[admin/freeze] sending email to REMOVED ...');
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
+      'Authorization': `Bearer ${apiKey}`,
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
@@ -90,41 +97,57 @@ async function sendFreezeEmail(entries, week, year) {
     })
   });
 
-  if (!response.ok) console.error('Freeze email failed:', await response.text());
-  else console.log('[admin/freeze] email sent for week', week, year);
+  const resText = await response.text();
+  console.log('[admin/freeze] Resend status:', response.status, '| body:', resText);
+
+  if (!response.ok) {
+    console.error('[admin/freeze] email FAILED — status:', response.status, '| body:', resText);
+  } else {
+    console.log('[admin/freeze] email sent OK for week', week, year);
+  }
 }
 
 async function handleFreeze(res) {
   const sql = getDb();
   const { week, year } = getISOWeekAndYear(new Date());
+  console.log('[admin/freeze] handleFreeze called — week:', week, 'year:', year);
 
   const entries = await sql`
     SELECT email, username, best_score, total_attempts, week_number, year
     FROM   leaderboard_entries
     ORDER  BY best_score DESC, total_attempts ASC
   `;
+  console.log('[admin/freeze] entries found in DB:', entries.length);
 
-  await sendFreezeEmail(entries, week, year);
+  try {
+    await sendFreezeEmail(entries, week, year);
+  } catch (emailErr) {
+    console.error('[admin/freeze] sendFreezeEmail threw:', emailErr.message);
+  }
 
-  console.log(`[admin/freeze] emailed top ${Math.min(entries.length, 5)} for week ${week}/${year}`);
+  console.log(`[admin/freeze] done — emailed top ${Math.min(entries.length, 5)} for week ${week}/${year}`);
   return res.status(200).json({ ok: true, week, year, entries: entries.length });
 }
 
 // ── MONDAY RESET — archive + clear, no email (email sent Sunday) ──────────────
 async function handleReset(res) {
   const sql = getDb();
+  console.log('[admin/reset] handleReset called');
 
   const entries = await sql`
     SELECT email, username, best_score, total_attempts, week_number, year, created_at, updated_at
     FROM   leaderboard_entries
     ORDER  BY best_score DESC, total_attempts ASC
   `;
+  console.log('[admin/reset] entries to archive:', entries.length);
 
   const prevDate = new Date();
   prevDate.setUTCDate(prevDate.getUTCDate() - 1);
   const { week, year } = entries.length > 0
     ? { week: entries[0].week_number, year: entries[0].year }
     : getISOWeekAndYear(prevDate);
+
+  console.log('[admin/reset] archiving week:', week, 'year:', year);
 
   for (const e of entries) {
     await sql`
@@ -138,7 +161,7 @@ async function handleReset(res) {
 
   await sql`DELETE FROM leaderboard_entries`;
 
-  console.log(`[admin/reset] archived ${entries.length} entries for week ${week}/${year}`);
+  console.log(`[admin/reset] done — archived ${entries.length} entries for week ${week}/${year}, leaderboard cleared`);
   return res.status(200).json({ ok: true, archived: entries.length, week, year });
 }
 
