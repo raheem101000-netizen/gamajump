@@ -2,6 +2,7 @@
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const nodemailer = require('nodemailer');
 const https = require('https');
+const { getDb } = require('./db');
 
 // Send event to Mixpanel server-side (most reliable — fires even if browser closed)
 function mixpanelTrack(eventName, properties) {
@@ -66,6 +67,21 @@ module.exports = async function handler(req, res) {
       const distinctId    = customerEmail;
 
       console.log(`✅ Payment confirmed: ${username} — ${plan} — ${tries} tries`);
+
+      // ── Record promo code sale if a partner code was used ─────────────────
+      const promoCode = session.metadata.promo_code || '';
+      if (promoCode) {
+        try {
+          const sql = getDb();
+          await sql`
+            INSERT INTO promo_code_sales (promo_code, email, bundle, amount, currency, stripe_session_id)
+            VALUES (${promoCode}, ${customerEmail}, ${plan}, ${amount}, ${session.currency || 'usd'}, ${sessionId})
+          `;
+          console.log(`[webhook] promo_code_sale saved: ${promoCode} — ${customerEmail} — ${amount} ${session.currency}`);
+        } catch (dbErr) {
+          console.error('[webhook] promo_code_sale insert failed:', dbErr.message);
+        }
+      }
 
       // ── Merge duplicate customers by email ────────────────────────────────
       // Stripe creates a new customer each time — we find existing ones by email

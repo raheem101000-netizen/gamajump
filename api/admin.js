@@ -39,6 +39,19 @@ async function handleSetup(res) {
   `;
 
   await sql`
+    CREATE TABLE IF NOT EXISTS promo_code_sales (
+      id                SERIAL PRIMARY KEY,
+      promo_code        VARCHAR(50)  NOT NULL,
+      email             VARCHAR(255),
+      bundle            VARCHAR(50),
+      amount            INTEGER      NOT NULL,
+      currency          VARCHAR(10)  NOT NULL DEFAULT 'usd',
+      stripe_session_id VARCHAR(255),
+      created_at        TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    )
+  `;
+
+  await sql`
     CREATE TABLE IF NOT EXISTS leaderboard_archive (
       id             SERIAL PRIMARY KEY,
       email          VARCHAR(255) NOT NULL,
@@ -166,6 +179,29 @@ async function handleReset(res) {
   return res.status(200).json({ ok: true, archived: entries.length, week, year });
 }
 
+// ── PROMO CODE STATS ──────────────────────────────────────────────────────────
+async function handlePromoStats(res) {
+  const sql = getDb();
+
+  const sales = await sql`
+    SELECT promo_code, email, bundle, amount, currency, stripe_session_id, created_at
+    FROM   promo_code_sales
+    ORDER  BY created_at DESC
+  `;
+
+  const summary = {};
+  for (const s of sales) {
+    if (!summary[s.promo_code]) {
+      summary[s.promo_code] = { total_sales: 0, total_revenue_cents: 0, currency: s.currency };
+    }
+    summary[s.promo_code].total_sales += 1;
+    summary[s.promo_code].total_revenue_cents += s.amount;
+  }
+
+  console.log(`[admin/promo-stats] ${sales.length} promo sales found`);
+  return res.status(200).json({ summary, sales });
+}
+
 // ── MAIN HANDLER ──────────────────────────────────────────────────────────────
 module.exports = async function handler(req, res) {
   console.log('[admin] request — method:', req.method, '| action:', req.query.action);
@@ -173,10 +209,11 @@ module.exports = async function handler(req, res) {
 
   try {
     const action = req.query.action;
-    if (action === 'setup')  return await handleSetup(res);
-    if (action === 'freeze') return await handleFreeze(res);
-    if (action === 'reset')  return await handleReset(res);
-    return res.status(400).json({ error: 'Unknown action. Use action=setup, action=freeze, or action=reset' });
+    if (action === 'setup')       return await handleSetup(res);
+    if (action === 'freeze')      return await handleFreeze(res);
+    if (action === 'reset')       return await handleReset(res);
+    if (action === 'promo-stats') return await handlePromoStats(res);
+    return res.status(400).json({ error: 'Unknown action. Use action=setup, action=freeze, action=reset, or action=promo-stats' });
   } catch (err) {
     console.error('admin error:', err);
     return res.status(500).json({ error: err.message });
