@@ -11,6 +11,10 @@
     {
       "path": "/api/admin?action=reset&secret=YOUR_SETUP_SECRET",
       "schedule": "0 0 * * 1"
+    },
+    {
+      "path": "/api/admin?action=promo-monthly-email&secret=YOUR_SETUP_SECRET",
+      "schedule": "0 9 1 * *"
     }
   ]
 }

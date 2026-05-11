@@ -202,6 +202,122 @@ async function handlePromoStats(res) {
   return res.status(200).json({ summary, sales });
 }
 
+// ── PROMO MONTHLY QUERY ───────────────────────────────────────────────────────
+async function handlePromoMonthly(req, res) {
+  const sql   = getDb();
+  const month = parseInt(req.query.month);
+  const year  = parseInt(req.query.year);
+
+  if (!month || !year || month < 1 || month > 12) {
+    return res.status(400).json({ error: 'Provide ?month=5&year=2026' });
+  }
+
+  const sales = await sql`
+    SELECT promo_code, email, bundle, amount, currency, stripe_session_id, created_at
+    FROM   promo_code_sales
+    WHERE  EXTRACT(MONTH FROM created_at) = ${month}
+      AND  EXTRACT(YEAR  FROM created_at) = ${year}
+    ORDER  BY created_at DESC
+  `;
+
+  const summary = {};
+  let grandTotal = 0;
+  for (const s of sales) {
+    if (!summary[s.promo_code]) {
+      summary[s.promo_code] = { total_sales: 0, total_revenue_cents: 0, currency: s.currency };
+    }
+    summary[s.promo_code].total_sales         += 1;
+    summary[s.promo_code].total_revenue_cents += s.amount;
+    grandTotal += s.amount;
+  }
+
+  console.log(`[admin/promo-monthly] month=${month} year=${year} — ${sales.length} sales, grand_total=${grandTotal}`);
+  return res.status(200).json({ month, year, summary, grand_total_cents: grandTotal, sales });
+}
+
+// ── PROMO MONTHLY EMAIL ───────────────────────────────────────────────────────
+const MONTH_NAMES = ['January','February','March','April','May','June',
+                     'July','August','September','October','November','December'];
+
+async function handlePromoMonthlyEmail(res) {
+  const sql = getDb();
+
+  // Always report on the previous calendar month
+  const now   = new Date();
+  const month = now.getUTCMonth() === 0 ? 12 : now.getUTCMonth(); // 1-indexed
+  const year  = now.getUTCMonth() === 0 ? now.getUTCFullYear() - 1 : now.getUTCFullYear();
+  const monthName = MONTH_NAMES[month - 1];
+
+  console.log(`[admin/promo-monthly-email] reporting for ${monthName} ${year}`);
+
+  const sales = await sql`
+    SELECT promo_code, email, bundle, amount, currency, stripe_session_id, created_at
+    FROM   promo_code_sales
+    WHERE  EXTRACT(MONTH FROM created_at) = ${month}
+      AND  EXTRACT(YEAR  FROM created_at) = ${year}
+    ORDER  BY created_at DESC
+  `;
+  console.log(`[admin/promo-monthly-email] ${sales.length} sales found`);
+
+  const summary = {};
+  let grandTotal = 0;
+  for (const s of sales) {
+    if (!summary[s.promo_code]) {
+      summary[s.promo_code] = { total_sales: 0, total_revenue_cents: 0 };
+    }
+    summary[s.promo_code].total_sales         += 1;
+    summary[s.promo_code].total_revenue_cents += s.amount;
+    grandTotal += s.amount;
+  }
+
+  const summaryLines = Object.entries(summary).map(([code, d]) =>
+    `${code}: ${d.total_sales} sale${d.total_sales !== 1 ? 's' : ''} — $${(d.total_revenue_cents / 100).toFixed(2)}`
+  ).join('\n') || 'None';
+
+  const saleLines = sales.length === 0
+    ? 'No promo code sales this month.'
+    : ['CODE | EMAIL | BUNDLE | AMOUNT | DATE',
+       ...sales.map(s =>
+         `${s.promo_code} | ${s.email} | ${s.bundle} | $${(s.amount / 100).toFixed(2)} | ${new Date(s.created_at).toISOString().slice(0, 10)}`
+       )].join('\n');
+
+  const body = [
+    `GamaJump — Promo Code Sales Report — ${monthName} ${year}`,
+    '',
+    '── SUMMARY BY CODE ──',
+    summaryLines,
+    '',
+    `Grand Total: $${(grandTotal / 100).toFixed(2)} from ${sales.length} sale${sales.length !== 1 ? 's' : ''}`,
+    '',
+    '── ALL SALES ──',
+    saleLines
+  ].join('\n');
+
+  const apiKey = process.env.RESEND_API_KEY || 'REMOVED';
+  console.log('[admin/promo-monthly-email] sending email to REMOVED...');
+
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: 'GamaJump <onboarding@resend.dev>',
+      to:   'REMOVED',
+      subject: `GamaJump — Promo Code Sales Report — ${monthName} ${year}`,
+      text: body
+    })
+  });
+
+  const resText = await response.text();
+  console.log('[admin/promo-monthly-email] Resend status:', response.status, '| body:', resText);
+  if (!response.ok) {
+    console.error('[admin/promo-monthly-email] email FAILED:', resText);
+  } else {
+    console.log('[admin/promo-monthly-email] email sent OK');
+  }
+
+  return res.status(200).json({ ok: true, month, year, month_name: monthName, sales: sales.length, grand_total_cents: grandTotal });
+}
+
 // ── MAIN HANDLER ──────────────────────────────────────────────────────────────
 module.exports = async function handler(req, res) {
   console.log('[admin] request — method:', req.method, '| action:', req.query.action);
@@ -209,11 +325,13 @@ module.exports = async function handler(req, res) {
 
   try {
     const action = req.query.action;
-    if (action === 'setup')       return await handleSetup(res);
-    if (action === 'freeze')      return await handleFreeze(res);
-    if (action === 'reset')       return await handleReset(res);
-    if (action === 'promo-stats') return await handlePromoStats(res);
-    return res.status(400).json({ error: 'Unknown action. Use action=setup, action=freeze, action=reset, or action=promo-stats' });
+    if (action === 'setup')               return await handleSetup(res);
+    if (action === 'freeze')              return await handleFreeze(res);
+    if (action === 'reset')               return await handleReset(res);
+    if (action === 'promo-stats')         return await handlePromoStats(res);
+    if (action === 'promo-monthly')       return await handlePromoMonthly(req, res);
+    if (action === 'promo-monthly-email') return await handlePromoMonthlyEmail(res);
+    return res.status(400).json({ error: 'Unknown action. Use: setup, freeze, reset, promo-stats, promo-monthly, promo-monthly-email' });
   } catch (err) {
     console.error('admin error:', err);
     return res.status(500).json({ error: err.message });

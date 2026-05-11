@@ -2,6 +2,7 @@
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, {
   apiVersion: '2024-06-20'
 });
+const { getDb } = require('./db');
 
 const PARTNER_CODES = ['REMOVED'];
 
@@ -88,6 +89,21 @@ module.exports = async function handler(req, res) {
     }
 
     const session = await stripe.checkout.sessions.create(sessionParams);
+
+    // Record promo code sale immediately — webhook is unreliable (Vercel parses raw body)
+    if (isPartner) {
+      try {
+        const sql = getDb();
+        const promoCode = String(partnerCode).toUpperCase();
+        await sql`
+          INSERT INTO promo_code_sales (promo_code, email, bundle, amount, currency, stripe_session_id)
+          VALUES (${promoCode}, ${email || ''}, ${plan}, ${finalAmount}, ${planConfig.currency}, ${session.id})
+        `;
+        console.log(`[create-checkout] promo_code_sale saved: ${promoCode} — ${email} — ${finalAmount} ${planConfig.currency} — ${session.id}`);
+      } catch (dbErr) {
+        console.error('[create-checkout] promo_code_sale insert failed:', dbErr.message);
+      }
+    }
 
     return res.status(200).json({ url: session.url });
 

@@ -69,15 +69,21 @@ module.exports = async function handler(req, res) {
       console.log(`✅ Payment confirmed: ${username} — ${plan} — ${tries} tries`);
 
       // ── Record promo code sale if a partner code was used ─────────────────
+      // Primary insert is in create-checkout.js; this is a fallback for any missed sessions
       const promoCode = session.metadata.promo_code || '';
       if (promoCode) {
         try {
           const sql = getDb();
-          await sql`
-            INSERT INTO promo_code_sales (promo_code, email, bundle, amount, currency, stripe_session_id)
-            VALUES (${promoCode}, ${customerEmail}, ${plan}, ${amount}, ${session.currency || 'usd'}, ${sessionId})
-          `;
-          console.log(`[webhook] promo_code_sale saved: ${promoCode} — ${customerEmail} — ${amount} ${session.currency}`);
+          const existing = await sql`SELECT id FROM promo_code_sales WHERE stripe_session_id = ${sessionId} LIMIT 1`;
+          if (existing.length === 0) {
+            await sql`
+              INSERT INTO promo_code_sales (promo_code, email, bundle, amount, currency, stripe_session_id)
+              VALUES (${promoCode}, ${customerEmail}, ${plan}, ${amount}, ${session.currency || 'usd'}, ${sessionId})
+            `;
+            console.log(`[webhook] promo_code_sale saved: ${promoCode} — ${customerEmail} — ${amount} ${session.currency}`);
+          } else {
+            console.log(`[webhook] promo_code_sale already exists for session ${sessionId}, skipping`);
+          }
         } catch (dbErr) {
           console.error('[webhook] promo_code_sale insert failed:', dbErr.message);
         }
