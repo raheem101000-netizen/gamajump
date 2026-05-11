@@ -115,9 +115,10 @@ async function handleFreeze(res) {
   const entries = await sql`
     SELECT email, username, best_score, total_attempts, week_number, year
     FROM   leaderboard_entries
+    WHERE  week_number = ${week} AND year = ${year}
     ORDER  BY best_score DESC, total_attempts ASC
   `;
-  console.log('[admin/freeze] entries found in DB:', entries.length);
+  console.log('[admin/freeze] entries found for week', week, '/', year, ':', entries.length);
 
   try {
     await sendFreezeEmail(entries, week, year);
