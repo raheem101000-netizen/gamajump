@@ -781,6 +781,7 @@ var pipesPassedThisRound = 0;
 var pipeheight = ROUND_GAPS[0];
 
 var _isChallenge = false;  // set from URL ?mode=challenge
+var _ceilingFrames = 0;   // cooldown counter: blocks jump for N frames after ceiling contact (paid leaderboard only)
 
 var replayclickable = false;
 
@@ -1194,10 +1195,14 @@ function gameloop() {
    velocity += gravity;
    position += velocity;
 
+   // Decay ceiling cooldown each frame
+   if (_ceilingFrames > 0) _ceilingFrames--;
+
    // Clamp to ceiling before rendering — prevents bird sticking when jump is spammed
    if (position < 0) {
       position = 0;
       if (velocity < 0) velocity = 0;
+      if (!_mpIsDemo && !_isChallenge) _ceilingFrames = 8;
    }
 
    //update the player
@@ -1242,6 +1247,7 @@ function gameloop() {
    if(boxtop <= (ceiling.offset().top + ceiling.height())) {
       position = 0;
       if (velocity < 0) velocity = 0; // only kill upward momentum — gravity will pull bird away next frame
+      if (!_mpIsDemo && !_isChallenge) _ceilingFrames = 8;
    }
 
    //we can't go any further without a pipe
@@ -1376,6 +1382,8 @@ function playerJump()
 {
    // Bird is clamped to ceiling — discard jump so gravity can pull it away in one frame
    if (position <= 0) return;
+   // In paid leaderboard mode, block jumps for 8 frames after ceiling contact so bird falls clear
+   if (!_mpIsDemo && !_isChallenge && _ceilingFrames > 0) return;
    velocity = jump;
    //play jump sound
    soundJump.stop();
