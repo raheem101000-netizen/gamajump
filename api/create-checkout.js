@@ -76,7 +76,8 @@ module.exports = async function handler(req, res) {
         bundle_price:  String(finalAmount),
         plan:          plan,
         promo_code:       isPartner ? String(partnerCode).toUpperCase() : '',
-        discount_applied: isPartner ? '10%' : ''
+        discount_applied: isPartner ? '10%' : '',
+        game_mode:        mode === 'challenge' ? 'Challenge Mode' : 'Weekly Leaderboard'
       }
     };
 
