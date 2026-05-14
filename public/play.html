@@ -1241,7 +1241,7 @@ function gameloop() {
    var ceiling = $("#ceiling");
    if(boxtop <= (ceiling.offset().top + ceiling.height())) {
       position = 0;
-      velocity = 0; // reset velocity so no hard fall after ceiling hit
+      if (velocity < 0) velocity = 0; // only kill upward momentum — gravity will pull bird away next frame
    }
 
    //we can't go any further without a pipe
