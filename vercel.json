@@ -5,15 +5,15 @@
   ],
   "crons": [
     {
-      "path": "/api/admin?action=freeze&secret=YOUR_SETUP_SECRET",
+      "path": "/api/admin?action=freeze",
       "schedule": "0 0 * * 0"
     },
     {
-      "path": "/api/admin?action=reset&secret=YOUR_SETUP_SECRET",
+      "path": "/api/admin?action=reset",
       "schedule": "0 0 * * 1"
     },
     {
-      "path": "/api/admin?action=promo-monthly-email&secret=YOUR_SETUP_SECRET",
+      "path": "/api/admin?action=promo-monthly-email",
       "schedule": "0 9 1 * *"
     }
   ]
