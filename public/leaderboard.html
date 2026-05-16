@@ -322,7 +322,25 @@ function escHtml(s) {
     el.innerHTML = html;
   }
 
+  function isMonday() {
+    return new Date().getDay() === 1;
+  }
+
+  function showMondayState() {
+    var banner = document.getElementById('lb-frozen-banner');
+    if (banner) {
+      banner.textContent = '🔄 COMPETITION CLOSED — NEW WEEK STARTING — BE THE FIRST ON THE BOARD';
+      banner.classList.add('visible');
+    }
+    var el = document.getElementById('lb-entries');
+    if (el) el.innerHTML = '<div class="lb-empty">No scores yet — be the first on the board</div>';
+  }
+
   function loadLeaderboard() {
+    if (isMonday()) {
+      showMondayState();
+      return;
+    }
     fetch('/api/leaderboard')
       .then(function(r) { return r.json(); })
       .then(function(data) {
@@ -339,21 +357,33 @@ function escHtml(s) {
   loadLeaderboard();
   setInterval(loadLeaderboard, 30000);
 
-  // Live countdown to next Sunday 00:00 in the visitor's local time
+  // Countdown: to next Monday midnight (the reset point)
   function updateLbCountdown() {
     var el = document.getElementById('lb-countdown');
     if (!el) return;
     var now = new Date();
     var day = now.getDay(); // 0=Sun … 6=Sat
-    var daysUntil = day === 0 ? 7 : 7 - day;
     var target = new Date(now);
-    target.setDate(now.getDate() + daysUntil);
-    target.setHours(0, 0, 0, 0);
-    var diff = target - now;
-    var d = Math.floor(diff / 86400000);
-    var h = Math.floor((diff % 86400000) / 3600000);
-    var m = Math.floor((diff % 3600000) / 60000);
-    el.textContent = 'Closes in ' + d + 'd ' + h + 'h ' + m + 'm';
+    if (day === 1) {
+      // Already Monday — count to next Monday midnight
+      target.setDate(now.getDate() + 7);
+      target.setHours(0, 0, 0, 0);
+      var diff = target - now;
+      var d = Math.floor(diff / 86400000);
+      var h = Math.floor((diff % 86400000) / 3600000);
+      var m = Math.floor((diff % 3600000) / 60000);
+      el.textContent = 'Next week in ' + d + 'd ' + h + 'h ' + m + 'm';
+    } else {
+      // Tue–Sun — count to next Monday midnight
+      var daysUntilMonday = day === 0 ? 1 : 8 - day;
+      target.setDate(now.getDate() + daysUntilMonday);
+      target.setHours(0, 0, 0, 0);
+      var diff = target - now;
+      var d = Math.floor(diff / 86400000);
+      var h = Math.floor((diff % 86400000) / 3600000);
+      var m = Math.floor((diff % 3600000) / 60000);
+      el.textContent = 'Closes in ' + d + 'd ' + h + 'h ' + m + 'm';
+    }
   }
   updateLbCountdown();
   setInterval(updateLbCountdown, 60000);
