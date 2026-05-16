@@ -75,11 +75,11 @@ async function sendFreezeEmail(entries, week, year) {
   console.log('[admin/freeze] RESEND_API_KEY env set:', !!process.env.RESEND_API_KEY);
   console.log('[admin/freeze] using API key starting with:', apiKey.slice(0, 8) + '...');
 
-  const top5  = entries.slice(0, 5);
-  console.log('[admin/freeze] top5 count:', top5.length);
+  const top6  = entries.slice(0, 6);
+  console.log('[admin/freeze] top6 count:', top6.length);
 
-  const lines = top5.length > 0
-    ? top5.map((e, i) =>
+  const lines = top6.length > 0
+    ? top6.map((e, i) =>
         `${i + 1}. ${e.username} — ${e.best_score} pipes — ${e.total_attempts} attempts — ${e.email}`
       ).join('\n')
     : 'No entries this week.';
