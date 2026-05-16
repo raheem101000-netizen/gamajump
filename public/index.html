@@ -1224,7 +1224,7 @@ function renderEntries(entries, maxCount, containerId) {
         console.log('[leaderboard] data received:', data);
         var banner = document.getElementById('lb-frozen-banner');
         if (banner) banner.classList.toggle('visible', !!data.frozen);
-        renderEntries(data.leaderboard || [], 5, 'lb-entries');
+        renderEntries(data.leaderboard || [], 6, 'lb-entries');
       })
       .catch(function(err) {
         console.error('[leaderboard] fetch error:', err);
