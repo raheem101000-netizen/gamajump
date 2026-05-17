@@ -1213,25 +1213,27 @@ function renderEntries(entries, maxCount, containerId) {
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   }
 
-  function isMonday() {
-    return new Date().getDay() === 1;
-  }
-
-  function showMondayState() {
-    var banner = document.getElementById('lb-frozen-banner');
-    if (banner) {
-      banner.textContent = '🔄 COMPETITION CLOSED — NEW WEEK STARTING — BE THE FIRST ON THE BOARD';
-      banner.classList.add('visible');
-    }
-    var el = document.getElementById('lb-entries');
-    if (el) el.innerHTML = '<div class="lb-empty">No scores yet — be the first on the board</div>';
+  // STATE 1 ACTIVE  — Mon 00:00 to Sun 00:00 (day 1–6, but Mon handled as RESET below)
+  // STATE 2 CLOSED  — Sun 00:00 to Mon 00:00 (day 0)
+  // STATE 3 RESET   — Mon 00:00, show empty board + fresh countdown (day 1)
+  function getWeekState() {
+    var day = new Date().getDay();
+    if (day === 0) return 'closed';
+    if (day === 1) return 'reset';
+    return 'active';
   }
 
   function loadLeaderboard() {
-    if (isMonday()) {
-      showMondayState();
+    var state = getWeekState();
+    var banner = document.getElementById('lb-frozen-banner');
+    var el = document.getElementById('lb-entries');
+
+    if (state === 'reset') {
+      if (banner) banner.classList.remove('visible');
+      if (el) el.innerHTML = '<div class="lb-empty">No scores yet — be the first on the board</div>';
       return;
     }
+
     console.log('[leaderboard] fetching /api/leaderboard...');
     fetch('/api/leaderboard')
       .then(function(r) {
@@ -1240,13 +1242,18 @@ function renderEntries(entries, maxCount, containerId) {
       })
       .then(function(data) {
         console.log('[leaderboard] data received:', data);
-        var banner = document.getElementById('lb-frozen-banner');
-        if (banner) banner.classList.toggle('visible', !!data.frozen);
+        if (state === 'closed') {
+          if (banner) {
+            banner.textContent = '🏆 COMPETITION CLOSED — WINNERS BEING DECIDED — RESETS MONDAY';
+            banner.classList.add('visible');
+          }
+        } else {
+          if (banner) banner.classList.remove('visible');
+        }
         renderEntries(data.leaderboard || [], 6, 'lb-entries');
       })
       .catch(function(err) {
         console.error('[leaderboard] fetch error:', err);
-        var el = document.getElementById('lb-entries');
         if (el) el.innerHTML = '<div class="lb-empty">No scores yet — be the first on the board</div>';
       });
   }
@@ -1255,33 +1262,26 @@ function renderEntries(entries, maxCount, containerId) {
   loadLeaderboard();
   setInterval(loadLeaderboard, 30000);
 
-  // Countdown: to next Monday midnight (the reset point)
+  // Countdown to next Sunday 00:00. Hidden (blank) during CLOSED state.
   function updateLbCountdown() {
     var el = document.getElementById('lb-countdown');
     if (!el) return;
-    var now = new Date();
-    var day = now.getDay(); // 0=Sun … 6=Sat
-    var target = new Date(now);
-    if (day === 1) {
-      // Already Monday — count to next Monday midnight
-      target.setDate(now.getDate() + 7);
-      target.setHours(0, 0, 0, 0);
-      var diff = target - now;
-      var d = Math.floor(diff / 86400000);
-      var h = Math.floor((diff % 86400000) / 3600000);
-      var m = Math.floor((diff % 3600000) / 60000);
-      el.textContent = 'Next week in ' + d + 'd ' + h + 'h ' + m + 'm';
-    } else {
-      // Tue–Sun — count to next Monday midnight
-      var daysUntilMonday = day === 0 ? 1 : 8 - day;
-      target.setDate(now.getDate() + daysUntilMonday);
-      target.setHours(0, 0, 0, 0);
-      var diff = target - now;
-      var d = Math.floor(diff / 86400000);
-      var h = Math.floor((diff % 86400000) / 3600000);
-      var m = Math.floor((diff % 3600000) / 60000);
-      el.textContent = 'Closes in ' + d + 'd ' + h + 'h ' + m + 'm';
+    var state = getWeekState();
+    if (state === 'closed') {
+      el.textContent = '';
+      return;
     }
+    var now = new Date();
+    var day = now.getDay(); // 1=Mon … 6=Sat (never 0 here)
+    var daysUntilSunday = 7 - day; // Mon→6, Tue→5, … Sat→1
+    var target = new Date(now);
+    target.setDate(now.getDate() + daysUntilSunday);
+    target.setHours(0, 0, 0, 0);
+    var diff = target - now;
+    var d = Math.floor(diff / 86400000);
+    var h = Math.floor((diff % 86400000) / 3600000);
+    var m = Math.floor((diff % 3600000) / 60000);
+    el.textContent = 'Closes in ' + d + 'd ' + h + 'h ' + m + 'm';
   }
   updateLbCountdown();
   setInterval(updateLbCountdown, 60000);
