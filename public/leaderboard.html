@@ -322,14 +322,20 @@ function escHtml(s) {
     el.innerHTML = html;
   }
 
-  // STATE 1 ACTIVE  — Mon 00:00 to Sun 00:00 (day 1–6, but Mon handled as RESET below)
+  // STATE 1 ACTIVE  — Tue 00:00 to Sun 00:00 (day 2–6)
   // STATE 2 CLOSED  — Sun 00:00 to Mon 00:00 (day 0)
-  // STATE 3 RESET   — Mon 00:00, show empty board + fresh countdown (day 1)
+  // STATE 3 RESET   — Mon 00:00 to Tue 00:00  (day 1)
   function getWeekState() {
-    var day = new Date().getDay();
-    if (day === 0) return 'closed';
-    if (day === 1) return 'reset';
-    return 'active';
+    var now  = new Date();
+    var day  = now.getDay();    // LOCAL day: 0=Sun,1=Mon,2=Tue…6=Sat
+    var hour = now.getHours();  // LOCAL hour 0-23
+    var min  = now.getMinutes();
+    console.log('[leaderboard] local datetime:', now.toString());
+    console.log('[leaderboard] local day:', day, '(0=Sun,1=Mon,2=Tue,3=Wed,4=Thu,5=Fri,6=Sat)');
+    console.log('[leaderboard] local time:', hour + ':' + (min < 10 ? '0' : '') + min);
+    var state = day === 0 ? 'closed' : day === 1 ? 'reset' : 'active';
+    console.log('[leaderboard] state:', state);
+    return state;
   }
 
   function loadLeaderboard() {
@@ -364,22 +370,28 @@ function escHtml(s) {
   loadLeaderboard();
   setInterval(loadLeaderboard, 30000);
 
-  // Countdown to next Sunday 00:00. Hidden (blank) during CLOSED state.
+  // Countdown to next Sunday 00:00 local time. Blank during CLOSED/RESET.
   function updateLbCountdown() {
     var el = document.getElementById('lb-countdown');
     if (!el) return;
     var state = getWeekState();
-    if (state === 'closed') {
+    if (state === 'closed' || state === 'reset') {
       el.textContent = '';
       return;
     }
+    // Active state: count down to the coming Sunday 00:00 in local time
     var now = new Date();
-    var day = now.getDay(); // 1=Mon … 6=Sat (never 0 here)
-    var daysUntilSunday = 7 - day; // Mon→6, Tue→5, … Sat→1
-    var target = new Date(now);
-    target.setDate(now.getDate() + daysUntilSunday);
-    target.setHours(0, 0, 0, 0);
+    var localDay = now.getDay(); // 2=Tue … 6=Sat in active state
+    var daysUntilSunday = 7 - localDay; // Tue→5, Wed→4, Thu→3, Fri→2, Sat→1
+    // Build target as local midnight this-coming Sunday
+    var target = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() + daysUntilSunday,
+      0, 0, 0, 0
+    );
     var diff = target - now;
+    console.log('[leaderboard] countdown target (local):', target.toString(), '| diff ms:', diff);
     var d = Math.floor(diff / 86400000);
     var h = Math.floor((diff % 86400000) / 3600000);
     var m = Math.floor((diff % 3600000) / 60000);
