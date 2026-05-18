@@ -656,7 +656,7 @@
   <section class="leaderboard-section" id="leaderboard">
     <div class="lb-header">
       <div class="lb-title">LIVE LEADERBOARD</div>
-      <div class="lb-countdown" id="lb-countdown"></div>
+      <div id="lb-countdown" style="font-family: monospace; color: #00e676; font-size: 12px; margin-top: 8px;"></div>
     </div>
     <div class="lb-frozen-banner" id="lb-frozen-banner">
       🏆 THIS WEEK'S COMPETITION IS CLOSED — WINNERS BEING DECIDED — RESETS MONDAY
@@ -1262,32 +1262,22 @@ function renderEntries(entries, maxCount, containerId) {
   loadLeaderboard();
   setInterval(loadLeaderboard, 30000);
 
-  // Countdown to next Sunday 00:00 local time.
   function updateLbCountdown() {
     var el = document.getElementById('lb-countdown');
     if (!el) return;
-    var state = getWeekState();
-    if (state === 'closed') {
+    var now = new Date();
+    var day = now.getDay();
+    if (day === 0) {
       el.textContent = 'COMPETITION CLOSED';
       return;
     }
-    if (state === 'reset') {
+    if (day === 1) {
       el.textContent = '';
       return;
     }
-    // Active state: count down to the coming Sunday 00:00 in local time
-    var now = new Date();
-    var localDay = now.getDay(); // 2=Tue … 6=Sat in active state
-    var daysUntilSunday = 7 - localDay; // Tue→5, Wed→4, Thu→3, Fri→2, Sat→1
-    // Build target as local midnight this-coming Sunday
-    var target = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate() + daysUntilSunday,
-      0, 0, 0, 0
-    );
+    var daysUntilSunday = 7 - day;
+    var target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysUntilSunday, 0, 0, 0, 0);
     var diff = target - now;
-    console.log('[leaderboard] countdown target (local):', target.toString(), '| diff ms:', diff);
     var d = Math.floor(diff / 86400000);
     var h = Math.floor((diff % 86400000) / 3600000);
     var m = Math.floor((diff % 3600000) / 60000);
