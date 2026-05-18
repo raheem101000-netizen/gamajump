@@ -34,12 +34,13 @@ async function handleScore(req, res) {
   try {
     const sql = getDb();
 
+    console.log('[leaderboard/score] inserting — week:', week, 'year:', year);
     await sql`
       INSERT INTO leaderboard_entries
         (email, username, best_score, total_attempts, week_number, year, created_at, updated_at)
       VALUES
         (${email}, ${username}, ${numScore}, 1, ${week}, ${year}, NOW(), NOW())
-      ON CONFLICT ON CONSTRAINT leaderboard_entries_email_week_year_unique DO UPDATE SET
+      ON CONFLICT (email) DO UPDATE SET
         username       = EXCLUDED.username,
         best_score     = GREATEST(leaderboard_entries.best_score, EXCLUDED.best_score),
         total_attempts = leaderboard_entries.total_attempts + 1,
@@ -47,6 +48,7 @@ async function handleScore(req, res) {
         year           = EXCLUDED.year,
         updated_at     = NOW()
     `;
+    console.log('[leaderboard/score] upsert OK');
 
     const top20 = await sql`
       SELECT username, best_score, total_attempts
@@ -55,10 +57,11 @@ async function handleScore(req, res) {
       ORDER  BY best_score DESC, total_attempts ASC
       LIMIT  20
     `;
+    console.log('[leaderboard/score] top20 count:', top20.length);
 
     return res.status(200).json({ ok: true, leaderboard: top20 });
   } catch (err) {
-    console.error('leaderboard score error:', err);
+    console.error('[leaderboard/score] DB error:', err.message, err.code);
     return res.status(500).json({ error: 'Failed to update score' });
   }
 }

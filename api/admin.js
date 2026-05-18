@@ -66,6 +66,28 @@ async function handleSetup(res) {
     )
   `;
 
+  // Migration: ensure compound unique constraint exists (the ON CONFLICT in leaderboard.js needs it)
+  try {
+    await sql`
+      DO $$
+      BEGIN
+        IF NOT EXISTS (
+          SELECT 1 FROM pg_constraint
+          WHERE conname = 'leaderboard_entries_email_week_year_unique'
+            AND conrelid = 'leaderboard_entries'::regclass
+        ) THEN
+          ALTER TABLE leaderboard_entries
+            ADD CONSTRAINT leaderboard_entries_email_week_year_unique
+            UNIQUE (email, week_number, year);
+        END IF;
+      END
+      $$
+    `;
+    console.log('[setup] compound unique constraint checked/applied');
+  } catch (migErr) {
+    console.error('[setup] migration warning:', migErr.message);
+  }
+
   return res.status(200).json({ ok: true, message: 'Tables created successfully' });
 }
 

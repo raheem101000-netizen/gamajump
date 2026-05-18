@@ -1512,6 +1512,10 @@ function playerDead() /* AC-HOOKED */
        method: 'POST',
        headers: { 'Content-Type': 'application/json' },
        body: JSON.stringify({ email: _mpEmail, username: _mpUsername, score: _scoreToPost })
+     }).then(function(r) {
+       return r.json().then(function(data) {
+         console.log('[playerDead] leaderboard POST status:', r.status, '| response:', data);
+       });
      }).catch(function(err){ console.log('[playerDead] fetch error:', err); });
    }
 
