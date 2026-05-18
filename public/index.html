@@ -1262,12 +1262,16 @@ function renderEntries(entries, maxCount, containerId) {
   loadLeaderboard();
   setInterval(loadLeaderboard, 30000);
 
-  // Countdown to next Sunday 00:00 local time. Blank during CLOSED/RESET.
+  // Countdown to next Sunday 00:00 local time.
   function updateLbCountdown() {
     var el = document.getElementById('lb-countdown');
     if (!el) return;
     var state = getWeekState();
-    if (state === 'closed' || state === 'reset') {
+    if (state === 'closed') {
+      el.textContent = 'COMPETITION CLOSED';
+      return;
+    }
+    if (state === 'reset') {
       el.textContent = '';
       return;
     }
