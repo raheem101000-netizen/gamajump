@@ -1271,10 +1271,7 @@ function renderEntries(entries, maxCount, containerId) {
       el.textContent = 'COMPETITION CLOSED';
       return;
     }
-    if (day === 1) {
-      el.textContent = '';
-      return;
-    }
+    // Mon–Sat: count down to coming Sunday 00:00 local time
     var daysUntilSunday = 7 - day;
     var target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysUntilSunday, 0, 0, 0, 0);
     var diff = target - now;

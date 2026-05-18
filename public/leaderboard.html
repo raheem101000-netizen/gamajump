@@ -377,10 +377,6 @@ function escHtml(s) {
       el.textContent = 'COMPETITION CLOSED';
       return;
     }
-    if (day === 1) {
-      el.textContent = '';
-      return;
-    }
     var daysUntilSunday = 7 - day;
     var target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysUntilSunday, 0, 0, 0, 0);
     var diff = target - now;
