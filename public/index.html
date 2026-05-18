@@ -626,21 +626,20 @@
   <!-- Hero -->
   <section class="hero">
     <h1><span class="hl">G A M A</span> &nbsp;J U M P</h1>
-    <p class="hero-sub">Compete weekly for $500. 6 winners paid every Monday.</p>
+    <p class="hero-sub">Compete weekly for $500. 5 winners paid every Monday.</p>
 
     <div class="prize-box" style="position:relative;overflow:hidden;padding:60px 60px 60px;">
       <div style="position:absolute;top:18px;right:-28px;background:#ffd700;color:#000;font-family:'Press Start 2P',monospace;font-size:8px;font-weight:bold;padding:5px 36px;transform:rotate(35deg);letter-spacing:2px;">WEEKLY</div>
       <div class="prize-label" style="margin-bottom:90px;margin-top:-40px;">THIS WEEK'S PRIZE</div>
       <div class="prize-amount" style="margin-bottom:60px;font-size:clamp(36px,8vw,72px);">$500</div>
       <hr style="border:none;border-top:1px solid rgba(255,214,0,0.15);margin-bottom:40px;">
-      <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:1px;margin-bottom:28px;">Top 6 players win every week</div>
+      <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:1px;margin-bottom:28px;">Top 5 players win every week</div>
       <div style="display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin-bottom:36px;">
         <div style="text-align:center;"><div style="font-family:'Press Start 2P',monospace;font-size:8px;color:rgba(255,214,0,0.5);margin-bottom:10px;">1ST</div><div style="font-family:'Press Start 2P',monospace;font-size:12px;color:#ffd700;">$500</div></div>
         <div style="text-align:center;"><div style="font-family:'Press Start 2P',monospace;font-size:8px;color:rgba(255,214,0,0.5);margin-bottom:10px;">2ND</div><div style="font-family:'Press Start 2P',monospace;font-size:12px;color:#ffd700;">$250</div></div>
         <div style="text-align:center;"><div style="font-family:'Press Start 2P',monospace;font-size:8px;color:rgba(255,214,0,0.5);margin-bottom:10px;">3RD</div><div style="font-family:'Press Start 2P',monospace;font-size:12px;color:#ffd700;">$150</div></div>
         <div style="text-align:center;"><div style="font-family:'Press Start 2P',monospace;font-size:8px;color:rgba(255,214,0,0.5);margin-bottom:10px;">4TH</div><div style="font-family:'Press Start 2P',monospace;font-size:12px;color:#ffd700;">$75</div></div>
-        <div style="text-align:center;"><div style="font-family:'Press Start 2P',monospace;font-size:8px;color:rgba(255,214,0,0.5);margin-bottom:10px;">5TH</div><div style="font-family:'Press Start 2P',monospace;font-size:12px;color:#ffd700;">$50</div></div>
-        <div style="text-align:center;"><div style="font-family:'Press Start 2P',monospace;font-size:8px;color:rgba(255,214,0,0.5);margin-bottom:10px;">6TH</div><div style="font-family:'Press Start 2P',monospace;font-size:12px;color:#ffd700;">$25</div></div>
+        <div style="text-align:center;"><div style="font-family:'Press Start 2P',monospace;font-size:8px;color:rgba(255,214,0,0.5);margin-bottom:10px;">5TH</div><div style="font-family:'Press Start 2P',monospace;font-size:12px;color:#ffd700;">$25</div></div>
       </div>
       <div class="prize-cta-text" style="font-family:'Press Start 2P',monospace;font-size:9px;color:rgba(0,230,118,0.6);letter-spacing:1px;"><span>Enter now</span><span class="prize-sep"> · </span><span>Compete on the live leaderboard</span></div>
     </div>
@@ -1185,7 +1184,7 @@
 
 <!-- ── LEADERBOARD LIVE DATA ──────────────────────────────────────────────── -->
 <script>
-  var WEEKLY_PRIZES = ['$500', '$250', '$150', '$75', '$50', '$25'];
+  var WEEKLY_PRIZES = ['$500', '$250', '$150', '$75', '$25'];
 
 function renderEntries(entries, maxCount, containerId) {
     var el = document.getElementById(containerId);
@@ -1251,7 +1250,7 @@ function renderEntries(entries, maxCount, containerId) {
         } else {
           if (banner) banner.classList.remove('visible');
         }
-        renderEntries(data.leaderboard || [], 6, 'lb-entries');
+        renderEntries(data.leaderboard || [], 5, 'lb-entries');
       })
       .catch(function(err) {
         console.error('[leaderboard] fetch error:', err);
