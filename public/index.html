@@ -1234,20 +1234,15 @@ function renderEntries(entries, maxCount, containerId) {
     var banner = document.getElementById('lb-frozen-banner');
     var el = document.getElementById('lb-entries');
 
-    if (state === 'reset') {
-      if (banner) banner.classList.remove('visible');
-      if (el) el.innerHTML = '<div class="lb-empty">No scores yet — be the first on the board</div>';
-      return;
-    }
-
-    console.log('[leaderboard] fetching /api/leaderboard...');
+    console.log('[leaderboard] fetching /api/leaderboard... state=' + state);
     fetch('/api/leaderboard')
       .then(function(r) {
         console.log('[leaderboard] response status:', r.status);
         return r.json();
       })
       .then(function(data) {
-        console.log('[leaderboard] data received:', data);
+        console.log('[leaderboard] data received:', JSON.stringify(data));
+        console.log('[leaderboard] entries count:', data.leaderboard ? data.leaderboard.length : 0);
         if (state === 'closed') {
           if (banner) {
             banner.textContent = '🏆 COMPETITION CLOSED — WINNERS BEING DECIDED — RESETS MONDAY';
