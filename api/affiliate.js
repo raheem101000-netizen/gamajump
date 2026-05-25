@@ -38,6 +38,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       code,
       total_sales,
+      unique_customers: total_sales,
       total_earnings: Math.round(total_earnings * 100) / 100,
       sales
     });
