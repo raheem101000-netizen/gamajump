@@ -31,6 +31,30 @@ async function handleScore(req, res) {
 
   const { week, year } = getISOWeekAndYear(new Date());
 
+  // ── Score log — runs first, isolated, never blocks main flow ──
+  try {
+    const sql = getDb();
+    await sql`
+      CREATE TABLE IF NOT EXISTS score_log (
+        id          SERIAL PRIMARY KEY,
+        email       VARCHAR(255),
+        username    VARCHAR(255),
+        score       INTEGER,
+        week_number INTEGER,
+        year        INTEGER,
+        mode        VARCHAR(50),
+        created_at  TIMESTAMP DEFAULT NOW()
+      )
+    `;
+    await sql`
+      INSERT INTO score_log (email, username, score, week_number, year, mode)
+      VALUES (${email}, ${username}, ${numScore}, ${week}, ${year}, ${'leaderboard'})
+    `;
+    console.log('[leaderboard/score] score_log insert OK');
+  } catch (logErr) {
+    console.error('[leaderboard/score] score_log insert failed (non-fatal):', logErr.message);
+  }
+
   try {
     const sql = getDb();
 

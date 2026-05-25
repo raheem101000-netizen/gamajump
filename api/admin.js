@@ -340,6 +340,69 @@ async function handlePromoMonthlyEmail(res) {
   return res.status(200).json({ ok: true, month, year, month_name: monthName, sales: sales.length, grand_total_cents: grandTotal });
 }
 
+// ── LEADERBOARD HEALTH CHECK ──────────────────────────────────────────────────
+async function handleLeaderboardHealth(res) {
+  const sql = getDb();
+
+  try {
+    // Check that a unique constraint/index covering (email, week_number, year) exists
+    const constraints = await sql`
+      SELECT
+        c.conname        AS constraint_name,
+        c.contype        AS constraint_type,
+        array_agg(a.attname ORDER BY x.n) AS columns
+      FROM pg_constraint c
+      JOIN pg_class t      ON t.oid = c.conrelid
+      JOIN LATERAL unnest(c.conkey) WITH ORDINALITY AS x(attnum, n) ON true
+      JOIN pg_attribute a  ON a.attrelid = t.oid AND a.attnum = x.attnum
+      WHERE t.relname = 'leaderboard_entries'
+        AND c.contype IN ('u', 'p')
+      GROUP BY c.conname, c.contype
+    `;
+
+    const target = constraints.find(c =>
+      c.columns.includes('email') &&
+      c.columns.includes('week_number') &&
+      c.columns.includes('year') &&
+      c.columns.length === 3
+    );
+
+    // Also check total row count for current week
+    const { getISOWeekAndYear } = require('./utils');
+    const { week, year } = getISOWeekAndYear(new Date());
+    const countRows = await sql`
+      SELECT COUNT(*)::int AS cnt
+      FROM leaderboard_entries
+      WHERE week_number = ${week} AND year = ${year}
+    `;
+
+    // Check score_log table exists
+    const logTableRows = await sql`
+      SELECT to_regclass('public.score_log') AS exists
+    `;
+    const scoreLogExists = !!logTableRows[0].exists;
+
+    const status = {
+      ok:                    !!target,
+      constraint_found:      !!target,
+      constraint_name:       target ? target.constraint_name : null,
+      constraint_columns:    target ? target.columns : null,
+      all_constraints:       constraints.map(c => ({ name: c.conname, columns: c.columns })),
+      current_week_entries:  countRows[0].cnt,
+      current_week:          week,
+      current_year:          year,
+      score_log_table:       scoreLogExists
+    };
+
+    console.log('[admin/leaderboard-health]', JSON.stringify(status));
+    return res.status(200).json(status);
+
+  } catch (err) {
+    console.error('[admin/leaderboard-health] error:', err.message, '| detail:', err.detail);
+    return res.status(500).json({ ok: false, error: err.message, detail: err.detail || null });
+  }
+}
+
 // ── MAIN HANDLER ──────────────────────────────────────────────────────────────
 module.exports = async function handler(req, res) {
   console.log('[admin] request — method:', req.method, '| action:', req.query.action);
@@ -353,7 +416,8 @@ module.exports = async function handler(req, res) {
     if (action === 'promo-stats')         return await handlePromoStats(res);
     if (action === 'promo-monthly')       return await handlePromoMonthly(req, res);
     if (action === 'promo-monthly-email') return await handlePromoMonthlyEmail(res);
-    return res.status(400).json({ error: 'Unknown action. Use: setup, freeze, reset, promo-stats, promo-monthly, promo-monthly-email' });
+    if (action === 'leaderboard-health')  return await handleLeaderboardHealth(res);
+    return res.status(400).json({ error: 'Unknown action. Use: setup, freeze, reset, promo-stats, promo-monthly, promo-monthly-email, leaderboard-health' });
   } catch (err) {
     console.error('admin error:', err);
     return res.status(500).json({ error: err.message });
