@@ -412,25 +412,6 @@ async function handleRefer(req, res) {
     console.error('[refer] notify email failed:', emailErr.message);
   }
 
-  // Confirmation email to applicant
-  try {
-    console.log('[refer] sending confirm email to:', cleanEmail);
-    const confirmRes = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from:    'GamaJump <onboarding@resend.dev>',
-        to:      cleanEmail,
-        subject: 'GamaJump — Affiliate Application Received',
-        text:    [`Hi ${cleanName},`, ``, `We received your affiliate application for GamaJump.`, ``, `If approved, you'll earn 20% of every sale made through your unique promo code. We'll be in touch within 48 hours.`, ``, `— The GamaJump Team`, `gamajump.online`].join('\n')
-      })
-    });
-    const confirmBody = await confirmRes.text();
-    console.log('[refer] confirm email status:', confirmRes.status, '| body:', confirmBody);
-  } catch (emailErr) {
-    console.error('[refer] confirm email failed:', emailErr.message);
-  }
-
   console.log('[refer] done — returning ok:true');
   return res.status(200).json({ ok: true });
 }
