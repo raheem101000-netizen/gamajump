@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GamaJump — Affiliate Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:     #060d1f;
+      --neon:   #00e676;
+      --gold:   #ffd600;
+      --danger: #ff1744;
+      --text:   #e8f5e9;
+      --muted:  #546e7a;
+      --border: rgba(0,230,118,0.15);
+      --card:   rgba(0,230,118,0.04);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content:'';
+      position:fixed; inset:0;
+      background-image:
+        linear-gradient(rgba(0,230,118,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,230,118,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events:none; z-index:0;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      background: rgba(6,13,31,0.97);
+      border-bottom: 2px solid rgba(0,230,118,0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      gap: 12px;
+    }
+    .header-logo {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(9px, 2vw, 12px);
+      color: var(--neon);
+      text-shadow: 0 0 16px rgba(0,230,118,0.5);
+      letter-spacing: 3px;
+      white-space: nowrap;
+    }
+    .header-logo span { color: #fff; }
+    .refresh-btn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      letter-spacing: 1px;
+      padding: 10px 16px;
+      background: transparent;
+      border: 1px solid var(--neon);
+      color: var(--neon);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      white-space: nowrap;
+    }
+    .refresh-btn:hover { background: var(--neon); color: #000; }
+    .refresh-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ── MAIN WRAP ── */
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+
+    /* ── CODE BADGE ── */
+    .code-badge {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 36px;
+    }
+    .code-label {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      color: var(--muted);
+      letter-spacing: 2px;
+    }
+    .code-value {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(13px, 3vw, 18px);
+      color: var(--neon);
+      letter-spacing: 4px;
+      text-shadow: 0 0 20px rgba(0,230,118,0.5);
+      border: 1px solid rgba(0,230,118,0.25);
+      padding: 8px 18px;
+      background: rgba(0,230,118,0.05);
+    }
+
+    /* ── STAT CARDS ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 28px 20px 22px;
+      text-align: center;
+    }
+    .stat-card.highlight {
+      border-color: rgba(255,214,0,0.35);
+      background: rgba(255,214,0,0.04);
+    }
+    .stat-label {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      margin-bottom: 14px;
+      line-height: 1.8;
+    }
+    .stat-value {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(20px, 4vw, 30px);
+      color: var(--neon);
+      line-height: 1;
+    }
+    .stat-card.highlight .stat-value { color: var(--gold); text-shadow: 0 0 16px rgba(255,214,0,0.4); }
+    .stat-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    /* ── SECTION LABEL ── */
+    .section-label {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      color: var(--neon);
+      letter-spacing: 3px;
+      margin-bottom: 16px;
+    }
+
+    /* ── SALES TABLE ── */
+    .table-wrap {
+      border: 1px solid var(--border);
+      background: var(--card);
+      overflow-x: auto;
+    }
+    .tbl-head {
+      display: grid;
+      grid-template-columns: 1fr 140px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+    .tbl-row {
+      display: grid;
+      grid-template-columns: 1fr 140px;
+      padding: 13px 16px;
+      border-bottom: 1px solid rgba(0,230,118,0.06);
+      align-items: center;
+      transition: background 0.15s;
+    }
+    .tbl-row:last-child { border-bottom: none; }
+    .tbl-row:hover { background: rgba(0,230,118,0.04); }
+    .tbl-date {
+      font-size: 14px;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .tbl-earn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      color: var(--neon);
+      text-align: right;
+    }
+
+    /* ── EMPTY / ERROR STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 56px 20px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      line-height: 2.4;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .empty-state .emoji { font-size: 32px; display: block; margin-bottom: 20px; }
+
+    /* ── ERROR PAGE ── */
+    .error-page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 60vh;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    .error-page .emoji { font-size: 48px; margin-bottom: 24px; }
+    .error-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(11px, 2vw, 16px);
+      color: var(--danger);
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+      line-height: 1.8;
+    }
+    .error-sub {
+      font-size: 15px;
+      color: var(--muted);
+      font-weight: 600;
+      max-width: 360px;
+    }
+
+    /* ── LOADING ── */
+    .loading-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 60vh;
+      gap: 20px;
+    }
+    .loading-text {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      color: var(--neon);
+      letter-spacing: 2px;
+      animation: blink 1s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    /* ── FOOTER ── */
+    .footer {
+      text-align: center;
+      padding: 28px 20px;
+      border-top: 1px solid rgba(0,230,118,0.08);
+      font-size: 12px;
+      color: var(--muted);
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (max-width: 480px) {
+      .header { padding: 12px 16px; }
+      .wrap   { padding: 28px 14px 60px; }
+      .tbl-head, .tbl-row { grid-template-columns: 1fr 110px; padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-logo">GAMA<span>JUMP</span></div>
+  <button class="refresh-btn" id="refresh-btn" onclick="loadData()">↻ REFRESH</button>
+</header>
+
+<div id="app"></div>
+
+<footer class="footer">GamaJump Affiliate Portal &nbsp;·&nbsp; Payments secured by Stripe</footer>
+
+<script>
+  var CODE = (new URLSearchParams(window.location.search).get('code') || '').trim().toUpperCase();
+
+  // Update page title with code
+  if (CODE) document.title = 'GamaJump — Affiliate: ' + CODE;
+
+  function fmt(n) {
+    return '$' + Number(n).toFixed(2);
+  }
+
+  function fmtDate(iso) {
+    try {
+      var d = new Date(iso);
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';
+    } catch(e) { return iso; }
+  }
+
+  function renderError(msg) {
+    document.getElementById('app').innerHTML =
+      '<div class="wrap"><div class="error-page">'
+      + '<span class="emoji">🚫</span>'
+      + '<div class="error-title">NO CODE PROVIDED</div>'
+      + '<div class="error-sub">' + msg + '</div>'
+      + '</div></div>';
+  }
+
+  function renderLoading() {
+    document.getElementById('app').innerHTML =
+      '<div class="wrap"><div class="loading-wrap">'
+      + '<div class="loading-text">⚡ LOADING...</div>'
+      + '</div></div>';
+  }
+
+  function renderDashboard(data) {
+    var salesHtml;
+    if (!data.sales || data.sales.length === 0) {
+      salesHtml =
+        '<div class="empty-state">'
+        + '<span class="emoji">📡</span>'
+        + 'NO SALES YET<br><br>SHARE YOUR CODE TO START EARNING'
+        + '</div>';
+    } else {
+      var rows = data.sales.map(function(s) {
+        return '<div class="tbl-row">'
+          + '<span class="tbl-date">' + fmtDate(s.date) + '</span>'
+          + '<span class="tbl-earn">' + fmt(s.earnings) + '</span>'
+          + '</div>';
+      }).join('');
+      salesHtml =
+        '<div class="table-wrap">'
+        + '<div class="tbl-head"><span>DATE (UTC)</span><span style="text-align:right">YOUR EARNINGS</span></div>'
+        + rows
+        + '</div>';
+    }
+
+    document.getElementById('app').innerHTML =
+      '<div class="wrap">'
+
+      // Code badge
+      + '<div class="code-badge">'
+      + '<span class="code-label">YOUR PROMO CODE</span>'
+      + '<span class="code-value">' + escHtml(data.code) + '</span>'
+      + '</div>'
+
+      // Stat cards
+      + '<div class="stats-grid">'
+      + '<div class="stat-card">'
+      + '<div class="stat-label">TOTAL SALES</div>'
+      + '<div class="stat-value">' + data.total_sales + '</div>'
+      + '<div class="stat-sub">all time</div>'
+      + '</div>'
+      + '<div class="stat-card highlight">'
+      + '<div class="stat-label">TOTAL EARNINGS</div>'
+      + '<div class="stat-value">' + fmt(data.total_earnings) + '</div>'
+      + '<div class="stat-sub">your 20% cut</div>'
+      + '</div>'
+      + '<div class="stat-card">'
+      + '<div class="stat-label">YOUR CUT</div>'
+      + '<div class="stat-value" style="font-size:clamp(20px,3.5vw,26px)">20%</div>'
+      + '<div class="stat-sub">per sale</div>'
+      + '</div>'
+      + '</div>'
+
+      // Sales table
+      + '<div class="section-label">SALE HISTORY</div>'
+      + salesHtml
+
+      + '</div>';
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function loadData() {
+    if (!CODE) {
+      renderError('Open this page with your promo code in the URL — e.g. affiliate.html?code=YOURCODE');
+      document.getElementById('refresh-btn').disabled = true;
+      return;
+    }
+
+    var btn = document.getElementById('refresh-btn');
+    if (btn) { btn.disabled = true; btn.textContent = '⚡ LOADING...'; }
+    renderLoading();
+
+    fetch('/api/affiliate?code=' + encodeURIComponent(CODE))
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.error) {
+          renderError(escHtml(data.error));
+        } else {
+          renderDashboard(data);
+        }
+      })
+      .catch(function() {
+        renderError('Could not connect to the server. Please try again.');
+      })
+      .finally(function() {
+        var b = document.getElementById('refresh-btn');
+        if (b) { b.disabled = false; b.textContent = '↻ REFRESH'; }
+      });
+  }
+
+  // Initial load
+  loadData();
+</script>
+</body>
+</html>
