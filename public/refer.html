@@ -262,7 +262,7 @@
     btn.textContent = '⚡ SENDING...';
 
     try {
-      var res = await fetch('/api/refer', {
+      var res = await fetch('/api/admin?action=refer', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: name, email: email })
