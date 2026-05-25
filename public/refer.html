@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GamaJump — Become an Affiliate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:     #060d1f;
+      --neon:   #00e676;
+      --gold:   #ffd600;
+      --danger: #ff1744;
+      --text:   #e8f5e9;
+      --muted:  #546e7a;
+      --border: rgba(0,230,118,0.15);
+      --card:   rgba(0,230,118,0.04);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    body::before {
+      content:'';
+      position:fixed; inset:0;
+      background-image:
+        linear-gradient(rgba(0,230,118,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,230,118,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events:none; z-index:0;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 24px;
+      border-bottom: 1px solid rgba(0,230,118,0.08);
+    }
+    .header-logo {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(10px, 2.5vw, 14px);
+      color: var(--neon);
+      text-shadow: 0 0 16px rgba(0,230,118,0.5);
+      letter-spacing: 3px;
+      text-decoration: none;
+    }
+    .header-logo span { color: #fff; }
+
+    /* ── MAIN ── */
+    .main {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 20px 64px;
+    }
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 48px 40px 44px;
+    }
+
+    /* ── HEADING ── */
+    .earn-label {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      color: var(--gold);
+      letter-spacing: 3px;
+      margin-bottom: 20px;
+    }
+    .heading {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(14px, 3vw, 20px);
+      color: #fff;
+      letter-spacing: 3px;
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+    .subheading {
+      font-size: 17px;
+      color: var(--muted);
+      font-weight: 600;
+      line-height: 1.7;
+      margin-bottom: 40px;
+    }
+
+    /* ── FORM ── */
+    .form-row { margin-bottom: 20px; }
+    .form-label {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      color: rgba(0,230,118,0.5);
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .form-input {
+      width: 100%;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 14px 16px;
+      letter-spacing: 1px;
+      outline: none;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+    .form-input:focus { border-color: var(--neon); box-shadow: 0 0 10px rgba(0,230,118,0.1); }
+    .form-input::placeholder { color: var(--muted); font-size: 14px; }
+
+    .submit-btn {
+      width: 100%;
+      padding: 18px;
+      background: var(--neon);
+      color: #000;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 8px;
+    }
+    .submit-btn:hover:not(:disabled) { background: #fff; }
+    .submit-btn:active:not(:disabled) { transform: translateY(1px); }
+    .submit-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* ── STATES ── */
+    .error-msg {
+      display: none;
+      color: var(--danger);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      letter-spacing: 1px;
+      margin-top: 14px;
+      line-height: 2;
+    }
+    .error-msg.show { display: block; }
+
+    .success-box {
+      display: none;
+      text-align: center;
+      padding: 12px 0 4px;
+    }
+    .success-box.show { display: block; }
+    .success-icon { font-size: 40px; margin-bottom: 20px; }
+    .success-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(10px, 2vw, 13px);
+      color: var(--neon);
+      letter-spacing: 2px;
+      line-height: 1.8;
+      margin-bottom: 16px;
+    }
+    .success-sub {
+      font-size: 16px;
+      color: var(--muted);
+      font-weight: 600;
+      line-height: 1.7;
+    }
+
+    /* ── FOOTER ── */
+    .footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 24px 20px;
+      border-top: 1px solid rgba(0,230,118,0.08);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .footer a { color: var(--neon); text-decoration: none; }
+
+    @media (max-width: 480px) {
+      .card { padding: 32px 20px 28px; }
+      .heading { letter-spacing: 1px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <a href="/" class="header-logo">GAMA<span>JUMP</span></a>
+</header>
+
+<main class="main">
+  <div class="card">
+    <div id="form-area">
+      <div class="earn-label">EARN 20%</div>
+      <div class="heading">BECOME AN<br>AFFILIATE</div>
+      <p class="subheading">Share GamaJump with your audience and earn 20% of every sale made through your code. Forever.</p>
+
+      <form id="refer-form" onsubmit="submitForm(event)" novalidate>
+        <div class="form-row">
+          <label class="form-label" for="refer-name">YOUR NAME</label>
+          <input type="text" id="refer-name" class="form-input" placeholder="Enter your name" autocomplete="name" maxlength="120"/>
+        </div>
+        <div class="form-row">
+          <label class="form-label" for="refer-email">YOUR EMAIL</label>
+          <input type="email" id="refer-email" class="form-input" placeholder="Enter your email" autocomplete="email"/>
+        </div>
+        <button type="submit" class="submit-btn" id="submit-btn">APPLY NOW</button>
+        <div class="error-msg" id="error-msg"></div>
+      </form>
+    </div>
+
+    <div class="success-box" id="success-box">
+      <div class="success-icon">✅</div>
+      <div class="success-title">APPLICATION RECEIVED</div>
+      <p class="success-sub">We'll be in touch within 48 hours.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <a href="/">← Back to GamaJump</a>
+</footer>
+
+<script>
+  async function submitForm(e) {
+    e.preventDefault();
+
+    var name    = document.getElementById('refer-name').value.trim();
+    var email   = document.getElementById('refer-email').value.trim();
+    var errEl   = document.getElementById('error-msg');
+    var btn     = document.getElementById('submit-btn');
+
+    errEl.classList.remove('show');
+
+    if (!name || name.length < 2) {
+      errEl.textContent = 'Please enter your name';
+      errEl.classList.add('show');
+      document.getElementById('refer-name').focus();
+      return;
+    }
+    if (!email || !email.includes('@') || !email.includes('.')) {
+      errEl.textContent = 'Please enter a valid email address';
+      errEl.classList.add('show');
+      document.getElementById('refer-email').focus();
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '⚡ SENDING...';
+
+    try {
+      var res = await fetch('/api/refer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name, email: email })
+      });
+      var data = await res.json();
+
+      if (data.ok) {
+        document.getElementById('form-area').style.display = 'none';
+        document.getElementById('success-box').classList.add('show');
+      } else {
+        errEl.textContent = data.error || 'Something went wrong. Please try again.';
+        errEl.classList.add('show');
+        btn.disabled = false;
+        btn.textContent = 'APPLY NOW';
+      }
+    } catch (err) {
+      errEl.textContent = 'Connection error. Please try again.';
+      errEl.classList.add('show');
+      btn.disabled = false;
+      btn.textContent = 'APPLY NOW';
+    }
+  }
+</script>
+</body>
+</html>
