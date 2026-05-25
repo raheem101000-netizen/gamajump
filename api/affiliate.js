@@ -21,15 +21,18 @@ module.exports = async function handler(req, res) {
     const rows = await sql`
       SELECT
         created_at,
+        email,
         ROUND((amount * 0.20) / 100.0, 2) AS earnings
       FROM promo_code_sales
       WHERE UPPER(promo_code) = ${code}
       ORDER BY created_at DESC
     `;
 
-    const total_sales    = rows.length;
-    const total_earnings = rows.reduce((sum, r) => sum + parseFloat(r.earnings), 0);
+    const total_sales      = rows.length;
+    const total_earnings   = rows.reduce((sum, r) => sum + parseFloat(r.earnings), 0);
+    const unique_customers = new Set(rows.map(r => r.email).filter(e => e && e.trim() !== '')).size;
 
+    // email intentionally excluded from sales array
     const sales = rows.map(r => ({
       date:     r.created_at,
       earnings: parseFloat(r.earnings)
@@ -38,7 +41,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       code,
       total_sales,
-      unique_customers: total_sales,
+      unique_customers,
       total_earnings: Math.round(total_earnings * 100) / 100,
       sales
     });

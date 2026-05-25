@@ -97,6 +97,7 @@ module.exports = async function handler(req, res) {
 
       try {
         const sql = getDb();
+        await sql`ALTER TABLE promo_code_sales ADD COLUMN IF NOT EXISTS email VARCHAR(255)`;
         await sql`
           INSERT INTO promo_code_sales (promo_code, email, bundle, amount, currency, stripe_session_id)
           VALUES (${promoCode}, ${email || ''}, ${plan}, ${finalAmount}, ${planConfig.currency}, ${session.id})
