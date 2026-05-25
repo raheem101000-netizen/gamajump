@@ -343,21 +343,30 @@ async function handlePromoMonthlyEmail(res) {
 // ── AFFILIATE REFERRAL APPLICATION ───────────────────────────────────────────
 // Public — no auth required. Accepts POST only.
 async function handleRefer(req, res) {
+  console.log('[refer] handleRefer called — method:', req.method);
+
   if (req.method !== 'POST') {
+    console.log('[refer] rejected — not a POST');
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { name, email } = req.body || {};
+  const body = req.body || {};
+  console.log('[refer] raw body received — name:', body.name, '| email:', body.email, '| body keys:', Object.keys(body));
+
+  const { name, email } = body;
 
   if (!name || String(name).trim().length < 2) {
+    console.log('[refer] validation failed — name missing or too short:', name);
     return res.status(400).json({ error: 'Name is required' });
   }
   if (!email || !String(email).includes('@')) {
+    console.log('[refer] validation failed — invalid email:', email);
     return res.status(400).json({ error: 'Valid email is required' });
   }
 
   const cleanName  = String(name).trim();
   const cleanEmail = String(email).trim().toLowerCase();
+  console.log('[refer] validated — cleanName:', cleanName, '| cleanEmail:', cleanEmail);
 
   try {
     const sql = getDb();
@@ -381,10 +390,12 @@ async function handleRefer(req, res) {
   }
 
   const apiKey = process.env.RESEND_API_KEY || 'REMOVED';
+  console.log('[refer] RESEND_API_KEY env set:', !!process.env.RESEND_API_KEY, '| using key starting with:', apiKey.slice(0, 8) + '...');
   const dateStr = new Date().toUTCString();
 
   // Notification email to GamaJump
   try {
+    console.log('[refer] sending notify email to REMOVED...');
     const notifyRes = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
@@ -395,13 +406,15 @@ async function handleRefer(req, res) {
         text:    [`New affiliate application received.`, ``, `Name:  ${cleanName}`, `Email: ${cleanEmail}`, `Date:  ${dateStr}`].join('\n')
       })
     });
-    console.log('[refer] notify email status:', notifyRes.status);
+    const notifyBody = await notifyRes.text();
+    console.log('[refer] notify email status:', notifyRes.status, '| body:', notifyBody);
   } catch (emailErr) {
     console.error('[refer] notify email failed:', emailErr.message);
   }
 
   // Confirmation email to applicant
   try {
+    console.log('[refer] sending confirm email to:', cleanEmail);
     const confirmRes = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
@@ -412,11 +425,13 @@ async function handleRefer(req, res) {
         text:    [`Hi ${cleanName},`, ``, `We received your affiliate application for GamaJump.`, ``, `If approved, you'll earn 20% of every sale made through your unique promo code. We'll be in touch within 48 hours.`, ``, `— The GamaJump Team`, `gamajump.online`].join('\n')
       })
     });
-    console.log('[refer] confirm email status:', confirmRes.status);
+    const confirmBody = await confirmRes.text();
+    console.log('[refer] confirm email status:', confirmRes.status, '| body:', confirmBody);
   } catch (emailErr) {
     console.error('[refer] confirm email failed:', emailErr.message);
   }
 
+  console.log('[refer] done — returning ok:true');
   return res.status(200).json({ ok: true });
 }
 
