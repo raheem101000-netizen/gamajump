@@ -4,7 +4,7 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, {
 });
 const { getDb } = require('./db');
 
-const PARTNER_CODES = ['REMOVED', 'REMOVED', 'REMOVED', 'REMOVED', 'REMOVED'];
+const PARTNER_CODES = ['REMOVED', 'REMOVED', 'REMOVED', 'REMOVED', 'REMOVED', 'REMOVED'];
 
 const PLANS = {
   starter: { amount: 299,  tries: 4,  label: 'Bundle 1 — 4 Tries',  currency: 'usd' },
