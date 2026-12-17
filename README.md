@@ -50,7 +50,7 @@ flowchart LR
 
 ## My role
 
-I designed, product-managed and built this using AI-assisted development (Claude Code). I own the product, design and architecture decisions.
+I designed, product-managed and built this, and I own the product, design and architecture decisions.
 
 ## Run locally
 
