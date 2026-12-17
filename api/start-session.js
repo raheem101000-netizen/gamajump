@@ -22,6 +22,10 @@ const PLAN_TRIES = {
 };
 
 async function handler(req, res) {
+  // The support address the game page shows on errors (from OWNER_EMAIL, not the code).
+  if (req.method === 'GET' && req.query && req.query.support !== undefined) {
+    return res.status(200).json({ supportEmail: process.env.OWNER_EMAIL || '' });
+  }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {

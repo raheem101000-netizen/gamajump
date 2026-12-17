@@ -116,7 +116,7 @@ async function sendFreezeEmail(entries, week, year) {
     'Leaderboard will be archived and reset Monday 00:00 UTC.'
   ].join('\n');
 
-  console.log('[admin/freeze] sending email to REMOVED ...');
+  console.log('[admin/freeze] sending email to OWNER_EMAIL ...');
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -125,7 +125,7 @@ async function sendFreezeEmail(entries, week, year) {
     },
     body: JSON.stringify({
       from: 'GamaJump <onboarding@resend.dev>',
-      to: 'REMOVED',
+      to: process.env.OWNER_EMAIL,
       subject: `GamaJump — Week ${week} Final Standings (Competition Closed)`,
       text: body
     })
@@ -315,14 +315,14 @@ async function handlePromoMonthlyEmail(res) {
   ].join('\n');
 
   const apiKey = process.env.RESEND_API_KEY;
-  console.log('[admin/promo-monthly-email] sending email to REMOVED...');
+  console.log('[admin/promo-monthly-email] sending email to OWNER_EMAIL...');
 
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       from: 'GamaJump <onboarding@resend.dev>',
-      to:   'REMOVED',
+      to:   process.env.OWNER_EMAIL,
       subject: `GamaJump — Promo Code Sales Report — ${monthName} ${year}`,
       text: body
     })
@@ -394,13 +394,13 @@ async function handleRefer(req, res) {
 
   // Notification email to GamaJump
   try {
-    console.log('[refer] sending notify email to REMOVED...');
+    console.log('[refer] sending notify email to OWNER_EMAIL...');
     const notifyRes = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         from:    'GamaJump <onboarding@resend.dev>',
-        to:      'REMOVED',
+        to:      process.env.OWNER_EMAIL,
         subject: `New Affiliate Application — ${cleanName}`,
         text:    [`New affiliate application received.`, ``, `Name:  ${cleanName}`, `Email: ${cleanEmail}`, `Date:  ${dateStr}`].join('\n')
       })

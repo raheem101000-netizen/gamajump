@@ -876,7 +876,22 @@
 
 <!-- ── PAYMENT FLOW JS ────────────────────────────────────────────────────── -->
 <script>
-  var PARTNER_CODES = ['REMOVED', 'REMOVED', 'REMOVED', 'REMOVED', 'REMOVED', 'REMOVED', 'REMOVED'];
+  // Promo codes are checked by the server (PROMO_CODES env var), never listed in this page.
+  // checkPromoCode(kind, code, cb) calls cb(valid); answers are cached per code.
+  var PROMO_RESULTS = { partner: {}, access: {} };
+  function checkPromoCode(kind, code, cb) {
+    if (!code) { cb(false); return; }
+    if (code in PROMO_RESULTS[kind]) { cb(PROMO_RESULTS[kind][code]); return; }
+    fetch('/api/create-checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'check-promo', kind: kind, code: code })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(d) { PROMO_RESULTS[kind][code] = !!(d && d.valid); cb(PROMO_RESULTS[kind][code]); })
+    .catch(function() { cb(false); });
+  }
+  function isKnownPartnerCode(code) { return PROMO_RESULTS.partner[code] === true; }
 
   const PLANS = {
     starter: { price: 299,  tries: 4  },
@@ -957,7 +972,7 @@
     document.getElementById('loading-msg').classList.add('show');
 
     var wkPartnerCode = document.getElementById('wk-partner-promo-input').value.trim().toUpperCase();
-    var wkIsPartner   = PARTNER_CODES.indexOf(wkPartnerCode) !== -1;
+    var wkIsPartner   = isKnownPartnerCode(wkPartnerCode);
     var wkAmount      = wkIsPartner ? Math.round(PLANS[selectedPlan].price * 0.9) : PLANS[selectedPlan].price;
 
     mpTrack('Bundle Purchase Initiated', { bundle_id: selectedPlan, price: wkAmount / 100, currency: 'USD', username: username, game_mode: 'leaderboard' });
@@ -1054,7 +1069,7 @@
     try { localStorage.setItem('gj_game_mode', 'challenge'); } catch(e) {}
 
     var chPartnerCode = document.getElementById('ch-partner-promo-input').value.trim().toUpperCase();
-    var chIsPartner   = PARTNER_CODES.indexOf(chPartnerCode) !== -1;
+    var chIsPartner   = isKnownPartnerCode(chPartnerCode);
     var chAmount      = chIsPartner ? Math.round(CHALLENGE_PLANS[selectedChallengePlan].price * 0.9) : CHALLENGE_PLANS[selectedChallengePlan].price;
 
     mpTrack('Bundle Purchase Initiated', { bundle_id: selectedChallengePlan, price: chAmount / 100, currency: 'USD', username: username, game_mode: 'challenge' });
@@ -1102,7 +1117,8 @@
     var input = document.getElementById('ch-partner-promo-input');
     var code = input.value.trim().toUpperCase();
     input.value = code;
-    var isValid = code.length > 0 && PARTNER_CODES.indexOf(code) !== -1;
+    checkPromoCode('partner', code, function(isValid) {
+    if (input.value !== code) return; // the code changed while we were checking
     var hasInput = code.length > 0;
     document.getElementById('ch-partner-promo-ok').style.display  = isValid ? 'block' : 'none';
     document.getElementById('ch-partner-promo-err').style.display = (hasInput && !isValid) ? 'block' : 'none';
@@ -1113,13 +1129,15 @@
     document.querySelector('#ch-opt-bundle .bundle-per-try').textContent  = _discountedUSDPerTry(1799, 30, r);
     document.querySelector('#ch-opt-pro .bundle-price').textContent      = _discountedUSD(3499, r);
     document.querySelector('#ch-opt-pro .bundle-per-try').textContent     = _discountedUSDPerTry(3499, 70, r);
+    });
   }
 
   function checkWeeklyPartnerPromo() {
     var input = document.getElementById('wk-partner-promo-input');
     var code = input.value.trim().toUpperCase();
     input.value = code;
-    var isValid = code.length > 0 && PARTNER_CODES.indexOf(code) !== -1;
+    checkPromoCode('partner', code, function(isValid) {
+    if (input.value !== code) return; // the code changed while we were checking
     var hasInput = code.length > 0;
     document.getElementById('wk-partner-promo-ok').style.display  = isValid ? 'block' : 'none';
     document.getElementById('wk-partner-promo-err').style.display = (hasInput && !isValid) ? 'block' : 'none';
@@ -1130,17 +1148,18 @@
     document.querySelector('#opt-bundle .bundle-per-try').textContent  = _discountedUSDPerTry(699, 15, r);
     document.querySelector('#opt-pro .bundle-price').textContent      = _discountedUSD(1199, r);
     document.querySelector('#opt-pro .bundle-per-try').textContent     = _discountedUSDPerTry(1199, 40, r);
+    });
   }
 </script>
 
 <!-- ── PROMO CODE JS ──────────────────────────────────────────────────────── -->
 <script>
-  var PROMO_CODE = 'REMOVED';
-
+  // The access code is checked by the server (PROMO_CODES env var, "access").
   function checkPromo() {
     var input = document.getElementById('promo-input');
     var code = input.value.trim().toLowerCase();
-    var isValid = code === PROMO_CODE;
+    checkPromoCode('access', code, function(isValid) {
+    if (input.value.trim().toLowerCase() !== code) return; // changed while checking
     var hasInput = code.length > 0;
 
     input.classList.toggle('valid', isValid);
@@ -1151,6 +1170,7 @@
     document.getElementById('promo-msg-success').style.display = isValid ? 'block' : 'none';
     document.getElementById('promo-msg-error').style.display = (hasInput && !isValid) ? 'block' : 'none';
     document.getElementById('promo-form-error').style.display = 'none';
+    });
   }
 
   function playWithPromo() {

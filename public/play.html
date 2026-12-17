@@ -1745,7 +1745,13 @@ function updatePipes()
 // ANTI-CHEAT CLIENT — connects game to server for verified play
 // ═══════════════════════════════════════════════════════════════════
 
+// Support address for error messages, from the server's OWNER_EMAIL.
+var AC_SUPPORT = { email: 'support' };
+fetch('/api/start-session?support=1').then(function(r) { return r.json(); })
+  .then(function(d) { if (d && d.supportEmail) AC_SUPPORT.email = d.supportEmail; }).catch(function() {});
+
 var AC = {
+  get supportEmail() { return AC_SUPPORT.email; },
   gameToken: null,
   username: null,
   triesRemaining: 0,
@@ -1806,12 +1812,12 @@ var AC = {
             sessionId: stripeSessionId
           })
         }).catch(function(){});
-        AC.showError('Server timeout. Please refresh the page or contact REMOVED');
+        AC.showError('Server timeout. Please refresh the page or contact ' + AC.supportEmail);
         return;
       }
 
       if (!res.ok || !data.gameToken) {
-        AC.showError(data.error || 'Session validation failed. Please contact REMOVED');
+        AC.showError(data.error || 'Session validation failed. Please contact ' + AC.supportEmail);
         return;
       }
 
@@ -1832,7 +1838,7 @@ var AC = {
       setTimeout(() => AC.hideStatus(), 2500);
 
     } catch (err) {
-      AC.showError('Connection error. Please contact REMOVED');
+      AC.showError('Connection error. Please contact ' + AC.supportEmail);
     }
   },
 

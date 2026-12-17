@@ -1,5 +1,5 @@
 // api/affiliate.js
-// GET /api/affiliate?code=REMOVED
+// GET /api/affiliate?code=YOURCODE
 // Returns stats for an affiliate promo code — no customer PII exposed
 const { getDb } = require('./db');
 

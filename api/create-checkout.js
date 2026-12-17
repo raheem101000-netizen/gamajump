@@ -3,8 +3,7 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, {
   apiVersion: '2024-06-20'
 });
 const { getDb } = require('./db');
-
-const PARTNER_CODES = ['REMOVED', 'REMOVED', 'REMOVED', 'REMOVED', 'REMOVED', 'REMOVED', 'REMOVED'];
+const { isPartnerCode, isAccessCode } = require('./_promo');
 
 const PLANS = {
   starter: { amount: 299,  tries: 4,  label: 'Bundle 1 — 4 Tries',  currency: 'usd' },
@@ -23,11 +22,19 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  // Promo code check for the homepage (the codes live in PROMO_CODES, not in the page):
+  // POST { action: 'check-promo', kind: 'partner' | 'access', code } → { valid }
+  if (req.body && req.body.action === 'check-promo') {
+    const code = String(req.body.code || '').slice(0, 50);
+    const valid = req.body.kind === 'access' ? isAccessCode(code) : isPartnerCode(code);
+    return res.status(200).json({ valid });
+  }
+
   try {
     const { plan, username, email, tries, amount, mode, partnerCode } = req.body;
 
     const planTable   = mode === 'challenge' ? CHALLENGE_PLANS : PLANS;
-    const isPartner   = partnerCode && PARTNER_CODES.indexOf(String(partnerCode).toUpperCase()) !== -1;
+    const isPartner   = isPartnerCode(partnerCode);
     const finalAmount = isPartner ? Math.round(planTable[plan] && planTable[plan].amount * 0.9) : (planTable[plan] && planTable[plan].amount);
 
     if (!planTable[plan]) return res.status(400).json({ error: 'Invalid plan' });
@@ -121,7 +128,7 @@ module.exports = async function handler(req, res) {
           headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
             from: 'GamaJump <onboarding@resend.dev>',
-            to:   'REMOVED',
+            to:   process.env.OWNER_EMAIL,
             subject: `GamaJump — New Promo Code Sale — ${promoCode}`,
             text: emailBody
           })
