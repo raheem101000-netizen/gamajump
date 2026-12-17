@@ -93,9 +93,8 @@ async function handleSetup(res) {
 
 // ── SUNDAY FREEZE — email final standings, no archive/reset yet ───────────────
 async function sendFreezeEmail(entries, week, year) {
-  const apiKey = process.env.RESEND_API_KEY || 'REMOVED';
+  const apiKey = process.env.RESEND_API_KEY;
   console.log('[admin/freeze] RESEND_API_KEY env set:', !!process.env.RESEND_API_KEY);
-  console.log('[admin/freeze] using API key starting with:', apiKey.slice(0, 8) + '...');
 
   const top6  = entries.slice(0, 6);
   console.log('[admin/freeze] top6 count:', top6.length);
@@ -315,7 +314,7 @@ async function handlePromoMonthlyEmail(res) {
     saleLines
   ].join('\n');
 
-  const apiKey = process.env.RESEND_API_KEY || 'REMOVED';
+  const apiKey = process.env.RESEND_API_KEY;
   console.log('[admin/promo-monthly-email] sending email to REMOVED...');
 
   const response = await fetch('https://api.resend.com/emails', {
@@ -389,8 +388,8 @@ async function handleRefer(req, res) {
     return res.status(500).json({ error: 'Failed to save application. Please try again.' });
   }
 
-  const apiKey = process.env.RESEND_API_KEY || 'REMOVED';
-  console.log('[refer] RESEND_API_KEY env set:', !!process.env.RESEND_API_KEY, '| using key starting with:', apiKey.slice(0, 8) + '...');
+  const apiKey = process.env.RESEND_API_KEY;
+  console.log('[refer] RESEND_API_KEY env set:', !!process.env.RESEND_API_KEY);
   const dateStr = new Date().toUTCString();
 
   // Notification email to GamaJump

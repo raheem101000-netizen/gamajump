@@ -108,7 +108,7 @@ module.exports = async function handler(req, res) {
       }
 
       try {
-        const apiKey = process.env.RESEND_API_KEY || 'REMOVED';
+        const apiKey = process.env.RESEND_API_KEY;
         const emailBody = [
           `Promo Code: ${promoCode}`,
           `Player Email: ${email || '(none)'}`,
