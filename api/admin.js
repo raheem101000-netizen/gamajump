@@ -6,24 +6,13 @@
 // GET /api/admin?action=setup  → create DB tables
 // GET /api/admin?action=freeze → Sunday: email final standings (no reset)
 // GET /api/admin?action=reset  → Monday: archive + clear leaderboard
-const crypto = require('crypto');
 const { getDb } = require('./db');
 const { getISOWeekAndYear } = require('./utils');
+const { hasBearerSecret } = require('./_auth');
 
 // ── AUTH ─────────────────────────────────────────────────────────────────────
-// Constant-time comparison; hashing first gives both sides the same length.
-function secretMatches(given, expected) {
-  if (!given || !expected) return false;
-  const a = crypto.createHash('sha256').update(String(given)).digest();
-  const b = crypto.createHash('sha256').update(String(expected)).digest();
-  return crypto.timingSafeEqual(a, b);
-}
-
 function isAuthorised(req) {
-  const header = req.headers.authorization || '';
-  if (!header.startsWith('Bearer ')) return false;
-  const given = header.slice('Bearer '.length);
-  return secretMatches(given, process.env.SETUP_SECRET) || secretMatches(given, process.env.CRON_SECRET);
+  return hasBearerSecret(req, process.env.SETUP_SECRET, process.env.CRON_SECRET);
 }
 
 // ── SETUP ────────────────────────────────────────────────────────────────────

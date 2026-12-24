@@ -1,18 +1,20 @@
 // api/setup-products.js
 // Run this ONCE to create your 3 bundles as real Stripe Products
-// Call it by visiting: yoursite.vercel.app/api/setup-products
+// Call it with the header Authorization: Bearer <SETUP_SECRET>:
+//   curl -H "Authorization: Bearer $SETUP_SECRET" https://yoursite.vercel.app/api/setup-products
 // After running, it prints the Price IDs — add them to Vercel env vars
 
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, {
   apiVersion: '2024-06-20'
 });
+const { hasBearerSecret } = require('./_auth');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'GET only' });
 
-  // Simple security — only run if you pass the secret
-  if (req.query.secret !== process.env.SETUP_SECRET) {
-    return res.status(401).json({ error: 'Unauthorized. Pass ?secret=YOUR_SETUP_SECRET' });
+  // Only run with the setup secret in the Authorization header (never in the URL)
+  if (!hasBearerSecret(req, process.env.SETUP_SECRET)) {
+    return res.status(401).json({ error: 'Unauthorized' });
   }
 
   try {
