@@ -3,16 +3,8 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, {
   apiVersion: '2024-06-20'
 });
 
-// Shared in-memory session store — imported by game-event.js and start-try.js
-const activeSessions = new Map();
-
-// Remove sessions older than 7 days to prevent memory leaks
-function pruneOldSessions() {
-  const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  for (const [token, session] of activeSessions) {
-    if (session.createdAt < cutoff) activeSessions.delete(token);
-  }
-}
+const store = require('./_game-store');
+const { isAccessCode } = require('./_promo');
 
 // Match plan to tries in case metadata is missing
 const PLAN_TRIES = {
@@ -27,6 +19,9 @@ async function handler(req, res) {
     return res.status(200).json({ supportEmail: process.env.OWNER_EMAIL || '' });
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+
+  // Free leaderboard play with an access code: POST { action: 'promo', code, username, email }
+  if (req.body && req.body.action === 'promo') return startPromoSession(req, res);
 
   try {
     const { stripeSessionId, username, tries } = req.body;
@@ -61,26 +56,13 @@ async function handler(req, res) {
     const triesUsed = parseInt(stripeSession.metadata.triesUsed || '0');
     const triesRemaining = purchasedTries - triesUsed;
 
-    // Upsert session in the shared Map — preserve tryHistory on refresh
-    const existing = activeSessions.get(stripeSessionId);
-    if (existing) {
-      existing.triesRemaining = triesRemaining;
-    } else {
-      activeSessions.set(stripeSessionId, {
-        gameToken:      stripeSessionId,
-        username,
-        email:          stripeSession.customer_email || stripeSession.customer_details?.email || '',
-        bundle:         stripeSession.metadata.bundle_id || stripeSession.metadata.plan || 'unknown',
-        amountPaid:     stripeSession.amount_total ? '$' + (stripeSession.amount_total / 100).toFixed(2) : 'unknown',
-        triesRemaining,
-        wins:           0,
-        currentTry:     null,
-        tryHistory:     [],
-        createdAt:      Date.now()
-      });
+    // Save the session in the database, where start-try, game-event and leaderboard can read it.
+    // A database error does not stop a paid player from playing (start-try saves it again).
+    try {
+      await store.saveStripeSession(stripeSession, triesRemaining);
+    } catch (dbErr) {
+      console.error('start-session: could not save session:', dbErr.message);
     }
-
-    pruneOldSessions();
 
     return res.status(200).json({
       gameToken: stripeSessionId,
@@ -94,5 +76,26 @@ async function handler(req, res) {
   }
 }
 
+async function startPromoSession(req, res) {
+  const { code, username, email } = req.body;
+  if (!isAccessCode(String(code || '').slice(0, 50))) {
+    return res.status(403).json({ error: 'Invalid code' });
+  }
+  const cleanName  = String(username || '').trim();
+  const cleanEmail = String(email || '').trim();
+  if (cleanName.length < 2 || cleanName.length > 16) {
+    return res.status(400).json({ error: 'Please enter a username (2 to 16 characters)' });
+  }
+  if (!cleanEmail.includes('@') || cleanEmail.length > 255) {
+    return res.status(400).json({ error: 'Please enter a valid email address' });
+  }
+  try {
+    const gameToken = await store.createPromoSession(cleanName, cleanEmail);
+    return res.status(200).json({ gameToken, username: cleanName });
+  } catch (err) {
+    console.error('start-session promo error:', err.message);
+    return res.status(500).json({ error: 'Could not start the session. Please try again.' });
+  }
+}
+
 module.exports = handler;
-module.exports.activeSessions = activeSessions;

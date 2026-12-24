@@ -1192,11 +1192,31 @@
     }
 
     errEl.style.display = 'none';
-    window.location.href = '/play.html?demo=true'
-      + '&username=' + encodeURIComponent(username)
-      + '&email='    + encodeURIComponent(email)
-      + '&promo=valid'
-      + '&tries=999';
+    // The server checks the code again and starts a session, so promo scores can be verified
+    var code = document.getElementById('promo-input').value.trim().toLowerCase();
+    fetch('/api/start-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'promo', code: code, username: username, email: email })
+    })
+    .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
+    .then(function(res) {
+      if (!res.ok || !res.data.gameToken) {
+        errEl.textContent = (res.data && res.data.error) || 'Could not start. Please try again.';
+        errEl.style.display = 'block';
+        return;
+      }
+      window.location.href = '/play.html?demo=true'
+        + '&username=' + encodeURIComponent(username)
+        + '&email='    + encodeURIComponent(email)
+        + '&promo=valid'
+        + '&tries=999'
+        + '&token='    + encodeURIComponent(res.data.gameToken);
+    })
+    .catch(function() {
+      errEl.textContent = 'Connection error. Please try again.';
+      errEl.style.display = 'block';
+    });
   }
 </script>
 

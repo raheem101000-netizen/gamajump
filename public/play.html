@@ -1496,18 +1496,21 @@ function playerDead() /* AC-HOOKED */
       AC.updateTriesDisplay();
    }
    // Confirm with server and sync display
-   AC.onDeath();
+   var _deathTryId = AC.tryId;
+   var _deathReported = AC.onDeath();
    _gameStarting = false;
 
-   // Post score to leaderboard for paid players and promo-code players
-   console.log('[playerDead] score='+score+' email='+_mpEmail+' username='+_mpUsername+' isDemo='+_mpIsDemo+' isPromo='+_mpIsPromo);
-   if (_mpEmail && _mpUsername && (!_mpIsDemo || _mpIsPromo) && !_isChallenge) {
-     var _scoreToPost = score;
-     console.log('[playerDead] posting to /api/leaderboard score='+_scoreToPost);
-     fetch('/api/leaderboard', {
-       method: 'POST',
-       headers: { 'Content-Type': 'application/json' },
-       body: JSON.stringify({ email: _mpEmail, username: _mpUsername, score: _scoreToPost })
+   // Post to the leaderboard for paid players and promo-code players. The server records the
+   // score it counted for this try, so only the game token and the try are sent, after the death report.
+   console.log('[playerDead] score='+score+' isDemo='+_mpIsDemo+' isPromo='+_mpIsPromo);
+   if (_mpEmail && _mpUsername && (!_mpIsDemo || _mpIsPromo) && !_isChallenge && AC.gameToken && AC.gameToken !== 'demo') {
+     var _tokenToPost = AC.gameToken;
+     Promise.resolve(_deathReported).catch(function(){}).then(function() {
+       return fetch('/api/leaderboard', {
+         method: 'POST',
+         headers: { 'Content-Type': 'application/json' },
+         body: JSON.stringify({ gameToken: _tokenToPost, tryId: _deathTryId })
+       });
      }).then(function(r) {
        return r.json().then(function(data) {
          console.log('[playerDead] leaderboard POST status:', r.status, '| response:', data);
@@ -1753,6 +1756,7 @@ fetch('/api/start-session?support=1').then(function(r) { return r.json(); })
 var AC = {
   get supportEmail() { return AC_SUPPORT.email; },
   gameToken: null,
+  tryId: null,
   username: null,
   triesRemaining: 0,
   sessionReady: false,
@@ -1870,6 +1874,7 @@ var AC = {
       return false;
     }
     AC.showStatus('Starting...');
+    AC.tryId = null;
     try {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 2500);
@@ -1897,6 +1902,7 @@ var AC = {
         AC.showError(data.error || 'Failed to start try.');
         return false;
       }
+      AC.tryId = data.tryId || null;
       AC.tryActive = true;
       AC.pipeIndex = 0;
       AC.preGameMouseEvents = [];
@@ -2033,12 +2039,17 @@ $(document).ready(function() {
   var params = new URLSearchParams(window.location.search);
   if (params.get('demo') === 'true') {
     // DEMO MODE — skip anti-cheat, unlimited tries
+    // Access-code (promo) players play the same game but with a server session from the
+    // homepage, so their tries are tracked and their scores can go on the leaderboard.
+    var _promoToken = _mpIsPromo ? params.get('token') : null;
     AC.sessionReady = true;
     AC.triesRemaining = 999;
-    AC.gameToken = 'demo';
-    AC.startTry = async function() { return true; };
-    AC.onFlap = function() {};
-    AC.onPipePassed = function() {};
+    AC.gameToken = _promoToken || 'demo';
+    if (!_promoToken) {
+      AC.startTry = async function() { return true; };
+      AC.onFlap = function() {};
+      AC.onPipePassed = function() {};
+    }
     AC.onWin = function() {};  // no win in demo
 
     // Lock to round 1 difficulty forever
@@ -2049,6 +2060,7 @@ $(document).ready(function() {
     var _origPlayerScore = playerScore;
     playerScore = function() {
       score += 1;
+      AC.onPipePassed(currentRound);
       pipesPassedThisRound += 1;
       soundScore.stop();
       soundScore.play();

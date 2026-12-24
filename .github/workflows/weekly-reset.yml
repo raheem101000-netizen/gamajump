@@ -11,4 +11,4 @@ jobs:
     steps:
       - name: Trigger leaderboard reset
         run: |
-          curl -f -X GET "${{ secrets.SITE_URL }}/api/admin?action=reset&secret=${{ secrets.SETUP_SECRET }}"
+          curl -f -X GET -H "Authorization: Bearer ${{ secrets.SETUP_SECRET }}" "${{ secrets.SITE_URL }}/api/admin?action=reset"

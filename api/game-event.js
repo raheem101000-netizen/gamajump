@@ -9,20 +9,13 @@ const pusher = new Pusher({
   useTLS: true
 });
 
-const { activeSessions } = require('./start-session');
+// Sessions, tries and events are kept in the database (see _game-store.js): on Vercel
+// each api/ file is a separate function, so memory is not shared with start-try.js.
+// The anti-cheat rules are in _game-store.js too.
+const store = require('./_game-store');
+const { getDb } = require('./db');
 
-const GRAVITY = 0.25;
-const JUMP_VELOCITY = -4.6;
-const FRAME_RATE = 60;
-const PIPE_SPEED = 2;
-const PIPE_INTERVAL_MS = 1400;
-const MIN_PIPE_INTERVAL_MS = 1100;
-const MAX_PIPE_INTERVAL_MS = 1700;
-const MIN_FLAP_INTERVAL_MS = 80;
-const MAX_FLAP_INTERVAL_MS = 3000;
-const MIN_REACTION_VARIANCE_MS = 15;
-const PERFECT_PLAY_THRESHOLD = 30;
-const IDENTICAL_FLAP_THRESHOLD = 5;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // ── WIN CODE GENERATOR ────────────────────────────────────────────────────
 function generateWinCode() {
@@ -80,107 +73,73 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
-    const { gameToken, eventType, data } = req.body;
+    const { gameToken, eventType, data } = req.body || {};
     if (!gameToken || !eventType || !data) return res.status(400).json({ error: 'Missing fields' });
-
-    const session = activeSessions.get(gameToken);
-    if (!session) return res.status(403).json({ error: 'Invalid or expired game token' });
-
-    if (!session.currentTry) return res.status(400).json({ error: 'No active try.' });
-
-    const currentTry = session.currentTry;
-    const now = Date.now();
 
     switch (eventType) {
 
-      case 'FLAP': {
-        const { timestamp, birdY, velocity } = data;
-        const flaps = currentTry.flaps;
-        if (flaps.length > 0) {
-          const lastFlap = flaps[flaps.length - 1];
-          const interval = timestamp - lastFlap.timestamp;
-          if (interval < MIN_FLAP_INTERVAL_MS) flagSession(session, 'INHUMAN_FLAP_SPEED', { interval });
-          currentTry.flapIntervals.push(interval);
-          if (currentTry.flapIntervals.length >= IDENTICAL_FLAP_THRESHOLD) {
-            const recent = currentTry.flapIntervals.slice(-IDENTICAL_FLAP_THRESHOLD);
-            const avg = recent.reduce((a, b) => a + b, 0) / recent.length;
-            const variance = recent.reduce((a, b) => a + Math.abs(b - avg), 0) / recent.length;
-            if (variance < MIN_REACTION_VARIANCE_MS) flagSession(session, 'BOT_DETECTED_CONSISTENT_TIMING', { variance, avg });
-          }
-        }
-        if (Math.abs(velocity - JUMP_VELOCITY) > 1.5) flagSession(session, 'PHYSICS_MANIPULATION_VELOCITY', { reported: velocity, expected: JUMP_VELOCITY });
-        flaps.push({ timestamp, birdY, velocity });
-        break;
-      }
-
-      case 'PIPE_PASSED': {
-        const { timestamp, pipeIndex, birdY, roundNumber } = data;
-        const pipes = currentTry.pipesPassed;
-        if (pipes.length > 0) {
-          const lastPipe = pipes[pipes.length - 1];
-          const interval = timestamp - lastPipe.timestamp;
-          if (interval < MIN_PIPE_INTERVAL_MS || interval > MAX_PIPE_INTERVAL_MS) flagSession(session, 'IMPOSSIBLE_PIPE_TIMING', { interval });
-        }
-        const expectedIndex = pipes.length;
-        if (pipeIndex !== expectedIndex) flagSession(session, 'PIPE_INDEX_MANIPULATION', { reported: pipeIndex, expected: expectedIndex });
-        pipes.push({ timestamp, pipeIndex, birdY, roundNumber });
-        currentTry.serverScore = pipes.length;
-        break;
-      }
-
+      case 'FLAP':
+      case 'PIPE_PASSED':
       case 'ROUND_COMPLETE': {
-        const { roundNumber, timestamp } = data;
-        if (roundNumber !== currentTry.roundsComplete + 1) flagSession(session, 'ROUND_SKIP_DETECTED', { reported: roundNumber, expected: currentTry.roundsComplete + 1 });
-        currentTry.roundsComplete = roundNumber;
-        currentTry.roundTimestamps.push(timestamp);
-        if (currentTry.roundTimestamps.length >= 2) {
-          const roundDuration = timestamp - currentTry.roundTimestamps[currentTry.roundTimestamps.length - 2];
-          if (roundDuration < 5000) flagSession(session, 'ROUND_TOO_FAST', { duration: roundDuration, round: roundNumber });
-        }
-        break;
+        const result = await store.addEvent(gameToken, eventType, data);
+        if (result === 'no-session') return res.status(403).json({ error: 'Invalid or expired game token' });
+        if (result === 'no-try') return res.status(400).json({ error: 'No active try.' });
+        return res.status(200).json({ ok: true });
       }
 
       case 'GAME_OVER': {
-        currentTry.status = 'FAILED';
-        currentTry.endedAt = now;
-        session.triesRemaining = Math.max(0, session.triesRemaining - 1);
-        session.currentTry = null;
-        session.tryHistory = session.tryHistory || [];
-        session.tryHistory.push(currentTry);
-        return res.status(200).json({ result: 'DIED', triesRemaining: session.triesRemaining, serverScore: currentTry.serverScore, flags: currentTry.flags });
+        const session = await store.getSession(gameToken);
+        if (!session) return res.status(403).json({ error: 'Invalid or expired game token' });
+        const ended = await store.endTry(gameToken, data.timestamp);
+        if (!ended) return res.status(400).json({ error: 'No active try.' });
+        const result = await store.evaluateTry(ended.id);
+        return res.status(200).json({ result: 'DIED', triesRemaining: session.tries_remaining, serverScore: result.serverScore });
       }
 
       case 'GAME_WIN': {
-        if (currentTry.roundsComplete < 8) {
-          flagSession(session, 'FALSE_WIN_CLAIM', { serverRounds: currentTry.roundsComplete });
-          return res.status(403).json({ error: 'Win not verified', serverRounds: currentTry.roundsComplete });
+        const session = await store.getSession(gameToken);
+        if (!session) return res.status(403).json({ error: 'Invalid or expired game token' });
+        const currentTry = await store.getActiveTry(gameToken);
+        if (!currentTry) return res.status(400).json({ error: 'No active try.' });
+
+        // The browser sends the last round's event just before the win: give it a moment to arrive
+        let result = await store.evaluateTry(currentTry.id);
+        for (let i = 0; i < 4 && result.roundsComplete < 8; i++) {
+          await sleep(500);
+          result = await store.evaluateTry(currentTry.id);
         }
 
-        const criticalFlags = currentTry.flags.filter(f => f.severity === 'CRITICAL');
-        if (criticalFlags.length > 0) {
-          currentTry.status = 'FLAGGED_WIN';
-          return res.status(403).json({ error: 'Session flagged for suspicious activity', flags: criticalFlags });
+        if (result.roundsComplete < 8) {
+          await store.addFlag(currentTry.id, 'FALSE_WIN_CLAIM', { serverRounds: result.roundsComplete });
+          console.warn(`[ANTICHEAT] CRITICAL — ${session.username}: FALSE_WIN_CLAIM`, { serverRounds: result.roundsComplete });
+          return res.status(403).json({ error: 'Win not verified', serverRounds: result.roundsComplete });
         }
 
-        const humanScore = calculateHumanScore(currentTry);
-        currentTry.humanScore = humanScore;
+        const sql = getDb();
 
+        if (result.criticalFlags.length > 0) {
+          await sql`UPDATE game_tries SET status = 'FLAGGED_WIN', ended_at = NOW() WHERE id = ${currentTry.id} AND status = 'ACTIVE'`;
+          return res.status(403).json({ error: 'Session flagged for suspicious activity', flags: result.criticalFlags });
+        }
+
+        const humanScore = result.humanScore;
         if (humanScore < 50) {
-          currentTry.status = 'BOT_SUSPECTED';
+          await sql`UPDATE game_tries SET status = 'BOT_SUSPECTED', ended_at = NOW() WHERE id = ${currentTry.id} AND status = 'ACTIVE'`;
           return res.status(403).json({ error: 'Session flagged as likely automated', humanScore });
         }
 
         // ── GENERATE WIN CODE ──────────────────────────────────────────
         const winCode = generateWinCode();
+        const now = Date.now();
 
-        // WIN CONFIRMED
-        currentTry.status = 'WIN';
-        currentTry.endedAt = now;
-        currentTry.winCode = winCode;
-        session.wins += 1;
-        session.currentTry = null;
-        session.tryHistory = session.tryHistory || [];
-        session.tryHistory.push(currentTry);
+        // WIN CONFIRMED (once per try)
+        const won = await sql`
+          UPDATE game_tries SET status = 'WIN', ended_at = NOW(), win_code = ${winCode}
+          WHERE id = ${currentTry.id} AND status = 'ACTIVE'
+          RETURNING id
+        `;
+        if (!won.length) return res.status(409).json({ error: 'This try has already ended' });
+        await sql`UPDATE game_sessions SET wins = wins + 1, updated_at = NOW() WHERE game_token = ${gameToken}`;
 
         // ── SEND NOTIFICATION EMAIL TO OWNER ──────────────────────────
         await sendWinNotification({
@@ -188,8 +147,8 @@ module.exports = async function handler(req, res) {
           email: session.email || 'unknown',
           winCode,
           bundle: session.bundle || 'unknown',
-          amountPaid: session.amountPaid || 'unknown',
-          serverScore: currentTry.serverScore,
+          amountPaid: session.amount_paid || 'unknown',
+          serverScore: result.serverScore,
           humanScore,
           timestamp: now
         });
@@ -205,7 +164,7 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({
           result: 'WIN_CONFIRMED',
           winCode,
-          serverScore: currentTry.serverScore,
+          serverScore: result.serverScore,
           humanScore,
           message: 'Your win has been verified!'
         });
@@ -215,39 +174,8 @@ module.exports = async function handler(req, res) {
         return res.status(400).json({ error: 'Unknown event type' });
     }
 
-    return res.status(200).json({ ok: true, serverScore: currentTry.serverScore });
-
   } catch (err) {
     console.error('Game event error:', err);
     return res.status(500).json({ error: 'Server error' });
   }
 };
-
-function flagSession(session, reason, details) {
-  if (!session.currentTry) return;
-  const severity = getCriticalFlags().includes(reason) ? 'CRITICAL' : 'WARNING';
-  session.currentTry.flags = session.currentTry.flags || [];
-  session.currentTry.flags.push({ reason, details, severity, timestamp: Date.now() });
-  console.warn(`[ANTICHEAT] ${severity} — ${session.username}: ${reason}`, details);
-}
-
-function getCriticalFlags() {
-  return ['PHYSICS_MANIPULATION_VELOCITY','BOT_DETECTED_CONSISTENT_TIMING','ROUND_SKIP_DETECTED','FALSE_WIN_CLAIM','PIPE_INDEX_MANIPULATION','INHUMAN_FLAP_SPEED'];
-}
-
-function calculateHumanScore(tryData) {
-  let score = 100;
-  const flags = tryData.flags || [];
-  flags.forEach(flag => {
-    if (flag.severity === 'CRITICAL') score -= 40;
-    if (flag.severity === 'WARNING') score -= 10;
-  });
-  if (tryData.flapIntervals && tryData.flapIntervals.length > 10) {
-    const intervals = tryData.flapIntervals;
-    const avg = intervals.reduce((a, b) => a + b, 0) / intervals.length;
-    const variance = intervals.reduce((a, b) => a + Math.abs(b - avg), 0) / intervals.length;
-    if (variance > 50) score = Math.min(100, score + 5);
-    if (variance < 20) score -= 20;
-  }
-  return Math.max(0, Math.min(100, score));
-}

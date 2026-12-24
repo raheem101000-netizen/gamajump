@@ -64,8 +64,8 @@ npm run dev            # runs `vercel dev`
 
 Create the database tables once the server is running:
 
-```
-GET http://localhost:3000/api/admin?action=setup&secret=<SETUP_SECRET>
+```bash
+curl -H "Authorization: Bearer $SETUP_SECRET" "http://localhost:3000/api/admin?action=setup"
 ```
 
 Environment variables (names only; see `.env.example`):

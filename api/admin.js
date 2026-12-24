@@ -1,23 +1,29 @@
 // api/admin.js
-// Protected admin endpoint — requires ?secret=SETUP_SECRET query param.
-// Cron jobs also accepted via Authorization: Bearer CRON_SECRET header.
+// Protected admin endpoint — requires the header Authorization: Bearer <SETUP_SECRET>.
+// Vercel cron jobs send Authorization: Bearer <CRON_SECRET>, which is accepted too.
+// The secret is never accepted in the URL (it would end up in browser history and logs).
 //
-// GET /api/admin?action=setup&secret=X  → create DB tables
-// GET /api/admin?action=freeze&secret=X → Sunday: email final standings (no reset)
-// GET /api/admin?action=reset&secret=X  → Monday: archive + clear leaderboard
+// GET /api/admin?action=setup  → create DB tables
+// GET /api/admin?action=freeze → Sunday: email final standings (no reset)
+// GET /api/admin?action=reset  → Monday: archive + clear leaderboard
+const crypto = require('crypto');
 const { getDb } = require('./db');
 const { getISOWeekAndYear } = require('./utils');
 
 // ── AUTH ─────────────────────────────────────────────────────────────────────
+// Constant-time comparison; hashing first gives both sides the same length.
+function secretMatches(given, expected) {
+  if (!given || !expected) return false;
+  const a = crypto.createHash('sha256').update(String(given)).digest();
+  const b = crypto.createHash('sha256').update(String(expected)).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
 function isAuthorised(req) {
-  const hasSetupSecret = !!process.env.SETUP_SECRET;
-  const hasCronSecret  = !!process.env.CRON_SECRET;
-  const secretMatch    = req.query.secret === process.env.SETUP_SECRET;
-  const cronMatch      = req.headers.authorization === `Bearer ${process.env.CRON_SECRET}`;
-  console.log('[admin] auth check — SETUP_SECRET set:', hasSetupSecret, '| CRON_SECRET set:', hasCronSecret, '| query secret match:', secretMatch, '| cron header match:', cronMatch);
-  if (req.query.secret && secretMatch) return true;
-  if (hasCronSecret && cronMatch) return true;
-  return false;
+  const header = req.headers.authorization || '';
+  if (!header.startsWith('Bearer ')) return false;
+  const given = header.slice('Bearer '.length);
+  return secretMatches(given, process.env.SETUP_SECRET) || secretMatches(given, process.env.CRON_SECRET);
 }
 
 // ── SETUP ────────────────────────────────────────────────────────────────────
